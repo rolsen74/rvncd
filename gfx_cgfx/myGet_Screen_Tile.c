@@ -57,3 +57,36 @@ S32 ts;
 }
 
 // --
+
+void myGet_Screen_Strip( struct Config *cfg, struct Screen *scr, S32 sy, S32 w, S32 h, U8 *buf, S32 stride )
+{
+S32 sx = 0;
+
+	if ( cfg->GfxRead_Screen_ViewMode == VIEWMODE_View )
+	{
+		if ( scr->ViewPort.DxOffset < 0 )
+		{
+			sx -= scr->ViewPort.DxOffset;
+		}
+
+		if ( scr->ViewPort.DyOffset < 0 )
+		{
+			sy -= scr->ViewPort.DyOffset;
+		}
+	}
+
+	ReadPixelArray(
+		buf,
+		0,
+		0,
+		stride,
+		& scr->RastPort,
+		sx,
+		sy,
+		w,
+		h,
+		RECTFMT_ARGB
+	);
+}
+
+// --

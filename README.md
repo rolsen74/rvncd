@@ -34,7 +34,7 @@ Bring to Front, and Quit.
 | **Access** | Require TLS, choose the certificate and private key, and allow remote reboot. |
 | **Media** | Choose the shared directory and enable each audio direction. |
 | **Framebuffer** | Enable RRE, CopyRect, Hextile, Zlib, TRLE, ZRLE, Tight, JPEG in Tight, Rich Cursor, DesktopSize, and LastRect. |
-| **Server** | Set the port, name, and password, and enable RFB 3.3, 3.7, and 3.8. |
+| **Server** | Set the port, name, password, RFB 3.3/3.7/3.8, and **Shader Region Detection**. |
 
 Use **Settings → Save Settings** to retain changes. Take the server offline
 and back online to apply them. Shell variables, when set, still override
@@ -135,6 +135,61 @@ The server supports:
 - Partial updates (only changed areas)
 
 Tile comparison and update logic has been optimized to reduce bandwidth usage.
+
+Shader-Based Dirty Region Detection (Warp3D Nova)
+------------------------------------------------
+
+On AmigaOS 4, rVNCd includes an optional GPU-accelerated dirty region detector
+(NovaDiff) that offloads frame-to-frame tile comparison to Warp3D Nova
+instead of scanning the entire framebuffer on the CPU.
+
+How it works:
+1. The current screen is copied in VRAM via BltBitMap into one of two
+   offscreen RTG BitMaps and bound directly to texture units 0 and 1 via
+   BindBitMapAsTexture().
+2. Pass 1 (TileCompare.frag) compares the current and previous frame BitMaps
+   in 8x8 pixel blocks into an offscreen render-target texture.
+3. Pass 2 (TileReduce.frag) reduces those block flags into one byte per
+   VNC tile (tileW x tileH), which is read back to the CPU so only dirty
+   tiles are fetched and encoded.
+4. NovaDiff runs inside a dedicated child process ("rVNCd : NovaDiff Process")
+   with a short timeout. If it does not reply in time (for example, if
+   GrimReaper suspends it), rVNCd automatically falls back to CPU strip
+   diffing so the VNC session remains responsive.
+5. When disabled or unavailable, rVNCd automatically uses the CPU strip/tile
+   comparison path.
+
+Known Issue with W3DN_GCN.library V54.20 (GrimReaper DSI):
+- W3DN_GCN.library V54.20 (RadeonRX / RadeonHD) may trigger a DSI
+  (GetBitMapAttr(NULL, BMA_PIXELFORMAT)) when BindBitMapAsTexture() is used
+  with render-to-texture.
+- Because NovaDiff runs in its own child process with CPU fallback, the VNC
+  screen keeps updating while GrimReaper is shown. You can click "Ignore DSI"
+  remotely in GrimReaper, and NovaDiff will immediately resume running at
+  full GPU-accelerated speed.
+
+Configuration:
+- Enable Shader Region Detection on the Server page (or set
+  ShaderRegionDetect = 1 in [SERVER] in rVNCd.config).
+- Disabled (0) by default.
+- Toggling Shader Region Detection on in the GUI validates all system
+  requirements before enabling it and reports an error requester if any
+  prerequisite is missing.
+
+Requirements:
+- AmigaOS 4 with graphics.library v54+ (GFX=GFX54 build).
+- Warp3DNova.library (main interface v1) and a compatible GPU driver
+  (e.g., W3DN_GCN.library on RadeonHD SI / RadeonRX).
+- GPU Capabilities:
+  - W3DN_Q_RENDERTOTEXTURE
+  - W3DN_Q_BITMAPASTEXTURE
+  - W3DN_Q_MAXTEXUNITS >= 2
+  - SPIR-V shader & pipeline support (Fullscreen.vert, TileCompare.frag,
+    TileReduce.frag)
+  - Renderable RTG BitMap allocation (AllocBitMapTags with
+    BMATags_Displayable returning a non-zero BMA_PIXELFORMAT)
+- Build-time: glslangValidator (glslang-tools) to regenerate
+  gfx_nova/nova_shaders.h if the .vert / .frag shaders are modified.
 
 ---
 

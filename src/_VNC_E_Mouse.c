@@ -154,25 +154,34 @@ S32 v2;
 	ObtainSemaphore( & cfg->GfxRead_Screen_Sema );
 	if ( cfg->GfxRead_Screen_Adr && cfg->NetRead_OldMousePos != pos )
 	{
-		cfg->cfg_CurMouseX = mm->mm_X;
-		cfg->cfg_CurMouseY = mm->mm_Y;
-
-		Pointer.iepp_Screen		= cfg->GfxRead_Screen_Adr;
-		Pointer.iepp_Position.X	= mm->mm_X;	// - xadjust;
-		Pointer.iepp_Position.Y	= mm->mm_Y;	// - yadjust;
+		struct Screen *scr = cfg->GfxRead_Screen_Adr;
+		S32 px = mm->mm_X;
+		S32 py = mm->mm_Y;
 
 		if ( cfg->GfxRead_Screen_ViewMode == VIEWMODE_View )
 		{
-			if ( cfg->GfxRead_Screen_Adr->ViewPort.DxOffset < 0 )
+			if ( scr->ViewPort.DxOffset < 0 )
 			{
-				Pointer.iepp_Position.X -= cfg->GfxRead_Screen_Adr->ViewPort.DxOffset;
+				px -= scr->ViewPort.DxOffset;
 			}
 
-			if ( cfg->GfxRead_Screen_Adr->ViewPort.DyOffset < 0 )
+			if ( scr->ViewPort.DyOffset < 0 )
 			{
-				Pointer.iepp_Position.Y -= cfg->GfxRead_Screen_Adr->ViewPort.DyOffset;
+				py -= scr->ViewPort.DyOffset;
 			}
 		}
+
+		if ( px < 0 ) px = 0;
+		if ( py < 0 ) py = 0;
+		if ( scr->Width > 0 && px >= scr->Width ) px = scr->Width - 1;
+		if ( scr->Height > 0 && py >= scr->Height ) py = scr->Height - 1;
+
+		cfg->cfg_CurMouseX = mm->mm_X;
+		cfg->cfg_CurMouseY = mm->mm_Y;
+
+		Pointer.iepp_Screen		= scr;
+		Pointer.iepp_Position.X	= (WORD) px;
+		Pointer.iepp_Position.Y	= (WORD) py;
 
 		memset( & Event, 0, sizeof( Event ));
 
@@ -188,7 +197,7 @@ S32 v2;
 		IOReq->io_Flags			= 0;
 
 		DoIO( (PTR) IOReq );
-	
+
 		// are we Using Hardware Cursor ..
 		hardcursor = (( cfg->cfg_Active_Settings.RichCursor ) && ( cfg->cfg_ServerSupportsCursor ) && ( cfg->NetSend_Encodings1[ ENCODE_RichCursor ] ));
 

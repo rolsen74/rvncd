@@ -74,11 +74,15 @@ S32 s;
 	cfg->Server_DuplicateSendSocket = -1;
 	cfg->NetSend_ClientSocket = s;
 
-	// -- Enable Keep Alive
+	// -- Enable Keep Alive & TCP_NODELAY (disable Nagle for low-latency VNC frames)
 
 	enable = 1;
 
 	setsockopt( cfg->NetSend_ClientSocket, SOL_SOCKET, SO_KEEPALIVE, & enable, sizeof( S32 ));
+	#ifndef TCP_NODELAY
+	#define TCP_NODELAY 0x01
+	#endif
+	setsockopt( cfg->NetSend_ClientSocket, IPPROTO_TCP, TCP_NODELAY, & enable, sizeof( S32 ));
 
 	// -- Set 10s Timeout
 

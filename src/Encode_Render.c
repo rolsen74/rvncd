@@ -9,36 +9,6 @@
 #include "rVNCd.h"
 
 // --
-// -- Misc
-
-static void myGetColor( struct Config *cfg, U32 tilenr, S32 xx, S32 yy, S32 *r, S32 *g, S32 *b )
-{
-U8 *buf;
-S32 col;
-S32 ts;
-S32 tb;
-
-	ts  = cfg->GfxRead_Screen_TileSize;
-	tb  = ts * ts * sizeof( U32 ) * tilenr;
-	tb += yy * ts * sizeof( U32 );
-	tb += xx * sizeof( U32 );
-
-	buf = & cfg->GfxRead_Screen_ChunkyBuffer[ tb ];
-
-	col = buf[1];
-	col >>= cfg->GfxRead_Encode_RedShift;
-	*r	= col;
-
-	col = buf[2];
-	col >>= cfg->GfxRead_Encode_GreenShift;
-	*g	= col;
-
-	col = buf[3];
-	col >>= cfg->GfxRead_Encode_BlueShift;
-	*b	= col;
-}
-
-// --
 // -- Tile Render 1,2 or 4 Bytes same Screen/Client Format
 
 S32 TileRender_Copy( struct Config *cfg, PTR dstbuf, U32 tilenr )
@@ -94,38 +64,44 @@ S32 w;
 S32 TileRender_Generic_8( struct Config *cfg, PTR buf, U32 tilenr )
 {
 struct TileInfo *ti;
+const U8 *row;
+const U8 *px;
 U8 *dst;
-U8 col;
-S32 len;
+S32 ts;
+S32 stride;
 S32 x;
 S32 y;
-S32 r;
-S32 g;
-S32 b;
+S32 w;
+S32 h;
+U8 irs = cfg->GfxRead_Encode_RedShift;
+U8 igs = cfg->GfxRead_Encode_GreenShift;
+U8 ibs = cfg->GfxRead_Encode_BlueShift;
+U8 ors = cfg->GfxRead_Encode_ActivePixel.pm_RedShift;
+U8 ogs = cfg->GfxRead_Encode_ActivePixel.pm_GreenShift;
+U8 obs = cfg->GfxRead_Encode_ActivePixel.pm_BlueShift;
 
-	// --
-
-	len	= 0;
 	dst	= buf;
 	ti	= & cfg->GfxRead_Screen_TileInfoBuffer[tilenr];
+	ts	= cfg->GfxRead_Screen_TileSize;
+	stride = ts * sizeof( U32 );
+	row	= & cfg->GfxRead_Screen_ChunkyBuffer[ ts * stride * tilenr ];
+	w	= ti->W;
+	h	= ti->H;
 
-	for( y=0 ; y<ti->H ; y++ )
+	for( y=0 ; y<h ; y++ )
 	{
-		for( x=0 ; x<ti->W ; x++ )
+		px = row;
+		for( x=0 ; x<w ; x++ )
 		{
-			myGetColor( cfg, tilenr, x, y, & r, & g, & b );
-
-			col  = ( r << cfg->GfxRead_Encode_ActivePixel.pm_RedShift   );
-			col |= ( g << cfg->GfxRead_Encode_ActivePixel.pm_GreenShift );
-			col |= ( b << cfg->GfxRead_Encode_ActivePixel.pm_BlueShift  );
-
-			dst[len++] = col;
+			*dst++ = ( ( px[1] >> irs ) << ors )
+			       | ( ( px[2] >> igs ) << ogs )
+			       | ( ( px[3] >> ibs ) << obs );
+			px += 4;
 		}
+		row += stride;
 	}
 
-	// --
-
-	return( len );
+	return( w * h );
 }
 
 // --
@@ -134,40 +110,44 @@ S32 b;
 S32 TileRender_Generic_16BE( struct Config *cfg, PTR buf, U32 tilenr )
 {
 struct TileInfo *ti;
+const U8 *row;
+const U8 *px;
 U16 *dst;
-U16 col;
-S32 len;
+S32 ts;
+S32 stride;
 S32 x;
 S32 y;
-S32 r;
-S32 g;
-S32 b;
+S32 w;
+S32 h;
+U8 irs = cfg->GfxRead_Encode_RedShift;
+U8 igs = cfg->GfxRead_Encode_GreenShift;
+U8 ibs = cfg->GfxRead_Encode_BlueShift;
+U8 ors = cfg->GfxRead_Encode_ActivePixel.pm_RedShift;
+U8 ogs = cfg->GfxRead_Encode_ActivePixel.pm_GreenShift;
+U8 obs = cfg->GfxRead_Encode_ActivePixel.pm_BlueShift;
 
-	// --
-
-	len	= 0;
 	dst	= buf;
 	ti	= & cfg->GfxRead_Screen_TileInfoBuffer[tilenr];
+	ts	= cfg->GfxRead_Screen_TileSize;
+	stride = ts * sizeof( U32 );
+	row	= & cfg->GfxRead_Screen_ChunkyBuffer[ ts * stride * tilenr ];
+	w	= ti->W;
+	h	= ti->H;
 
-	for( y=0 ; y<ti->H ; y++ )
+	for( y=0 ; y<h ; y++ )
 	{
-		for( x=0 ; x<ti->W ; x++ )
+		px = row;
+		for( x=0 ; x<w ; x++ )
 		{
-			myGetColor( cfg, tilenr, x, y, & r, & g, & b );
-
-			col  = ( r << cfg->GfxRead_Encode_ActivePixel.pm_RedShift   );
-			col |= ( g << cfg->GfxRead_Encode_ActivePixel.pm_GreenShift );
-			col |= ( b << cfg->GfxRead_Encode_ActivePixel.pm_BlueShift  );
-
-			dst[len++] = col;
+			*dst++ = (U16)( ( ( px[1] >> irs ) << ors )
+			              | ( ( px[2] >> igs ) << ogs )
+			              | ( ( px[3] >> ibs ) << obs ) );
+			px += 4;
 		}
+		row += stride;
 	}
 
-	len = len * 2;
-
-	// --
-
-	return( len );
+	return( w * h * 2 );
 }
 
 // --
@@ -176,40 +156,46 @@ S32 b;
 S32 TileRender_Generic_16LE( struct Config *cfg, PTR buf, U32 tilenr )
 {
 struct TileInfo *ti;
+const U8 *row;
+const U8 *px;
 U16 *dst;
 U16 col;
-S32 len;
+S32 ts;
+S32 stride;
 S32 x;
 S32 y;
-S32 r;
-S32 g;
-S32 b;
+S32 w;
+S32 h;
+U8 irs = cfg->GfxRead_Encode_RedShift;
+U8 igs = cfg->GfxRead_Encode_GreenShift;
+U8 ibs = cfg->GfxRead_Encode_BlueShift;
+U8 ors = cfg->GfxRead_Encode_ActivePixel.pm_RedShift;
+U8 ogs = cfg->GfxRead_Encode_ActivePixel.pm_GreenShift;
+U8 obs = cfg->GfxRead_Encode_ActivePixel.pm_BlueShift;
 
-	// --
-
-	len	= 0;
 	dst	= buf;
 	ti	= & cfg->GfxRead_Screen_TileInfoBuffer[tilenr];
+	ts	= cfg->GfxRead_Screen_TileSize;
+	stride = ts * sizeof( U32 );
+	row	= & cfg->GfxRead_Screen_ChunkyBuffer[ ts * stride * tilenr ];
+	w	= ti->W;
+	h	= ti->H;
 
-	for( y=0 ; y<ti->H ; y++ )
+	for( y=0 ; y<h ; y++ )
 	{
-		for( x=0 ; x<ti->W ; x++ )
+		px = row;
+		for( x=0 ; x<w ; x++ )
 		{
-			myGetColor( cfg, tilenr, x, y, & r, & g, & b );
-
-			col  = ( r << cfg->GfxRead_Encode_ActivePixel.pm_RedShift   );
-			col |= ( g << cfg->GfxRead_Encode_ActivePixel.pm_GreenShift );
-			col |= ( b << cfg->GfxRead_Encode_ActivePixel.pm_BlueShift  );
-
-			dst[len++] = SWAP16( col );
+			col = (U16)( ( ( px[1] >> irs ) << ors )
+			           | ( ( px[2] >> igs ) << ogs )
+			           | ( ( px[3] >> ibs ) << obs ) );
+			*dst++ = SWAP16( col );
+			px += 4;
 		}
+		row += stride;
 	}
 
-	len = len * 2;
-
-	// --
-
-	return( len );
+	return( w * h * 2 );
 }
 
 // --
@@ -218,40 +204,44 @@ S32 b;
 S32 TileRender_Generic_32BE( struct Config *cfg, PTR buf, U32 tilenr )
 {
 struct TileInfo *ti;
+const U8 *row;
+const U8 *px;
 U32 *dst;
-U32 col;
-S32 len;
+S32 ts;
+S32 stride;
 S32 x;
 S32 y;
-S32 r;
-S32 g;
-S32 b;
+S32 w;
+S32 h;
+U8 irs = cfg->GfxRead_Encode_RedShift;
+U8 igs = cfg->GfxRead_Encode_GreenShift;
+U8 ibs = cfg->GfxRead_Encode_BlueShift;
+U8 ors = cfg->GfxRead_Encode_ActivePixel.pm_RedShift;
+U8 ogs = cfg->GfxRead_Encode_ActivePixel.pm_GreenShift;
+U8 obs = cfg->GfxRead_Encode_ActivePixel.pm_BlueShift;
 
-	// --
-
-	len	= 0;
 	dst	= buf;
 	ti	= & cfg->GfxRead_Screen_TileInfoBuffer[tilenr];
+	ts	= cfg->GfxRead_Screen_TileSize;
+	stride = ts * sizeof( U32 );
+	row	= & cfg->GfxRead_Screen_ChunkyBuffer[ ts * stride * tilenr ];
+	w	= ti->W;
+	h	= ti->H;
 
-	for( y=0 ; y<ti->H ; y++ )
+	for( y=0 ; y<h ; y++ )
 	{
-		for( x=0 ; x<ti->W ; x++ )
+		px = row;
+		for( x=0 ; x<w ; x++ )
 		{
-			myGetColor( cfg, tilenr, x, y, & r, & g, & b );
-
-			col  = ( r << cfg->GfxRead_Encode_ActivePixel.pm_RedShift   );
-			col |= ( g << cfg->GfxRead_Encode_ActivePixel.pm_GreenShift );
-			col |= ( b << cfg->GfxRead_Encode_ActivePixel.pm_BlueShift  );
-
-			dst[len++] = col;
+			*dst++ = ( (U32)( px[1] >> irs ) << ors )
+			       | ( (U32)( px[2] >> igs ) << ogs )
+			       | ( (U32)( px[3] >> ibs ) << obs );
+			px += 4;
 		}
+		row += stride;
 	}
 
-	len = len * 4;
-
-	// --
-
-	return( len );
+	return( w * h * 4 );
 }
 
 // --
@@ -260,40 +250,46 @@ S32 b;
 S32 TileRender_Generic_32LE( struct Config *cfg, PTR buf, U32 tilenr )
 {
 struct TileInfo *ti;
+const U8 *row;
+const U8 *px;
 U32 *dst;
 U32 col;
-S32 len;
+S32 ts;
+S32 stride;
 S32 x;
 S32 y;
-S32 r;
-S32 g;
-S32 b;
+S32 w;
+S32 h;
+U8 irs = cfg->GfxRead_Encode_RedShift;
+U8 igs = cfg->GfxRead_Encode_GreenShift;
+U8 ibs = cfg->GfxRead_Encode_BlueShift;
+U8 ors = cfg->GfxRead_Encode_ActivePixel.pm_RedShift;
+U8 ogs = cfg->GfxRead_Encode_ActivePixel.pm_GreenShift;
+U8 obs = cfg->GfxRead_Encode_ActivePixel.pm_BlueShift;
 
-	// --
-
-	len	= 0;
 	dst	= buf;
 	ti	= & cfg->GfxRead_Screen_TileInfoBuffer[tilenr];
+	ts	= cfg->GfxRead_Screen_TileSize;
+	stride = ts * sizeof( U32 );
+	row	= & cfg->GfxRead_Screen_ChunkyBuffer[ ts * stride * tilenr ];
+	w	= ti->W;
+	h	= ti->H;
 
-	for( y=0 ; y<ti->H ; y++ )
+	for( y=0 ; y<h ; y++ )
 	{
-		for( x=0 ; x<ti->W ; x++ )
+		px = row;
+		for( x=0 ; x<w ; x++ )
 		{
-			myGetColor( cfg, tilenr, x, y, & r, & g, & b );
-
-			col  = ( r << cfg->GfxRead_Encode_ActivePixel.pm_RedShift   );
-			col |= ( g << cfg->GfxRead_Encode_ActivePixel.pm_GreenShift );
-			col |= ( b << cfg->GfxRead_Encode_ActivePixel.pm_BlueShift  );
-
-			dst[len++] = SWAP32( col );
+			col = ( (U32)( px[1] >> irs ) << ors )
+			    | ( (U32)( px[2] >> igs ) << ogs )
+			    | ( (U32)( px[3] >> ibs ) << obs );
+			*dst++ = SWAP32( col );
+			px += 4;
 		}
+		row += stride;
 	}
 
-	len = len * 4;
-
-	// --
-
-	return( len );
+	return( w * h * 4 );
 }
 
 // --

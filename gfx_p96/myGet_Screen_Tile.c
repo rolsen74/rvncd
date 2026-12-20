@@ -61,3 +61,39 @@ S32 ts;
 }
 
 // --
+
+void myGet_Screen_Strip( struct Config *cfg, struct Screen *scr, S32 sy, S32 w, S32 h, U8 *buf, S32 stride )
+{
+struct RenderInfo ri;
+S32 sx = 0;
+
+	if ( cfg->GfxRead_Screen_ViewMode == VIEWMODE_View )
+	{
+		if ( scr->ViewPort.DxOffset < 0 )
+		{
+			sx -= scr->ViewPort.DxOffset;
+		}
+
+		if ( scr->ViewPort.DyOffset < 0 )
+		{
+			sy -= scr->ViewPort.DyOffset;
+		}
+	}
+
+	ri.Memory		= buf;
+	ri.BytesPerRow	= stride;
+	ri.RGBFormat	= cfg->GfxRead_Encode_Format2;
+
+	p96ReadPixelArray(
+		& ri,
+		0,
+		0,
+		& scr->RastPort,
+		sx,
+		sy,
+		w,
+		h
+	);
+}
+
+// --

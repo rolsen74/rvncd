@@ -8,6 +8,10 @@
 
 #include "rVNCd.h"
 
+#if defined(_AOS4_) && defined(HAVE_GFX54)
+#include "NovaDiff.h"
+#endif
+
 // --
 
 static void mySetScreen( struct Config *cfg, struct Screen *scr );
@@ -228,6 +232,40 @@ S32 err;
 	cfg->GfxRead_Screen_TileCheckSize = size;
 	cfg->GfxRead_Screen_TileCheckBuffer = buf;
 
+	// Allocate full-width tile-row strip buffer for batched ReadPixelArray + multicore diff
+	if ( cfg->GfxRead_Screen_StripBuffer )
+	{
+		#ifdef _AOS4_
+		UnlockMem( cfg->GfxRead_Screen_StripBuffer, cfg->GfxRead_Screen_StripSize );
+		#endif
+		FreeVec( cfg->GfxRead_Screen_StripBuffer );
+		cfg->GfxRead_Screen_StripBuffer = NULL;
+		cfg->GfxRead_Screen_StripSize = 0;
+	}
+
+	{
+		S32 strip_size = cfg->GfxRead_Screen_TileWidth * cfg->GfxRead_Screen_TileSize * cfg->GfxRead_Screen_TileSize * 4;
+		if ( strip_size > 0 )
+		{
+			#ifdef _AOS4_
+			PTR sbuf = AllocVecTags( strip_size,
+				AVT_PhysicalAlignment, 4096,
+				AVT_Contiguous, TRUE,
+				AVT_Alignment, 4096,
+				AVT_Lock, TRUE,
+				TAG_END
+			);
+			#else
+			PTR sbuf = AllocVec( strip_size, MEMF_ANY );
+			#endif
+			if ( sbuf )
+			{
+				cfg->GfxRead_Screen_StripSize = strip_size;
+				cfg->GfxRead_Screen_StripBuffer = sbuf;
+			}
+		}
+	}
+
 	err = FALSE;
 
 bailout:
@@ -237,14 +275,85 @@ bailout:
 
 // --
 
+static void myCheckStrip( struct Config *cfg, U32 row )
+{
+struct Screen *scr;
+struct Screen *cur;
+struct TileInfo *ti;
+S32 strip_stride;
+S32 strip_w;
+S32 strip_h;
+S32 strip_y;
+S32 lock;
+S32 ts;
+
+	if (( cfg->GfxRead_Screen_Adr == NULL )
+	||	( cfg->GfxRead_Screen_StripBuffer == NULL )
+	||	( (U32)cfg->GfxRead_Screen_TileHeight <= row )
+	||	( cfg->GfxRead_Encode_Format == 0 )
+	||	( cfg->GfxRead_Encode_FormatSize == 0 ))
+	{
+		return;
+	}
+
+	ts = cfg->GfxRead_Screen_TileSize;
+	ti = & cfg->GfxRead_Screen_TileInfoBuffer[ row * cfg->GfxRead_Screen_TileWidth ];
+	strip_y = ti->Y;
+	strip_h = ti->H;
+	strip_w = ( cfg->GfxRead_Screen_ViewMode == VIEWMODE_View ) ? cfg->GfxRead_Screen_ViewWidth : cfg->GfxRead_Screen_PageWidth;
+	if ( strip_w > ( cfg->GfxRead_Screen_TileWidth * ts ))
+	{
+		strip_w = cfg->GfxRead_Screen_TileWidth * ts;
+	}
+	strip_stride = cfg->GfxRead_Screen_TileWidth * ts * cfg->GfxRead_Encode_FormatSize;
+
+	scr = cfg->GfxRead_Screen_Adr;
+
+	lock = LockIBase( 0 );
+	cur = IntuitionBase->FirstScreen;
+	while( cur )
+	{
+		if ( scr == cur )
+		{
+			break;
+		}
+		cur = cur->NextScreen;
+	}
+	UnlockIBase( lock );
+
+	if ( ! cur )
+	{
+		mySetScreen( cfg, NULL );
+		return;
+	}
+
+	myGet_Screen_Strip( cfg, scr, strip_y, strip_w, strip_h, cfg->GfxRead_Screen_StripBuffer, strip_stride );
+
+	ObtainSemaphore( & cfg->GfxRead_Screen_Sema );
+	WorkerPool_RunStripDiff( cfg, cfg->GfxRead_Screen_StripBuffer, strip_stride, row );
+	ReleaseSemaphore( & cfg->GfxRead_Screen_Sema );
+}
+
+// --
+
 // Read Hold Screen
 static void myReadHoleScreen( struct Config *cfg )
 {
 U32 cnt;
 
-	for( cnt=0 ; cnt<cfg->GfxRead_Screen_Tiles ; cnt++ )
+	if ( cfg->GfxRead_Screen_StripBuffer )
 	{
-		myCheckTile( cfg, cnt );
+		for( cnt=0 ; cnt<(U32)cfg->GfxRead_Screen_TileHeight ; cnt++ )
+		{
+			myCheckStrip( cfg, cnt );
+		}
+	}
+	else
+	{
+		for( cnt=0 ; cnt<cfg->GfxRead_Screen_Tiles ; cnt++ )
+		{
+			myCheckTile( cfg, cnt );
+		}
 	}
 }
 
@@ -529,6 +638,16 @@ S32 err;
 		cfg->GfxRead_Screen_TileHeight	= 0;
 		cfg->GfxRead_Screen_Tiles		= 0;
 
+		if ( cfg->GfxRead_Screen_StripBuffer )
+		{
+			#ifdef _AOS4_
+			UnlockMem( cfg->GfxRead_Screen_StripBuffer, cfg->GfxRead_Screen_StripSize );
+			#endif
+			FreeVec( cfg->GfxRead_Screen_StripBuffer );
+			cfg->GfxRead_Screen_StripBuffer = NULL;
+			cfg->GfxRead_Screen_StripSize = 0;
+		}
+
 		if ( cfg->GfxRead_Screen_TileCheckBuffer )
 		{
 			#ifdef _AOS4_
@@ -570,6 +689,10 @@ S32 err;
 			UnlockPubScreen( NULL, cfg->GfxRead_PubScreenAdr );
 			cfg->GfxRead_PubScreenAdr = NULL;
 		}
+
+		#if defined(_AOS4_) && defined(HAVE_GFX54)
+		NovaDiff_SetScreen( cfg, NULL, 0, 0, 0, 0, 0 );
+		#endif
 
 		mySetEncoding_Format( cfg, VNCPix_Unknown );
 
@@ -636,6 +759,16 @@ S32 err;
 		// Must be after SetEncoding
 		myReadHoleScreen( cfg );
 
+		#if defined(_AOS4_) && defined(HAVE_GFX54)
+		if ( cfg->cfg_Active_Settings.ShaderRegionDetect )
+		{
+			S32 capW = ( cfg->GfxRead_Screen_ViewMode == VIEWMODE_View ) ? cfg->GfxRead_Screen_ViewWidth  : cfg->GfxRead_Screen_PageWidth;
+			S32 capH = ( cfg->GfxRead_Screen_ViewMode == VIEWMODE_View ) ? cfg->GfxRead_Screen_ViewHeight : cfg->GfxRead_Screen_PageHeight;
+			NovaDiff_SetScreen( cfg, scr, capW, capH,
+				cfg->GfxRead_Screen_TileWidth, cfg->GfxRead_Screen_TileHeight, cfg->GfxRead_Screen_TileSize );
+		}
+		#endif
+
 		err = FALSE;
 	}
 
@@ -662,7 +795,7 @@ S32 h;
 
 // cfg->GfxRead_Screen_SupportChange = 1;
 
-	if ( ! cfg->GfxRead_Screen_SupportChange )
+	if ( ! cfg->cfg_Active_Settings.FollowFrontScreen )
 	{
 		if ( cfg->GfxRead_PubScreenAdr == NULL )
 		{
@@ -686,6 +819,17 @@ S32 h;
 		scr = IntuitionBase->FirstScreen;
 
 		UnlockIBase( lock );
+
+		if (( scr )
+		&&	( ! cfg->cfg_DesktopSize )
+		&&	( cfg->NetSend_ClientWidth > 0 )
+		&&	( cfg->NetSend_ClientHeight > 0 )
+		&&	(( scr->Width != cfg->NetSend_ClientWidth ) || ( scr->Height != cfg->NetSend_ClientHeight )))
+		{
+			// Client does not support DesktopSize: keep current screen if valid,
+			// otherwise fall back to default public screen if its size matches.
+			goto bailout;
+		}
 	}
 
 	// --
@@ -749,21 +893,55 @@ S32 pos;
 
 			if ( cfg->GfxRead_Screen_Adr )
 			{
-				if (( --pos < 0 ) || ( (U32)pos >= cfg->GfxRead_Screen_Tiles ))
+				#if defined(_AOS4_) && defined(HAVE_GFX54)
+				S32 nova_rc = ( cfg->cfg_Active_Settings.ShaderRegionDetect ) ? NovaDiff_Step( cfg, cfg->GfxRead_Screen_Adr ) : 0;
+				if ( nova_rc > 0 )
 				{
-					pos = cfg->GfxRead_Screen_Tiles - 1;
-				}
-
-				myCheckTile( cfg, pos );
-
-				if ( cfg->GfxRead_DelayFrequency )
-				{
-					delay++;
-
-					if ( cfg->GfxRead_DelayFrequency <= delay )
+					if ( cfg->GfxRead_DelayFrequency )
 					{
-						Delay( 2 );
-						delay = 0;
+						Delay( ( nova_rc > 1 ) ? 1 : 4 );
+					}
+				}
+				else
+				#endif
+				if ( cfg->GfxRead_Screen_StripBuffer )
+				{
+					if (( --pos < 0 ) || ( (U32)pos >= (U32)cfg->GfxRead_Screen_TileHeight ))
+					{
+						pos = cfg->GfxRead_Screen_TileHeight - 1;
+					}
+
+					myCheckStrip( cfg, (U32)pos );
+
+					if ( cfg->GfxRead_DelayFrequency )
+					{
+						delay += cfg->GfxRead_Screen_TileWidth;
+
+						if ( cfg->GfxRead_DelayFrequency <= delay )
+						{
+							Delay( 2 );
+							delay = 0;
+						}
+					}
+				}
+				else
+				{
+					if (( --pos < 0 ) || ( (U32)pos >= cfg->GfxRead_Screen_Tiles ))
+					{
+						pos = cfg->GfxRead_Screen_Tiles - 1;
+					}
+
+					myCheckTile( cfg, pos );
+
+					if ( cfg->GfxRead_DelayFrequency )
+					{
+						delay++;
+
+						if ( cfg->GfxRead_DelayFrequency <= delay )
+						{
+							Delay( 2 );
+							delay = 0;
+						}
 					}
 				}
 			}
@@ -788,12 +966,20 @@ S32 pos;
 
 // --
 
-static S32 myProcess_Init( struct Config *cfg UNUSED )
+static S32 myProcess_Init( struct Config *cfg )
 {
 S32 retval;
 
 	retval = FALSE;
 
+	WorkerPool_Init( cfg );
+
+	#if defined(_AOS4_) && defined(HAVE_GFX54)
+	if ( cfg->cfg_Active_Settings.ShaderRegionDetect )
+	{
+		NovaDiff_Init( cfg );
+	}
+	#endif
 
 	retval = TRUE;
 
@@ -806,6 +992,12 @@ S32 retval;
 
 static void myProcess_Free( struct Config *cfg )
 {
+	#if defined(_AOS4_) && defined(HAVE_GFX54)
+	NovaDiff_Free( cfg );
+	#endif
+
+	WorkerPool_Free( cfg );
+
 	// --
 	// Free Screen Resources
 	mySetScreen( cfg, NULL );

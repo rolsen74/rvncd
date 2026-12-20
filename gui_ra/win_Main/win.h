@@ -30,6 +30,9 @@ enum GUI_ID
 	GID_Send_Clipboard,
 	GID_Read_Clipboard,
 	GID_Send_Bell,
+	GID_Shader_Region_Detect,
+	GID_Follow_Front_Screen,
+	GID_Multicore_Enabled,
 	GID_Port,
 	GID_ServerName,
 	GID_Password,
@@ -199,6 +202,9 @@ void GUIFunc_Disable_Blanker( struct Config *cfg );
 void GUIFunc_Send_Clipboard( struct Config *cfg );
 void GUIFunc_Read_Clipboard( struct Config *cfg );
 void GUIFunc_Send_Bell( struct Config *cfg );
+void GUIFunc_Shader_Region_Detect( struct Config *cfg );
+void GUIFunc_Follow_Front_Screen( struct Config *cfg );
+void GUIFunc_Multicore_Enabled( struct Config *cfg );
 void GUIFunc_Port( struct Config *cfg );
 void GUIFunc_AutoStart( struct Config *cfg );
 void GUIFunc_Verbose( struct Config *cfg );

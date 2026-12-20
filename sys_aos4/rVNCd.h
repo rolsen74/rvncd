@@ -172,6 +172,7 @@ struct Config;
 #include "GUI.h"
 #include "GFX.h"
 
+#include "rVNCd_Worker.h"
 #include "rVNCd_Config.h"
 
 // --

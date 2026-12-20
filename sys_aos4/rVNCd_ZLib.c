@@ -86,7 +86,8 @@ void ZLib_Setup( struct Config *cfg )
 
 	if ( cfg->cfg_Active_Settings.ZLib && ! cfg->cfg_ServerZLibAvailable )
 	{
-		cfg->cfg_ServerZLibAvailable = DeflateInit( & cfg->cfg_zStream, Z_DEFAULT_COMPRESSION ) == Z_OK;
+		// Use fast compression (level 2) to reduce CPU bottleneck on Amiga CPUs
+		cfg->cfg_ServerZLibAvailable = DeflateInit( & cfg->cfg_zStream, 2 ) == Z_OK;
 		if ( ! cfg->cfg_ServerZLibAvailable )
 		{
 			Log_PrintF( cfg, LOGTYPE_Error, "Failed to initialize the Zlib encoding stream" );

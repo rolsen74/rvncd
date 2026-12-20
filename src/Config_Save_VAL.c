@@ -75,6 +75,62 @@ S32 len;
 			break;
 		}
 
+		case CFGID_Program_WinMainStatus:
+		{
+			val = cfg->MainWinState;
+			break;
+		}
+
+		case CFGID_Program_WinAboutStatus:
+		{
+			#ifdef WIN_About
+			val = cfg->cfg_WinData[WIN_About].Status;
+			#else
+			val = WINSTAT_Close;
+			#endif
+			break;
+		}
+
+		case CFGID_Program_WinKeyStatus:
+		{
+			#ifdef WIN_KeyLogger
+			val = cfg->cfg_WinData[WIN_KeyLogger].Status;
+			#else
+			val = WINSTAT_Close;
+			#endif
+			break;
+		}
+
+		case CFGID_Program_WinPixelStatus:
+		{
+			#ifdef WIN_PixelFormat
+			val = cfg->cfg_WinData[WIN_PixelFormat].Status;
+			#else
+			val = WINSTAT_Close;
+			#endif
+			break;
+		}
+
+		case CFGID_Program_WinSessionStatus:
+		{
+			#ifdef WIN_Session
+			val = cfg->cfg_WinData[WIN_Session].Status;
+			#else
+			val = WINSTAT_Close;
+			#endif
+			break;
+		}
+
+		case CFGID_Program_WinEncodingsStatus:
+		{
+			#ifdef WIN_Encodings
+			val = cfg->cfg_WinData[WIN_Encodings].Status;
+			#else
+			val = WINSTAT_Close;
+			#endif
+			break;
+		}
+
 		// Server
 		case CFGID_Server_EncRRE:
 		{
@@ -91,6 +147,24 @@ S32 len;
 		case CFGID_Server_SendBell:
 		{
 			val = cfg->cfg_Disk_Settings.SendBell;
+			break;
+		}
+
+		case CFGID_Server_ShaderRegionDetect:
+		{
+			val = cfg->cfg_Disk_Settings.ShaderRegionDetect;
+			break;
+		}
+
+		case CFGID_Server_FollowFrontScreen:
+		{
+			val = cfg->cfg_Disk_Settings.FollowFrontScreen;
+			break;
+		}
+
+		case CFGID_Server_MulticoreEnabled:
+		{
+			val = cfg->cfg_Disk_Settings.MulticoreEnabled;
 			break;
 		}
 

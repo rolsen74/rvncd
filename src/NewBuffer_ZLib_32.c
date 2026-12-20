@@ -41,7 +41,6 @@ U32 *obuf;
 S32 size;
 S32 stat;
 U32 pos;
-S32 rx;
 S32 ry;
 S32 x;
 S32 y;
@@ -106,21 +105,26 @@ S32 h;
 	// Pack data, so we only send exactly what is requested
 
 	ibuf = (PTR) cfg->NetSend_EncBuffer;
-	obuf = mem_Alloc( (U32)w * h * 4 );
-	if ( ! obuf )
-	{
-		goto bailout;
-	}
-	pos = 0;
 
 	S32 xoff = x - ti->X;
 	S32 yoff = y - ti->Y;
 
-	for( ry=0 ; ry<h ; ry++ )
+	if (( w == ti->W ) && ( h == ti->H ) && ( xoff == 0 ) && ( yoff == 0 ))
 	{
-		for( rx=0 ; rx<w ; rx++ )
+		obuf = ibuf;
+		pos = (U32)( w * h );
+	}
+	else
+	{
+		obuf = mem_Alloc( (U32)w * h * 4 );
+		if ( ! obuf )
 		{
-			obuf[pos++] = ibuf[ (yoff + ry) * ti->W + (xoff + rx) ];
+			goto bailout;
+		}
+		pos = (U32)( w * h );
+		for( ry=0 ; ry<h ; ry++ )
+		{
+			memcpy( & obuf[ ry * w ], & ibuf[ (yoff + ry) * ti->W + xoff ], w * sizeof( U32 ) );
 		}
 	}
 
@@ -133,7 +137,10 @@ S32 h;
 	zStream->avail_out = cfg->NetSend_SendBufferSize - sizeof( struct ZLIBHeader );
 
 	stat = Deflate( zStream, Z_SYNC_FLUSH );
-	mem_Free( obuf );
+	if ( obuf != ibuf )
+	{
+		mem_Free( obuf );
+	}
 
 	if (( stat != Z_OK ) || ( zStream->avail_in ) || ( ! zStream->avail_out ))
 	{

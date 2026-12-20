@@ -28,6 +28,12 @@ static const struct CFGNODE myProgram2[] =
 	CFG_VAL( "DisableGUI",			CFGID_Program_DisableGUI, 0, 1 ),
 	CFG_VAL( "DisableARexx",		CFGID_Program_DisableARexx, 0, 1 ),
 	CFG_VAL( "DisableCxBroker",		CFGID_Program_DisableCxBroker, 0, 1 ),
+	CFG_VAL( "WinMainStatus",		CFGID_Program_WinMainStatus, 0, WINSTAT_LAST - 1 ),
+	CFG_VAL( "WinAboutStatus",		CFGID_Program_WinAboutStatus, 0, WINSTAT_LAST - 1 ),
+	CFG_VAL( "WinKeyStatus",		CFGID_Program_WinKeyStatus, 0, WINSTAT_LAST - 1 ),
+	CFG_VAL( "WinPixelStatus",		CFGID_Program_WinPixelStatus, 0, WINSTAT_LAST - 1 ),
+	CFG_VAL( "WinSessionStatus",	CFGID_Program_WinSessionStatus, 0, WINSTAT_LAST - 1 ),
+	CFG_VAL( "WinEncodingsStatus",	CFGID_Program_WinEncodingsStatus, 0, WINSTAT_LAST - 1 ),
 	CFG_END(),
 };
 
@@ -47,6 +53,9 @@ static const struct CFGNODE myServer2[] =
 	CFG_VAL( "Protocol38",			CFGID_Server_Protocol38, 0, 1 ),
 
 	CFG_VAL( "SendBell",			CFGID_Server_SendBell, 0, 1 ),
+	CFG_VAL( "ShaderRegionDetect",	CFGID_Server_ShaderRegionDetect, 0, 1 ),
+	CFG_VAL( "FollowFrontScreen",	CFGID_Server_FollowFrontScreen, 0, 1 ),
+	CFG_VAL( "MulticoreEnabled",	CFGID_Server_MulticoreEnabled, 0, 1 ),
 	CFG_VAL( "SendWatchDog",		CFGID_Server_SendWatchDog, 0, 1000 ),
 	CFG_VAL( "SendTileBuffer",		CFGID_Server_SendTileBuffer, 0, 1024 ),
 
@@ -204,6 +213,9 @@ PTR node;
 	cfg->cfg_Disk_Settings.SendClipboard = TRUE;
 	cfg->cfg_Disk_Settings.ReadClipboard = TRUE;
 	cfg->cfg_Disk_Settings.DisableBlanker = TRUE;
+	cfg->cfg_Disk_Settings.ShaderRegionDetect = FALSE;
+	cfg->cfg_Disk_Settings.FollowFrontScreen = TRUE;
+	cfg->cfg_Disk_Settings.MulticoreEnabled = TRUE;
 	sprintf( cfg->cfg_Disk_Settings.Name, "Amiga VNC Server" );
 	cfg->cfg_Disk_Settings.Password[0] = 0;
 	cfg->cfg_Disk_Settings.ScreenViewMode = VIEWMODE_Page;

@@ -104,16 +104,21 @@ S32 h;
 	header	= (PTR) & cfg->NetSend_SendBuffer[ 0 ];
 	obuf	= (PTR) & cfg->NetSend_SendBuffer[ sizeof( struct RAWHeader ) ];
 	ibuf	= (PTR)   cfg->NetSend_EncBuffer;
-	pos		= 0;
+	pos		= (U32)( w * h );
 
 	S32 xoff = x - ti->X;
 	S32 yoff = y - ti->Y;
 
-	for( ry=0 ; ry<h ; ry++ )
+	(void)rx;
+	if (( w == ti->W ) && ( xoff == 0 ))
 	{
-		for( rx=0 ; rx<w ; rx++ )
+		memcpy( obuf, & ibuf[ yoff * ti->W ], pos * sizeof( U8 ) );
+	}
+	else
+	{
+		for( ry=0 ; ry<h ; ry++ )
 		{
-			obuf[pos++] = ibuf[ (yoff + ry) * ti->W + (xoff + rx) ];
+			memcpy( & obuf[ ry * w ], & ibuf[ (yoff + ry) * ti->W + xoff ], w * sizeof( U8 ) );
 		}
 	}
 

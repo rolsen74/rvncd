@@ -1033,6 +1033,12 @@ S32 i;
 
 	h = Open( Filename, MODE_OLDFILE );
 
+	if (( ! h ) && ( strcmp( Filename, "rVNCd.config" ) == 0 ))
+	{
+		Filename = "PROGDIR:rVNCd.config";
+		h = Open( Filename, MODE_OLDFILE );
+	}
+
 	if ( ! h )
 	{
 		if ( CfgNeeded )
@@ -1282,6 +1288,22 @@ static S32 LoadConfig(struct Config *cfg, STR filename, S32 required, S32 reset)
 		ObtainSemaphore(&cfg->IPSema);
 		ObtainSemaphore(&cfg->cfg_LogPrintFSema);
 		cfg->AutoStart = next->AutoStart;
+		cfg->MainWinState = next->MainWinState;
+		#ifdef WIN_About
+		cfg->cfg_WinData[WIN_About].Status = next->cfg_WinData[WIN_About].Status;
+		#endif
+		#ifdef WIN_KeyLogger
+		cfg->cfg_WinData[WIN_KeyLogger].Status = next->cfg_WinData[WIN_KeyLogger].Status;
+		#endif
+		#ifdef WIN_PixelFormat
+		cfg->cfg_WinData[WIN_PixelFormat].Status = next->cfg_WinData[WIN_PixelFormat].Status;
+		#endif
+		#ifdef WIN_Session
+		cfg->cfg_WinData[WIN_Session].Status = next->cfg_WinData[WIN_Session].Status;
+		#endif
+		#ifdef WIN_Encodings
+		cfg->cfg_WinData[WIN_Encodings].Status = next->cfg_WinData[WIN_Encodings].Status;
+		#endif
 		cfg->GfxRead_DelayFrequency = next->GfxRead_DelayFrequency;
 		cfg->cfg_Disk_Settings = next->cfg_Disk_Settings;
 		cfg->cfg_ProgramLogErrors = next->cfg_ProgramLogErrors;

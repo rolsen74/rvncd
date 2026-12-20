@@ -187,6 +187,8 @@ Object *Page_Framebuffer(struct Config *cfg)
 				LAYOUT_AddChild, Toggle(GID_Support_RichCursor, "Rich Cursor", settings->RichCursor, FALSE),
 				LAYOUT_AddChild, Toggle(GID_EncDesktopSize, "DesktopSize", settings->DesktopSize, FALSE),
 				LAYOUT_AddChild, Toggle(GID_EncLastRect, "LastRect", settings->LastRect, FALSE),
+				LAYOUT_AddChild, Toggle(GID_Follow_Front_Screen, "Follow Front Screen", settings->FollowFrontScreen, FALSE),
+				LAYOUT_AddChild, Toggle(GID_Shader_Region_Detect, "Shader Region Detection", settings->ShaderRegionDetect, FALSE),
 				LAYOUT_AddChild, NewObject(LayoutClass, NULL, End,
 			End,
 		End,

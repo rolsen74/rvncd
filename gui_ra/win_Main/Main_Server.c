@@ -8,6 +8,10 @@
 
 #include "win.h"
 
+#if defined(_AOS4_) && defined(HAVE_GFX54)
+#include "../../gfx_nova/NovaDiff.h"
+#endif
+
 // --
 
 Object *Page_Server( struct Config *cfg UNUSED )
@@ -142,6 +146,15 @@ Object *o;
 					End,
 					CHILD_Label,				NewObject( LabelClass, NULL,
 						LABEL_Text,				"Send Bell",
+					End,
+
+					LAYOUT_AddChild,			GUIObjects[ GID_Multicore_Enabled ] = NewObject( CheckBoxClass, NULL,
+						GA_ID,					GID_Multicore_Enabled,
+						GA_RelVerify,			TRUE,
+						GA_Selected,			( cfg->cfg_Disk_Settings.MulticoreEnabled ) ? 1 : 0,
+					End,
+					CHILD_Label,				NewObject( LabelClass, NULL,
+						LABEL_Text,				"Multicore Enabled",
 					End,
 
 					LAYOUT_AddChild,			NewObject( LayoutClass, NULL,
@@ -328,6 +341,120 @@ U32 val;
 	);
 
 	cfg->cfg_Disk_Settings.SendBell = ( val ) ? 1 : 0 ;
+
+	// --
+	if ( ActiveGUI.Check_Settings )
+	{
+		#ifdef DEBUG
+		ActiveGUI.Check_Settings( cfg, __FILE__, __LINE__ );
+		#else
+		ActiveGUI.Check_Settings( cfg );
+		#endif
+	}
+}
+
+// --
+
+void GUIFunc_Shader_Region_Detect( struct Config *cfg )
+{
+U32 val;
+	
+	val = 0;
+
+	GetAttrs( GUIObjects[ GID_Shader_Region_Detect ],
+		GA_Selected, & val,
+		TAG_END
+	);
+
+	if ( val )
+	{
+		char errbuf[256];
+		S32 supported = FALSE;
+
+		memset( errbuf, 0, sizeof( errbuf ) );
+
+		#if defined(_AOS4_) && defined(HAVE_GFX54)
+		supported = NovaDiff_Validate( cfg, errbuf, sizeof( errbuf ) );
+		#else
+		snprintf( errbuf, sizeof( errbuf ), "Shader-based region detection requires AmigaOS 4 with graphics.library v54+." );
+		#endif
+
+		if ( ! supported )
+		{
+			Log_PrintF( cfg, LOGTYPE_Warning, "Shader Region Detection unavailable: %s", errbuf );
+
+			mySetTags( cfg, GUIObjects[ GID_Shader_Region_Detect ],
+				GA_Selected, FALSE,
+				TAG_END
+			);
+
+			TimedDosRequesterTags(
+				TDR_Window, cfg->cfg_WinData[WIN_Main].WindowAdr,
+				TDR_ImageType, TDRIMAGE_WARNING,
+				TDR_TitleString, "rVNCd",
+				TDR_FormatString, "Shader Region Detection cannot be enabled:\n\n%s",
+				TDR_Arg1, errbuf,
+				TDR_GadgetString, "Okay",
+				TAG_END
+			);
+
+			val = 0;
+		}
+	}
+
+	cfg->cfg_Disk_Settings.ShaderRegionDetect = ( val ) ? 1 : 0 ;
+
+	// --
+	if ( ActiveGUI.Check_Settings )
+	{
+		#ifdef DEBUG
+		ActiveGUI.Check_Settings( cfg, __FILE__, __LINE__ );
+		#else
+		ActiveGUI.Check_Settings( cfg );
+		#endif
+	}
+}
+
+// --
+
+void GUIFunc_Follow_Front_Screen( struct Config *cfg )
+{
+U32 val;
+
+	val = 0;
+
+	GetAttrs( GUIObjects[ GID_Follow_Front_Screen ],
+		GA_Selected, & val,
+		TAG_END
+	);
+
+	cfg->cfg_Disk_Settings.FollowFrontScreen = ( val ) ? 1 : 0 ;
+
+	// --
+	if ( ActiveGUI.Check_Settings )
+	{
+		#ifdef DEBUG
+		ActiveGUI.Check_Settings( cfg, __FILE__, __LINE__ );
+		#else
+		ActiveGUI.Check_Settings( cfg );
+		#endif
+	}
+}
+
+// --
+
+void GUIFunc_Multicore_Enabled( struct Config *cfg )
+{
+U32 val;
+
+	val = 0;
+
+	GetAttrs( GUIObjects[ GID_Multicore_Enabled ],
+		GA_Selected, & val,
+		TAG_END
+	);
+
+	cfg->cfg_Disk_Settings.MulticoreEnabled = ( val ) ? 1 : 0 ;
 
 	// --
 	if ( ActiveGUI.Check_Settings )

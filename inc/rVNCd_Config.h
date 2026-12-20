@@ -29,6 +29,12 @@ enum CFGID
 	CFGID_Program_DisableGUI,
 	CFGID_Program_DisableARexx,
 	CFGID_Program_DisableCxBroker,
+	CFGID_Program_WinMainStatus,
+	CFGID_Program_WinAboutStatus,
+	CFGID_Program_WinKeyStatus,
+	CFGID_Program_WinPixelStatus,
+	CFGID_Program_WinSessionStatus,
+	CFGID_Program_WinEncodingsStatus,
 
 	// Server
 	CFGID_Server_Port,
@@ -36,6 +42,9 @@ enum CFGID
 	CFGID_Server_EncRRE,
 	CFGID_Server_EncZLIB,
 	CFGID_Server_SendBell,
+	CFGID_Server_ShaderRegionDetect,
+	CFGID_Server_FollowFrontScreen,
+	CFGID_Server_MulticoreEnabled,
 	CFGID_Server_TileSize,
 	CFGID_Server_Password,
 	CFGID_Server_AutoStart,
@@ -194,6 +203,9 @@ struct Settings
 	U8			RichCursor;							// Save
 	U8			DisableBlanker;						// Save
 	U8			SendBell;							// Save
+	U8			ShaderRegionDetect;					// Save
+	U8			FollowFrontScreen;					// Save
+	U8			MulticoreEnabled;					// Save
 	U8			SendClipboard;						// Save
 	U8			ReadClipboard;						// Save
 	U8			Protocol33;							// Save
@@ -391,6 +403,10 @@ struct Config
 	S8 *					GfxRead_Screen_TileArrayBuffer;		// Array Buffer
 	S32						GfxRead_Screen_TileCheckSize;
 	U8 *					GfxRead_Screen_TileCheckBuffer;		// Tile Check Buffer
+	S32						GfxRead_Screen_StripSize;
+	U8 *					GfxRead_Screen_StripBuffer;			// Full-width tile-row strip buffer
+	U32						WorkerPool_Count;
+	struct WorkerSlot		WorkerPool_Slots[ RVNCD_MAX_WORKERS ];
 	S32						GfxRead_Screen_ChunkySize;			// Chunk size in bytes
 	U8 *					GfxRead_Screen_ChunkyBuffer;		// Chunky w * h * 4
 	enum VNCPix				GfxRead_Encode_Format;				// 

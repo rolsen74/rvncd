@@ -28,8 +28,9 @@
 #
 
 VERSION		:= 1
-REVISION	:= 46
+REVISION	:= 47
 TARGET		:= rVNCd
+BUILD_DATE	:= $(shell date +%d.%m.%Y)
 
 # Default
 SYS			?= AOS4
@@ -246,6 +247,11 @@ else ifeq ($(GFX),GFX54)
 
   CFLAGS	+= -DHAVE_GFX54
   CFLAGS	+= -Igfx_gfx54
+  ifeq ($(SYS),AOS4)
+    CFLAGS	+= -Igfx_nova
+    CFLAGS	+= -I/opt/code/Amiga-dev-MCP/SDK/Warp3DNova/local/common/include
+    SRCS	+= gfx_nova/NovaDiff.c
+  endif
 
   TARGET	:= $(TARGET)_gfx54
 
@@ -463,6 +469,7 @@ SRCS		+= src/__Memory.c
 SRCS		+= src/__Port.c
 
 # VNC - Connect
+SRCS		+= src/WorkerPool.c
 SRCS		+= src/_VNC_1_Version.c
 SRCS		+= src/_VNC_2_Authenticate_v33.c
 SRCS		+= src/_VNC_2_Authenticate_v37.c
@@ -489,7 +496,13 @@ OBJS		:= $(SRCS:%.c=$(OBJDIR)/%.o)
 DEPS		:= $(SRCS:%.c=$(OBJDIR)/%.d)
 
 TARGET		:= $(BINDIR)/$(TARGET).exe
-all:		makedirs $(TARGET)
+all:		update_rev makedirs $(TARGET)
+
+.PHONY: update_rev
+update_rev:
+	@printf '#define VERSION\t\t%s\n#define REVISION\t%s\n#define DATE\t\t"%s"\n#define VERS\t\t"rVNCd %s.%s"\n#define VSTRING\t\t"rVNCd %s.%s (%s)\\r\\n"\n#define VERSTAG\t\t"\\0$$VER: rVNCd %s.%s (%s)"\n' \
+		"$(VERSION)" "$(REVISION)" "$(BUILD_DATE)" "$(VERSION)" "$(REVISION)" "$(VERSION)" "$(REVISION)" "$(BUILD_DATE)" "$(VERSION)" "$(REVISION)" "$(BUILD_DATE)" > rVNCd_rev.h.tmp
+	@if cmp -s rVNCd_rev.h.tmp rVNCd_rev.h; then rm -f rVNCd_rev.h.tmp; else mv -f rVNCd_rev.h.tmp rVNCd_rev.h; fi
 
 .DELETE_ON_ERROR:
 

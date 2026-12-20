@@ -769,6 +769,21 @@ void GUIFunc_RefreshSettings( struct Config *cfg )
 		TAG_END
 	);
 
+	mySetTags( cfg, GUIObjects[ GID_Shader_Region_Detect ],
+		GA_Selected, ( cfg->cfg_Disk_Settings.ShaderRegionDetect ) ? 1 : 0,
+		TAG_END
+	);
+
+	mySetTags( cfg, GUIObjects[ GID_Follow_Front_Screen ],
+		GA_Selected, ( cfg->cfg_Disk_Settings.FollowFrontScreen ) ? 1 : 0,
+		TAG_END
+	);
+
+	mySetTags( cfg, GUIObjects[ GID_Multicore_Enabled ],
+		GA_Selected, ( cfg->cfg_Disk_Settings.MulticoreEnabled ) ? 1 : 0,
+		TAG_END
+	);
+
 	mySetTags( cfg, GUIObjects[ GID_Support_RRE ],
 		GA_Selected, ( cfg->cfg_Disk_Settings.RRE ) ? 1 : 0,
 		TAG_END
@@ -1123,6 +1138,9 @@ static const GUIFunc GUIFuncs[GID_LAST] =
 	[GID_Send_Clipboard]					= { .Function = GUIFunc_Send_Clipboard },
 	[GID_Read_Clipboard]					= { .Function = GUIFunc_Read_Clipboard },
 	[GID_Send_Bell]							= { .Function = GUIFunc_Send_Bell },
+	[GID_Shader_Region_Detect]				= { .Function = GUIFunc_Shader_Region_Detect },
+	[GID_Follow_Front_Screen]				= { .Function = GUIFunc_Follow_Front_Screen },
+	[GID_Multicore_Enabled]					= { .Function = GUIFunc_Multicore_Enabled },
 	[GID_Port]								= { .Function = GUIFunc_Port },
 	[GID_Program_AutoStart]					= { .Function = GUIFunc_AutoStart },
 	[GID_Program_Verbose]					= { .Function = GUIFunc_Verbose },
