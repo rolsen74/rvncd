@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -11,8 +11,8 @@
 
 // --
 
-#define KEYCODE_FIRSTQUALIFIER		0x60
-#define KEYCODE_LASTQUALIFIER		0x6A
+#define KEYCODE_FIRSTQUALIFIER 0x60
+#define KEYCODE_LASTQUALIFIER  0x6A
 
 // --
 
@@ -31,26 +31,28 @@ struct KeyMessage
 
 // --
 
-static S32 AllowRemoteReboot(const struct Config *cfg)
+static S32
+AllowRemoteReboot ( const struct Config * cfg )
 {
-	return cfg->cfg_Active_Settings.Password[0] &&
-		Config_FeatureFlag("RVNCD_ALLOW_REBOOT", cfg->cfg_Active_Settings.AllowReboot);
+	return cfg->cfg_Active_Settings.Password[0]
+		   && Config_FeatureFlag ( "RVNCD_ALLOW_REBOOT", cfg->cfg_Active_Settings.AllowReboot );
 }
 
-S32 VNC_Keyboard( struct Config *cfg )
+S32
+VNC_Keyboard ( struct Config * cfg )
 {
-//struct SocketIFace *ISocket;
-struct KeyMessage *km;
-struct InputEvent Event;
-struct IOStdReq *IOReq;
-STR text;
-char rawkey[4];
-char buf[4];
-S32 discarded;
-S32 error;
-S32 code;
-S32 size;
-S32 rc;
+	// struct SocketIFace *ISocket;
+	struct KeyMessage * km;
+	struct InputEvent	Event;
+	struct IOStdReq *	IOReq;
+	STR					text;
+	char				rawkey[4];
+	char				buf[4];
+	S32					discarded;
+	S32					error;
+	S32					code;
+	S32					size;
+	S32					rc;
 
 	km = cfg->NetRead_ReadBuffer;
 
@@ -60,32 +62,32 @@ S32 rc;
 
 	discarded = FALSE;
 
-//	ISocket = cfg->NetRead_ISocket;
+	//	ISocket = cfg->NetRead_ISocket;
 
-	#ifdef _AOS4_
-	struct SocketIFace *ISocket = cfg->NetRead_ISocket;
-	#else
-	struct Library *SocketBase = cfg->NetRead_SocketBase;
-	#endif
+#ifdef _AOS4_
+	struct SocketIFace * ISocket = cfg->NetRead_ISocket;
+#else
+	struct Library * SocketBase = cfg->NetRead_SocketBase;
+#endif
 
-	size = sizeof( struct KeyMessage );
+	size = sizeof ( struct KeyMessage );
 
-	rc = Func_NetRead( cfg, km, size, MSG_WAITALL );
+	rc = Func_NetRead ( cfg, km, size, MSG_WAITALL );
 
 	if ( rc <= 0 )
 	{
 		goto bailout;
 	}
 
-	if (( km->km_Type != 4 ) || ( rc != size ))
+	if ( ( km->km_Type != 4 ) || ( rc != size ) )
 	{
-		Log_PrintF( cfg, LOGTYPE_Error, "Invalid data (%ld != %ld)", rc, size );
+		Log_PrintF ( cfg, LOGTYPE_Error, "Invalid data (%ld != %ld)", rc, size );
 		goto bailout;
 	}
 
 	// -- Check if our Active screen is Front Most
 
-	switch( km->km_Key )
+	switch ( km->km_Key )
 	{
 		case 0xff08: // Backspace
 		{
@@ -215,7 +217,7 @@ S32 rc;
 
 		case 0xff8d: // Keypad Enter
 		{
-//			cfg->NetRead_Qualifier |= IEQUALIFIER_NUMERICPAD;
+			//			cfg->NetRead_Qualifier |= IEQUALIFIER_NUMERICPAD;
 			text = "Keypad Enter";
 			code = 0x43;
 			break;
@@ -647,7 +649,7 @@ S32 rc;
 			rawkey[0] = km->km_Key;
 			rawkey[1] = 0;
 
-			if ( MapANSI( (PTR) rawkey, strlen( rawkey ), buf, sizeof( buf ), NULL ) <= 0 )
+			if ( MapANSI ( (PTR)rawkey, strlen ( rawkey ), buf, sizeof ( buf ), NULL ) <= 0 )
 			{
 				discarded = TRUE;
 			}
@@ -664,68 +666,68 @@ S32 rc;
 			code |= IECODE_UP_PREFIX;
 		}
 
-		if ((( IEQUALIFIER_CONTROL | IEQUALIFIER_LCOMMAND | IEQUALIFIER_RCOMMAND ) & cfg->NetRead_Qualifier )
-		==	(( IEQUALIFIER_CONTROL | IEQUALIFIER_LCOMMAND | IEQUALIFIER_RCOMMAND )))
+		if ( ( ( IEQUALIFIER_CONTROL | IEQUALIFIER_LCOMMAND | IEQUALIFIER_RCOMMAND ) & cfg->NetRead_Qualifier )
+			 == ( ( IEQUALIFIER_CONTROL | IEQUALIFIER_LCOMMAND | IEQUALIFIER_RCOMMAND ) ) )
 		{
-			if (!AllowRemoteReboot(cfg))
+			if ( ! AllowRemoteReboot ( cfg ) )
 			{
 				error = FALSE;
 				goto bailout;
 			}
-			CloseSocket( cfg->NetRead_ClientSocket );
-			CloseSocket( cfg->NetSend_ClientSocket );
-			Delay( 2 );
-			ColdReboot();
+			CloseSocket ( cfg->NetRead_ClientSocket );
+			CloseSocket ( cfg->NetSend_ClientSocket );
+			Delay ( 2 );
+			ColdReboot ();
 		}
 
-		#ifdef _AOS4_
+#ifdef _AOS4_
 
-		if ((( IEQUALIFIER_CONTROL | IEQUALIFIER_LALT | IEQUALIFIER_RALT ) & cfg->NetRead_Qualifier )
-		==	(( IEQUALIFIER_CONTROL | IEQUALIFIER_LALT | IEQUALIFIER_RALT )))
+		if ( ( ( IEQUALIFIER_CONTROL | IEQUALIFIER_LALT | IEQUALIFIER_RALT ) & cfg->NetRead_Qualifier )
+			 == ( ( IEQUALIFIER_CONTROL | IEQUALIFIER_LALT | IEQUALIFIER_RALT ) ) )
 		{
-			if (!AllowRemoteReboot(cfg))
+			if ( ! AllowRemoteReboot ( cfg ) )
 			{
 				error = FALSE;
 				goto bailout;
 			}
-			CloseSocket( cfg->NetRead_ClientSocket );
-			CloseSocket( cfg->NetSend_ClientSocket );
-			Delay( 2 );
-			IceColdReboot();
+			CloseSocket ( cfg->NetRead_ClientSocket );
+			CloseSocket ( cfg->NetSend_ClientSocket );
+			Delay ( 2 );
+			IceColdReboot ();
 		}
 
-		#endif
-	
-		memset( & Event, 0, sizeof( Event ));
+#endif
 
-		Event.ie_Class			= IECLASS_RAWKEY;
-		Event.ie_Qualifier		= cfg->NetRead_Qualifier;
-		Event.ie_Code			= code;
-		Event.ie_Prev1DownCode	= cfg->NetRead_KeyboardPrevCode[0];
-		Event.ie_Prev1DownQual	= cfg->NetRead_KeyboardPrevQual[0];
-		Event.ie_Prev2DownCode	= cfg->NetRead_KeyboardPrevCode[1];
-		Event.ie_Prev2DownQual	= cfg->NetRead_KeyboardPrevQual[1];
+		memset ( &Event, 0, sizeof ( Event ) );
+
+		Event.ie_Class		   = IECLASS_RAWKEY;
+		Event.ie_Qualifier	   = cfg->NetRead_Qualifier;
+		Event.ie_Code		   = code;
+		Event.ie_Prev1DownCode = cfg->NetRead_KeyboardPrevCode[0];
+		Event.ie_Prev1DownQual = cfg->NetRead_KeyboardPrevQual[0];
+		Event.ie_Prev2DownCode = cfg->NetRead_KeyboardPrevCode[1];
+		Event.ie_Prev2DownQual = cfg->NetRead_KeyboardPrevQual[1];
 
 		IOReq = cfg->NetRead_InputIOReq;
 
-		IOReq->io_Command		= IND_ADDEVENT;
-		IOReq->io_Data			= & Event;
-		IOReq->io_Length		= sizeof( Event );
-		IOReq->io_Flags			= 0;
+		IOReq->io_Command = IND_ADDEVENT;
+		IOReq->io_Data	  = &Event;
+		IOReq->io_Length  = sizeof ( Event );
+		IOReq->io_Flags	  = 0;
 
-		S32 result = DoIO((PTR)IOReq);
-		if (result == IOERR_NOCMD)
+		S32 result = DoIO ( (PTR)IOReq );
+		if ( result == IOERR_NOCMD )
 		{
 			IOReq->io_Command = IND_WRITEEVENT;
-			IOReq->io_Flags = 0;
-			result = DoIO((PTR)IOReq);
+			IOReq->io_Flags	  = 0;
+			result			  = DoIO ( (PTR)IOReq );
 		}
-		if (!result)
+		if ( ! result )
 			cfg->NetRead_RemoteKeys[code & 127] = km->km_Down != 0;
 
-		if ( !result && km->km_Down )
+		if ( ! result && km->km_Down )
 		{
-			if (( code < KEYCODE_FIRSTQUALIFIER ) || ( code > KEYCODE_LASTQUALIFIER ))
+			if ( ( code < KEYCODE_FIRSTQUALIFIER ) || ( code > KEYCODE_LASTQUALIFIER ) )
 			{
 				// Update down key history fields
 				cfg->NetRead_KeyboardPrevCode[1] = cfg->NetRead_KeyboardPrevCode[0];
@@ -738,56 +740,48 @@ S32 rc;
 
 	// --
 
-{
-	struct CommandKey *msg;
-
-	msg = mem_AllocClr( sizeof( struct CommandKey ) );
-
-	if ( msg )
 	{
-		msg->ck_Command = CMD_Key;
+		struct CommandKey * msg;
 
-		// --
+		msg = mem_AllocClr ( sizeof ( struct CommandKey ) );
 
-		if ( ! discarded )
+		if ( msg )
 		{
-			snprintf( msg->ck_Client, 64, "Amiga: $%02X, Client: $%04" PRIX32 " : %s : %s",
-				code,
-				km->km_Key, 
-				( km->km_Down ) ? "Down" : "Up  ",
-				text
-			);
+			msg->ck_Command = CMD_Key;
 
-			snprintf( msg->ck_Amiga, 64, "%s %s %s %s %s %s %s %s",
-				( cfg->NetRead_Qualifier & IEQUALIFIER_NUMERICPAD	) ? "NUMPAD" : "------",
-				( cfg->NetRead_Qualifier & IEQUALIFIER_CONTROL		) ? "CTRL"   : "----",
-				( cfg->NetRead_Qualifier & IEQUALIFIER_RCOMMAND		) ? "RAMIGA" : "------",
-				( cfg->NetRead_Qualifier & IEQUALIFIER_LCOMMAND		) ? "LAMIGA" : "------",
-				( cfg->NetRead_Qualifier & IEQUALIFIER_RALT			) ? "RALT"   : "----",
-				( cfg->NetRead_Qualifier & IEQUALIFIER_LALT			) ? "LALT"   : "----",
-				( cfg->NetRead_Qualifier & IEQUALIFIER_RSHIFT		) ? "RSHIFT" : "------",
-				( cfg->NetRead_Qualifier & IEQUALIFIER_LSHIFT		) ? "LSHIFT" : "------"
-			);
+			// --
+
+			if ( ! discarded )
+			{
+				snprintf ( msg->ck_Client, 64, "Amiga: $%02X, Client: $%04" PRIX32 " : %s : %s", code, km->km_Key,
+						   ( km->km_Down ) ? "Down" : "Up  ", text );
+
+				snprintf ( msg->ck_Amiga, 64, "%s %s %s %s %s %s %s %s",
+						   ( cfg->NetRead_Qualifier & IEQUALIFIER_NUMERICPAD ) ? "NUMPAD" : "------",
+						   ( cfg->NetRead_Qualifier & IEQUALIFIER_CONTROL ) ? "CTRL" : "----",
+						   ( cfg->NetRead_Qualifier & IEQUALIFIER_RCOMMAND ) ? "RAMIGA" : "------",
+						   ( cfg->NetRead_Qualifier & IEQUALIFIER_LCOMMAND ) ? "LAMIGA" : "------",
+						   ( cfg->NetRead_Qualifier & IEQUALIFIER_RALT ) ? "RALT" : "----",
+						   ( cfg->NetRead_Qualifier & IEQUALIFIER_LALT ) ? "LALT" : "----",
+						   ( cfg->NetRead_Qualifier & IEQUALIFIER_RSHIFT ) ? "RSHIFT" : "------",
+						   ( cfg->NetRead_Qualifier & IEQUALIFIER_LSHIFT ) ? "LSHIFT" : "------" );
+			}
+			else
+			{
+				snprintf ( msg->ck_Client, 64, "Amiga: $--, Client: $%04" PRIX32 " : %s - %s", km->km_Key,
+						   ( km->km_Down ) ? "Down" : "Up", text );
+
+				snprintf ( msg->ck_Amiga, 64, "Discarded" );
+			}
+
+			msg->ck_Client[63] = 0;
+			msg->ck_Amiga[63]  = 0;
+
+			// --
+
+			MsgPort_PutMsg ( &CmdMsgPort, &msg->ck_Message );
 		}
-		else
-		{
-			snprintf( msg->ck_Client, 64, "Amiga: $--, Client: $%04" PRIX32 " : %s - %s",
-				km->km_Key, 
-				( km->km_Down ) ? "Down" : "Up",
-				text
-			);
-
-			snprintf(  msg->ck_Amiga, 64, "Discarded" );
-		}
-
-		msg->ck_Client[63] = 0;
-		msg->ck_Amiga[63] = 0;
-
-		// --
-
-		MsgPort_PutMsg( & CmdMsgPort, & msg->ck_Message );
 	}
-}
 
 	// --
 
@@ -797,7 +791,7 @@ S32 rc;
 
 bailout:
 
-	return( error );
+	return ( error );
 }
 
 // --

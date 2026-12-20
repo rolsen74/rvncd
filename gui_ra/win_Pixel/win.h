@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -38,10 +38,10 @@ enum
 
 // --
 
-void VARARGS68K Pixel_SetTags( struct Config *cfg, PTR object, ... );
+void VARARGS68K Pixel_SetTags ( struct Config * cfg, PTR object, ... );
 #define mySetTags Pixel_SetTags
 
-extern Object *Pixel_GUIObjects[GID_LAST];
+extern Object * Pixel_GUIObjects[GID_LAST];
 #define GUIObjects Pixel_GUIObjects
 
 // --

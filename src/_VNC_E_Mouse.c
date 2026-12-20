@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -11,7 +11,7 @@
 #include <libraries/keymap.h>
 // NewMouse keycodes for SDKs older than the AmigaOS 3.2 NDK.
 #ifndef RAWKEY_WHEEL_UP
-#define RAWKEY_WHEEL_UP    0x7a
+#define RAWKEY_WHEEL_UP	   0x7a
 #define RAWKEY_WHEEL_DOWN  0x7b
 #define RAWKEY_WHEEL_LEFT  0x7c
 #define RAWKEY_WHEEL_RIGHT 0x7d
@@ -34,38 +34,39 @@ struct MouseMessage
 
 // --
 
-static U32 myMarkDirty( struct Config *cfg, U32 pos2 )
+static U32
+myMarkDirty ( struct Config * cfg, U32 pos2 )
 {
-U32 tilenr;
-S32 posx;
-S32 posy;
-S32 mx2;
-S32 my2;
-S32 mx;
-S32 my;
-S32 mw;
-S32 mh;
-S32 ts;
-S32 x;
-S32 y;
+	U32 tilenr;
+	S32 posx;
+	S32 posy;
+	S32 mx2;
+	S32 my2;
+	S32 mx;
+	S32 my;
+	S32 mw;
+	S32 mh;
+	S32 ts;
+	S32 x;
+	S32 y;
 
 	tilenr = -1U;
 
 	x = (S16)pos2;
-	y = (S16)(pos2 >> 16);
+	y = (S16)( pos2 >> 16 );
 
-	mx = ( x > 0 ) ? x : 0 ;
-	my = ( y > 0 ) ? y : 0 ;
-	mw = ( x > 0 ) ? cfg->cfg_PointerWidth  : cfg->cfg_PointerWidth  + x ;
-	mh = ( y > 0 ) ? cfg->cfg_PointerHeight : cfg->cfg_PointerHeight + y ;
+	mx = ( x > 0 ) ? x : 0;
+	my = ( y > 0 ) ? y : 0;
+	mw = ( x > 0 ) ? cfg->cfg_PointerWidth : cfg->cfg_PointerWidth + x;
+	mh = ( y > 0 ) ? cfg->cfg_PointerHeight : cfg->cfg_PointerHeight + y;
 
 	ts = cfg->GfxRead_Screen_TileSize;
-	if (!cfg->GfxRead_Screen_TileArrayBuffer || !ts)
+	if ( ! cfg->GfxRead_Screen_TileArrayBuffer || ! ts )
 		return tilenr;
 
 	my2 = ( my / ts ) * ts;
 
-	while( TRUE )
+	while ( TRUE )
 	{
 		posy = my2;
 
@@ -81,7 +82,7 @@ S32 y;
 
 		mx2 = ( mx / ts ) * ts;
 
-		while( TRUE )
+		while ( TRUE )
 		{
 			posx = mx2;
 
@@ -95,7 +96,7 @@ S32 y;
 				break;
 			}
 
-			tilenr  = ( posy / ts ) * ( cfg->GfxRead_Screen_TileWidth );
+			tilenr = ( posy / ts ) * ( cfg->GfxRead_Screen_TileWidth );
 			tilenr += ( posx / ts );
 			cfg->GfxRead_Screen_TileArrayBuffer[tilenr] = 0x80;
 
@@ -105,51 +106,53 @@ S32 y;
 		my2 += ts;
 	}
 
-	return( tilenr );
+	return ( tilenr );
 }
 
-U32 myMarkDirtyXY( struct Config *cfg, S32 x, S32 y )
+U32
+myMarkDirtyXY ( struct Config * cfg, S32 x, S32 y )
 {
-U32 tilenr;
+	U32 tilenr;
 
-	tilenr = myMarkDirty(cfg, ((U32)(U16)y << 16) | (U16)x);
+	tilenr = myMarkDirty ( cfg, ( (U32)(U16)y << 16 ) | (U16)x );
 
-	return( tilenr );
+	return ( tilenr );
 }
 
 // --
 
-S32 VNC_Mouse( struct Config *cfg )
+S32
+VNC_Mouse ( struct Config * cfg )
 {
-struct IEPointerPixel Pointer;
-struct MouseMessage *mm;
-struct InputEvent Event;
-struct IOStdReq *IOReq;
-U32 pos;
-S32 hardcursor;
-S32 error;
-S32 code;
-S32 size;
-S32 rc;
-S32 v1;
-S32 v2;
+	struct IEPointerPixel Pointer;
+	struct MouseMessage * mm;
+	struct InputEvent	  Event;
+	struct IOStdReq *	  IOReq;
+	U32					  pos;
+	S32					  hardcursor;
+	S32					  error;
+	S32					  code;
+	S32					  size;
+	S32					  rc;
+	S32					  v1;
+	S32					  v2;
 
 	mm = cfg->NetRead_ReadBuffer;
 
 	error = TRUE;
 
-	size = sizeof( struct MouseMessage );
+	size = sizeof ( struct MouseMessage );
 
-	rc = Func_NetRead( cfg, mm, size, MSG_WAITALL );
+	rc = Func_NetRead ( cfg, mm, size, MSG_WAITALL );
 
 	if ( rc <= 0 )
 	{
 		goto bailout;
 	}
 
-	if (( mm->mm_Type != 5 ) || ( rc != size ))
+	if ( ( mm->mm_Type != 5 ) || ( rc != size ) )
 	{
-		Log_PrintF( cfg, LOGTYPE_Error, "Invalid data (%ld != %ld)", rc, size );
+		Log_PrintF ( cfg, LOGTYPE_Error, "Invalid data (%ld != %ld)", rc, size );
 		goto bailout;
 	}
 
@@ -159,63 +162,77 @@ S32 v2;
 
 	// -- Handle Mouse Position
 
-	pos = ((U32)(U16)mm->mm_Y << 16) | (U16)mm->mm_X;
+	pos = ( (U32)(U16)mm->mm_Y << 16 ) | (U16)mm->mm_X;
 
-	ObtainSemaphore( & cfg->GfxRead_Screen_Sema );
+	ObtainSemaphore ( &cfg->GfxRead_Screen_Sema );
 	if ( cfg->GfxRead_Screen_Adr && cfg->NetRead_OldMousePos != pos )
 	{
-		cfg->cfg_CurMouseX = mm->mm_X;
-		cfg->cfg_CurMouseY = mm->mm_Y;
-
-		Pointer.iepp_Screen		= cfg->GfxRead_Screen_Adr;
-		Pointer.iepp_Position.X	= mm->mm_X;	// - xadjust;
-		Pointer.iepp_Position.Y	= mm->mm_Y;	// - yadjust;
+		struct Screen * scr = cfg->GfxRead_Screen_Adr;
+		S32				px	= mm->mm_X;
+		S32				py	= mm->mm_Y;
 
 		if ( cfg->GfxRead_Screen_ViewMode == VIEWMODE_View )
 		{
-			if ( cfg->GfxRead_Screen_Adr->ViewPort.DxOffset < 0 )
+			if ( scr->ViewPort.DxOffset < 0 )
 			{
-				Pointer.iepp_Position.X -= cfg->GfxRead_Screen_Adr->ViewPort.DxOffset;
+				px -= scr->ViewPort.DxOffset;
 			}
 
-			if ( cfg->GfxRead_Screen_Adr->ViewPort.DyOffset < 0 )
+			if ( scr->ViewPort.DyOffset < 0 )
 			{
-				Pointer.iepp_Position.Y -= cfg->GfxRead_Screen_Adr->ViewPort.DyOffset;
+				py -= scr->ViewPort.DyOffset;
 			}
 		}
 
-		memset( & Event, 0, sizeof( Event ));
+		if ( px < 0 )
+			px = 0;
+		if ( py < 0 )
+			py = 0;
+		if ( scr->Width > 0 && px >= scr->Width )
+			px = scr->Width - 1;
+		if ( scr->Height > 0 && py >= scr->Height )
+			py = scr->Height - 1;
 
-		Event.ie_Class			= IECLASS_NEWPOINTERPOS;
-		Event.ie_SubClass		= IESUBCLASS_PIXEL;
-		Event.ie_Code			= IECODE_NOBUTTON;
-		Event.ie_Qualifier		= cfg->NetRead_Qualifier;
-		Event.ie_EventAddress	= & Pointer;
+		cfg->cfg_CurMouseX = mm->mm_X;
+		cfg->cfg_CurMouseY = mm->mm_Y;
 
-		IOReq->io_Command		= IND_WRITEEVENT;
-		IOReq->io_Data			= & Event;
-		IOReq->io_Length		= sizeof( Event );
-		IOReq->io_Flags			= 0;
+		Pointer.iepp_Screen		= scr;
+		Pointer.iepp_Position.X = (WORD)px;
+		Pointer.iepp_Position.Y = (WORD)py;
 
-		DoIO( (PTR) IOReq );
-	
+		memset ( &Event, 0, sizeof ( Event ) );
+
+		Event.ie_Class		  = IECLASS_NEWPOINTERPOS;
+		Event.ie_SubClass	  = IESUBCLASS_PIXEL;
+		Event.ie_Code		  = IECODE_NOBUTTON;
+		Event.ie_Qualifier	  = cfg->NetRead_Qualifier;
+		Event.ie_EventAddress = &Pointer;
+
+		IOReq->io_Command = IND_WRITEEVENT;
+		IOReq->io_Data	  = &Event;
+		IOReq->io_Length  = sizeof ( Event );
+		IOReq->io_Flags	  = 0;
+
+		DoIO ( (PTR)IOReq );
+
 		// are we Using Hardware Cursor ..
-		hardcursor = (( cfg->cfg_Active_Settings.RichCursor ) && ( cfg->cfg_ServerSupportsCursor ) && ( cfg->NetSend_Encodings1[ ENCODE_RichCursor ] ));
+		hardcursor = ( ( cfg->cfg_Active_Settings.RichCursor ) && ( cfg->cfg_ServerSupportsCursor )
+					   && ( cfg->NetSend_Encodings1[ENCODE_RichCursor] ) );
 
 		if ( ! hardcursor )
 		{
-			myMarkDirty( cfg, cfg->NetRead_OldMousePos );
-			myMarkDirty( cfg, pos );
+			myMarkDirty ( cfg, cfg->NetRead_OldMousePos );
+			myMarkDirty ( cfg, pos );
 		}
 
 		// -- Set new Pos
 		cfg->NetRead_OldMousePos = pos;
 	}
-	ReleaseSemaphore( & cfg->GfxRead_Screen_Sema );
+	ReleaseSemaphore ( &cfg->GfxRead_Screen_Sema );
 
 	// -- Handle Mouse Buttons
 
-	if ( cfg->NetRead_OldMouseButtons != ( mm->mm_Buttons & 127 ))
+	if ( cfg->NetRead_OldMouseButtons != ( mm->mm_Buttons & 127 ) )
 	{
 		//  1 = Left
 		//  2 = Middle
@@ -241,18 +258,18 @@ S32 v2;
 
 		if ( v1 != v2 )
 		{
-			memset( & Event, 0, sizeof( Event ));
+			memset ( &Event, 0, sizeof ( Event ) );
 
-			Event.ie_Class			= IECLASS_RAWMOUSE;
-			Event.ie_Qualifier		= cfg->NetRead_Qualifier;
-			Event.ie_Code			= code;
+			Event.ie_Class	   = IECLASS_RAWMOUSE;
+			Event.ie_Qualifier = cfg->NetRead_Qualifier;
+			Event.ie_Code	   = code;
 
-			IOReq->io_Command		= IND_WRITEEVENT;
-			IOReq->io_Data			= & Event;
-			IOReq->io_Length		= sizeof( Event );
-			IOReq->io_Flags			= 0;
+			IOReq->io_Command = IND_WRITEEVENT;
+			IOReq->io_Data	  = &Event;
+			IOReq->io_Length  = sizeof ( Event );
+			IOReq->io_Flags	  = 0;
 
-			DoIO( (PTR) IOReq );
+			DoIO ( (PTR)IOReq );
 		}
 
 		// -- Middle Mouse Button
@@ -273,18 +290,18 @@ S32 v2;
 
 		if ( v1 != v2 )
 		{
-			memset( & Event, 0, sizeof( Event ));
+			memset ( &Event, 0, sizeof ( Event ) );
 
-			Event.ie_Class			= IECLASS_RAWMOUSE;
-			Event.ie_Qualifier		= cfg->NetRead_Qualifier;
-			Event.ie_Code			= code;
+			Event.ie_Class	   = IECLASS_RAWMOUSE;
+			Event.ie_Qualifier = cfg->NetRead_Qualifier;
+			Event.ie_Code	   = code;
 
-			IOReq->io_Command		= IND_WRITEEVENT;
-			IOReq->io_Data			= & Event;
-			IOReq->io_Length		= sizeof( Event );
-			IOReq->io_Flags			= 0;
+			IOReq->io_Command = IND_WRITEEVENT;
+			IOReq->io_Data	  = &Event;
+			IOReq->io_Length  = sizeof ( Event );
+			IOReq->io_Flags	  = 0;
 
-			DoIO( (PTR) IOReq );
+			DoIO ( (PTR)IOReq );
 		}
 
 		// -- Right Mouse Button
@@ -305,50 +322,48 @@ S32 v2;
 
 		if ( v1 != v2 )
 		{
-			memset( & Event, 0, sizeof( Event ));
+			memset ( &Event, 0, sizeof ( Event ) );
 
-			Event.ie_Class			= IECLASS_RAWMOUSE;
-			Event.ie_Qualifier		= cfg->NetRead_Qualifier;
-			Event.ie_Code			= code;
+			Event.ie_Class	   = IECLASS_RAWMOUSE;
+			Event.ie_Qualifier = cfg->NetRead_Qualifier;
+			Event.ie_Code	   = code;
 
-			IOReq->io_Command		= IND_WRITEEVENT;
-			IOReq->io_Data			= & Event;
-			IOReq->io_Length		= sizeof( Event );
-			IOReq->io_Flags			= 0;
+			IOReq->io_Command = IND_WRITEEVENT;
+			IOReq->io_Data	  = &Event;
+			IOReq->io_Length  = sizeof ( Event );
+			IOReq->io_Flags	  = 0;
 
-			DoIO( (PTR) IOReq );
+			DoIO ( (PTR)IOReq );
 		}
 
 		// RFB wheel bits represent steps on their rising edges.
-		U8 wheel = (mm->mm_Buttons & ~cfg->NetRead_OldMouseButtons) & (8 | 16 | 32 | 64);
-		if (wheel)
+		U8 wheel = ( mm->mm_Buttons & ~cfg->NetRead_OldMouseButtons ) & ( 8 | 16 | 32 | 64 );
+		if ( wheel )
 		{
-			memset( & Event, 0, sizeof( Event ));
+			memset ( &Event, 0, sizeof ( Event ) );
 			Event.ie_Qualifier = cfg->NetRead_Qualifier;
-			IOReq->io_Command = IND_WRITEEVENT;
-			IOReq->io_Data = & Event;
-			IOReq->io_Length = sizeof( Event );
-			IOReq->io_Flags = 0;
+			IOReq->io_Command  = IND_WRITEEVENT;
+			IOReq->io_Data	   = &Event;
+			IOReq->io_Length   = sizeof ( Event );
+			IOReq->io_Flags	   = 0;
 
-			#ifdef _AOS4_
+#ifdef _AOS4_
 			Event.ie_Class = IECLASS_MOUSEWHEEL;
-			Event.ie_Y = (wheel & 16 ? 1 : 0) - (wheel & 8 ? 1 : 0);
-			Event.ie_X = (wheel & 64 ? 1 : 0) - (wheel & 32 ? 1 : 0);
-			DoIO( (PTR) IOReq );
-			#else
-			static const U8 codes[] = {
-				RAWKEY_WHEEL_UP, RAWKEY_WHEEL_DOWN, RAWKEY_WHEEL_LEFT, RAWKEY_WHEEL_RIGHT
-			};
-			Event.ie_Class = IECLASS_RAWKEY;
-			for (U8 direction = 0; direction < sizeof(codes); direction++)
+			Event.ie_Y	   = ( wheel & 16 ? 1 : 0 ) - ( wheel & 8 ? 1 : 0 );
+			Event.ie_X	   = ( wheel & 64 ? 1 : 0 ) - ( wheel & 32 ? 1 : 0 );
+			DoIO ( (PTR)IOReq );
+#else
+			static const U8 codes[] = { RAWKEY_WHEEL_UP, RAWKEY_WHEEL_DOWN, RAWKEY_WHEEL_LEFT, RAWKEY_WHEEL_RIGHT };
+			Event.ie_Class			= IECLASS_RAWKEY;
+			for ( U8 direction = 0; direction < sizeof ( codes ); direction++ )
 			{
-				if (wheel & (8 << direction))
+				if ( wheel & ( 8 << direction ) )
 				{
 					Event.ie_Code = codes[direction];
-					DoIO( (PTR) IOReq );
+					DoIO ( (PTR)IOReq );
 				}
 			}
-			#endif
+#endif
 		}
 
 		cfg->NetRead_OldMouseButtons = ( mm->mm_Buttons & 127 );
@@ -358,7 +373,7 @@ S32 v2;
 
 bailout:
 
-	return( error );
+	return ( error );
 }
 
 // --

@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 #ifndef __VNC__RVNCD_H__
@@ -13,8 +13,8 @@
 
 // --
 
-S32		System_Startup(		struct Config *cfg );
-void	System_Shutdown(	struct Config *cfg );
+S32	 System_Startup ( struct Config * cfg );
+void System_Shutdown ( struct Config * cfg );
 
 // --
 

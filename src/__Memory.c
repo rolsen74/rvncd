@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -11,79 +11,77 @@
 // --
 // Don't call SHELLBUF_PRINTF .. it will Busy loop
 
-PTR mem_Alloc( S32 size )
+PTR
+mem_Alloc ( S32 size )
 {
-PTR mem;
+	PTR mem;
 
 	if ( size > 0 )
 	{
-		#ifdef _AOS4_
+#ifdef _AOS4_
 
-		mem = AllocVecTags( size,
-			TAG_END
-		);
+		mem = AllocVecTags ( size, TAG_END );
 
-		#else
+#else
 
-		mem = AllocVec( size, MEMF_ANY );
+		mem = AllocVec ( size, MEMF_ANY );
 
-		#endif
+#endif
 	}
 	else
 	{
 		mem = NULL;
 	}
 
-	return( mem );
+	return ( mem );
 }
 
 // --
 
-PTR mem_AllocClr( S32 size )
+PTR
+mem_AllocClr ( S32 size )
 {
-PTR mem;
+	PTR mem;
 
 	if ( size > 0 )
 	{
-		#ifdef _AOS4_
+#ifdef _AOS4_
 
-		mem = AllocVecTags( size,
-			AVT_Clear, 0,
-			TAG_END
-		);
+		mem = AllocVecTags ( size, AVT_Clear, 0, TAG_END );
 
-		#else
+#else
 
-		mem = AllocVec( size, MEMF_ANY | MEMF_CLEAR );
+		mem = AllocVec ( size, MEMF_ANY | MEMF_CLEAR );
 
-		#endif
+#endif
 	}
 	else
 	{
 		mem = NULL;
 	}
 
-	return( mem );
+	return ( mem );
 }
 
 // --
 
-STR mem_Strdup( STR str )
+STR
+mem_Strdup ( STR str )
 {
-STR copy;
-S32 len;
+	STR copy;
+	S32 len;
 
 	if ( str )
 	{
-		len = strlen( str );
+		len = strlen ( str );
 
-		copy = mem_Alloc( len + 1 );
+		copy = mem_Alloc ( len + 1 );
 
 		if ( copy )
 		{
 			if ( len )
-			{ 
-				memcpy( copy, str, len );
+			{
+				memcpy ( copy, str, len );
 			}
 
 			copy[len] = 0;
@@ -94,65 +92,67 @@ S32 len;
 		copy = NULL;
 	}
 
-	return( copy );
+	return ( copy );
 }
 
 // --
 
-STR mem_ASPrintF( STR fmt, ... )
+STR
+mem_ASPrintF ( STR fmt, ... )
 {
-va_list args;
-STR buf;
-S32 size;
+	va_list args;
+	STR		buf;
+	S32		size;
 
 	buf = NULL;
 
 	// ----
 
-	va_start( args, fmt );
-	size = vsnprintf( NULL, 0, fmt, args );
-	va_end( args );
+	va_start ( args, fmt );
+	size = vsnprintf ( NULL, 0, fmt, args );
+	va_end ( args );
 
 	if ( size <= 0 )
 	{
-//		SHELLBUF_PRINTF( "Error calculating Log buffer size\n" );
+		//		SHELLBUF_PRINTF( "Error calculating Log buffer size\n" );
 		goto bailout;
 	}
 
-	#if 1
+#if 1
 	size += 1;
-	buf = mem_Alloc( size );
-	#else
-	buf = mem_Alloc( size + 1 );
-	#endif
+	buf = mem_Alloc ( size );
+#else
+	buf = mem_Alloc ( size + 1 );
+#endif
 
 	if ( ! buf )
 	{
-//		SHELLBUF_PRINTF( "Error allocating Log buffer\n" );
+		//		SHELLBUF_PRINTF( "Error allocating Log buffer\n" );
 		goto bailout;
 	}
 
-	va_start( args, fmt );
-	vsnprintf( buf, size, fmt, args );
-	va_end( args );
+	va_start ( args, fmt );
+	vsnprintf ( buf, size, fmt, args );
+	va_end ( args );
 
 	// ----
 
 bailout:
 
-	return( buf );
+	return ( buf );
 }
 
 // --
 
-void mem_Free( PTR mem )
+void
+mem_Free ( PTR mem )
 {
 	if ( ! mem )
 	{
 		goto bailout;
 	}
 
-	FreeVec( mem );
+	FreeVec ( mem );
 
 bailout:
 
@@ -160,5 +160,3 @@ bailout:
 }
 
 // --
-
-

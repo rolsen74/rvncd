@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -10,9 +10,10 @@
 
 // --
 
-Object *Page_IP_List( struct Config *cfg UNUSED )
+Object *
+Page_IP_List ( struct Config * cfg UNUSED )
 {
-Object *o;
+	Object * o;
 
 	o = NewObject( LayoutClass, NULL,
 		LAYOUT_Orientation,						LAYOUT_ORIENT_VERT,
@@ -95,7 +96,7 @@ Object *o;
 
 	if ( o )
 	{
-		myGUI_Main_UpdateIPList( cfg );
+		myGUI_Main_UpdateIPList ( cfg );
 	}
 
 	return( o );
@@ -103,164 +104,140 @@ Object *o;
 
 // --
 
-void myGUI_Main_UpdateIPList( struct Config *cfg )
+void
+myGUI_Main_UpdateIPList ( struct Config * cfg )
 {
-struct IPNode *node;
-struct Node *n;
-char str[64];
-S32 len;
+	struct IPNode * node;
+	struct Node *	n;
+	char			str[64];
+	S32				len;
 
-	mySetTags( cfg, GUIObjects[ GID_IPList ],
-		LISTBROWSER_Labels, NULL,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_IPList], LISTBROWSER_Labels, NULL, TAG_END );
 
-	FreeListBrowserList( & MainIPList.vl_List );
+	FreeListBrowserList ( &MainIPList.vl_List );
 	MainIPList.vl_Entries = 0;
 
-	ObtainSemaphore( & cfg->IPSema );
-	node = List_GetHead( & cfg->IPList );
+	ObtainSemaphore ( &cfg->IPSema );
+	node = List_GetHead ( &cfg->IPList );
 
-	while( node )
+	while ( node )
 	{
-		/**/ if ( node->ipn_Type == IPT_Allow )	sprintf( str, "Allow : " );
-		else if ( node->ipn_Type == IPT_Block )	sprintf( str, "Block : " );
-		else									sprintf( str, "Unknown : " );
+		/**/ if ( node->ipn_Type == IPT_Allow )
+			sprintf ( str, "Allow : " );
+		else if ( node->ipn_Type == IPT_Block )
+			sprintf ( str, "Block : " );
+		else
+			sprintf ( str, "Unknown : " );
 
-		len = strlen( str );
+		len = strlen ( str );
 
 		if ( node->ipn_A == -1 )
 		{
-			sprintf( & str[len], "*." );
+			sprintf ( &str[len], "*." );
 		}
 		else
 		{
-			sprintf( & str[len], "%d.", node->ipn_A );
+			sprintf ( &str[len], "%d.", node->ipn_A );
 		}
 
-		len = strlen( str );
+		len = strlen ( str );
 
 		if ( node->ipn_B == -1 )
 		{
-			sprintf( & str[len], "*." );
+			sprintf ( &str[len], "*." );
 		}
 		else
 		{
-			sprintf( & str[len], "%d.", node->ipn_B );
+			sprintf ( &str[len], "%d.", node->ipn_B );
 		}
 
-		len = strlen( str );
+		len = strlen ( str );
 
 		if ( node->ipn_C == -1 )
 		{
-			sprintf( & str[len], "*." );
+			sprintf ( &str[len], "*." );
 		}
 		else
 		{
-			sprintf( & str[len], "%d.", node->ipn_C );
+			sprintf ( &str[len], "%d.", node->ipn_C );
 		}
 
-		len = strlen( str );
+		len = strlen ( str );
 
 		if ( node->ipn_D == -1 )
 		{
-			sprintf( & str[len], "*" );
+			sprintf ( &str[len], "*" );
 		}
 		else
 		{
-			sprintf( & str[len], "%d", node->ipn_D );
+			sprintf ( &str[len], "%d", node->ipn_D );
 		}
 
-		n = AllocListBrowserNode( 1,
-			LBNA_Column, 0,
-				LBNCA_CopyText, TRUE,
-				LBNCA_Text, str,
-			TAG_END
-		);
+		n = AllocListBrowserNode ( 1, LBNA_Column, 0, LBNCA_CopyText, TRUE, LBNCA_Text, str, TAG_END );
 
 		if ( n )
 		{
-			n->ln_Name = (PTR) node;
-			List_AddTail( & MainIPList, n );
+			n->ln_Name = (PTR)node;
+			List_AddTail ( &MainIPList, n );
 		}
 
-		node = List_GetNext( node );
+		node = List_GetNext ( node );
 	}
-	ReleaseSemaphore( & cfg->IPSema );
+	ReleaseSemaphore ( &cfg->IPSema );
 
-	mySetTags( cfg, GUIObjects[ GID_IPList ],
-		LISTBROWSER_Labels, & MainIPList.vl_List,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_IPList], LISTBROWSER_Labels, &MainIPList.vl_List, TAG_END );
 }
 
 // --
 
-void GUIFunc_IPUp( struct Config *cfg )
+void
+GUIFunc_IPUp ( struct Config * cfg )
 {
-struct Node *prev;
-struct Node *node;
-struct Node *prev2;
-struct Node *node2;
-U32 pos;
+	struct Node * prev;
+	struct Node * node;
+	struct Node * prev2;
+	struct Node * node2;
+	U32			  pos;
 
 	node = NULL;
-	pos = 0;
+	pos	 = 0;
 
-	GetAttrs( GUIObjects[ GID_IPList ],
-		LISTBROWSER_SelectedNode, & node,
-		LISTBROWSER_Selected, & pos,
-		TAG_END
-	);
+	GetAttrs ( GUIObjects[GID_IPList], LISTBROWSER_SelectedNode, &node, LISTBROWSER_Selected, &pos, TAG_END );
 
 	if ( ! node )
 	{
 		goto bailout;
 	}
 
-	prev = List_GetPrev( node );
+	prev = List_GetPrev ( node );
 
 	if ( ! prev )
 	{
 		goto bailout;
 	}
 
-	node2 = (PTR) node->ln_Name;
-	prev2 = (PTR) prev->ln_Name;
+	node2 = (PTR)node->ln_Name;
+	prev2 = (PTR)prev->ln_Name;
 
-	mySetTags( cfg, GUIObjects[ GID_IPList ],
-		LISTBROWSER_Labels, NULL,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_IPList], LISTBROWSER_Labels, NULL, TAG_END );
 
-
-	ObtainSemaphore( & cfg->IPSema );
+	ObtainSemaphore ( &cfg->IPSema );
 	// Change LB list
-	Remove( prev );
-	List_Insert( & MainIPList, prev, node );
+	Remove ( prev );
+	List_Insert ( &MainIPList, prev, node );
 
 	// Change IP list
-	Remove( prev2 );
-	List_Insert( & cfg->IPList, prev2, node2 );
+	Remove ( prev2 );
+	List_Insert ( &cfg->IPList, prev2, node2 );
 	//
-	ReleaseSemaphore( & cfg->IPSema );
+	ReleaseSemaphore ( &cfg->IPSema );
 
-	mySetTags( cfg, GUIObjects[ GID_IPList ],
-		LISTBROWSER_Labels, & MainIPList.vl_List,
-		LISTBROWSER_MakeVisible, pos - 1,
-		LISTBROWSER_Selected, pos - 1,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_IPList], LISTBROWSER_Labels, &MainIPList.vl_List, LISTBROWSER_MakeVisible, pos - 1,
+				LISTBROWSER_Selected, pos - 1, TAG_END );
 
-	mySetTags( cfg, GUIObjects[ GID_IPUp ],
-		GA_Disabled, ( ! List_GetPrev( node )),
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_IPUp], GA_Disabled, ( ! List_GetPrev ( node ) ), TAG_END );
 
-	mySetTags( cfg, GUIObjects[ GID_IPDown ],
-		GA_Disabled, ( ! List_GetNext( node )),
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_IPDown], GA_Disabled, ( ! List_GetNext ( node ) ), TAG_END );
 
 bailout:
 
@@ -269,70 +246,54 @@ bailout:
 
 // --
 
-void GUIFunc_IPDown( struct Config *cfg )
+void
+GUIFunc_IPDown ( struct Config * cfg )
 {
-struct Node *node;
-struct Node *next;
-struct Node *node2;
-struct Node *next2;
-U32 pos;
+	struct Node * node;
+	struct Node * next;
+	struct Node * node2;
+	struct Node * next2;
+	U32			  pos;
 
 	node = NULL;
-	pos = 0;
+	pos	 = 0;
 
-	GetAttrs( GUIObjects[ GID_IPList ],
-		LISTBROWSER_SelectedNode, & node,
-		LISTBROWSER_Selected, & pos,
-		TAG_END
-	);
+	GetAttrs ( GUIObjects[GID_IPList], LISTBROWSER_SelectedNode, &node, LISTBROWSER_Selected, &pos, TAG_END );
 
 	if ( ! node )
 	{
 		goto bailout;
 	}
 
-	next = List_GetNext( node );
+	next = List_GetNext ( node );
 
 	if ( ! next )
 	{
 		goto bailout;
 	}
 
-	node2 = (PTR) node->ln_Name;
-	next2 = (PTR) next->ln_Name;
+	node2 = (PTR)node->ln_Name;
+	next2 = (PTR)next->ln_Name;
 
-	mySetTags( cfg, GUIObjects[ GID_IPList ],
-		LISTBROWSER_Labels, NULL,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_IPList], LISTBROWSER_Labels, NULL, TAG_END );
 
-	ObtainSemaphore( & cfg->IPSema );
+	ObtainSemaphore ( &cfg->IPSema );
 	// Change LB list
-	Remove( node );
-	List_Insert( & MainIPList, node, next );
+	Remove ( node );
+	List_Insert ( &MainIPList, node, next );
 
 	// Change IP list
-	Remove( node2 );
-	List_Insert( & cfg->IPList, node2, next2 );
+	Remove ( node2 );
+	List_Insert ( &cfg->IPList, node2, next2 );
 	//
-	ReleaseSemaphore( & cfg->IPSema );
+	ReleaseSemaphore ( &cfg->IPSema );
 
-	mySetTags( cfg, GUIObjects[ GID_IPList ],
-		LISTBROWSER_Labels, & MainIPList.vl_List,
-		LISTBROWSER_MakeVisible, pos + 1,
-		LISTBROWSER_Selected, pos + 1,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_IPList], LISTBROWSER_Labels, &MainIPList.vl_List, LISTBROWSER_MakeVisible, pos + 1,
+				LISTBROWSER_Selected, pos + 1, TAG_END );
 
-	mySetTags( cfg, GUIObjects[ GID_IPUp ],
-		GA_Disabled, ( ! List_GetPrev( node )),
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_IPUp], GA_Disabled, ( ! List_GetPrev ( node ) ), TAG_END );
 
-	mySetTags( cfg, GUIObjects[ GID_IPDown ],
-		GA_Disabled, ( ! List_GetNext( node )),
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_IPDown], GA_Disabled, ( ! List_GetNext ( node ) ), TAG_END );
 
 bailout:
 
@@ -341,7 +302,8 @@ bailout:
 
 // --
 
-static void myIPEdit( struct Config *cfg, struct Node *node )
+static void
+myIPEdit ( struct Config * cfg, struct Node * node )
 {
 	if ( ! node )
 	{
@@ -358,102 +320,79 @@ static void myIPEdit( struct Config *cfg, struct Node *node )
 
 	if ( cfg->cfg_WinData[WIN_Main].BusyWin )
 	{
-		 cfg->cfg_WinData[WIN_Main].BusyWin( cfg, TRUE );
+		cfg->cfg_WinData[WIN_Main].BusyWin ( cfg, TRUE );
 	}
 
 	cfg->cfg_WinData[WIN_IPEdit].Status = WINSTAT_Open;
 
 	if ( cfg->cfg_WinData[WIN_IPEdit].OpenWin )
 	{
-		 cfg->cfg_WinData[WIN_IPEdit].OpenWin( cfg );
+		cfg->cfg_WinData[WIN_IPEdit].OpenWin ( cfg );
 	}
 }
 
 // --
 
-void GUIFunc_IPList( struct Config *cfg )
+void
+GUIFunc_IPList ( struct Config * cfg )
 {
-struct Node *node;
-U32 relevent;
-U32 total;
-U32 pos;
+	struct Node * node;
+	U32			  relevent;
+	U32			  total;
+	U32			  pos;
 
 	relevent = 0;
-	total = 0;
-	node = NULL;
-	pos = 0;
+	total	 = 0;
+	node	 = NULL;
+	pos		 = 0;
 
-	GetAttrs( GUIObjects[ GID_IPList ],
-		LISTBROWSER_SelectedNode, & node,
-		LISTBROWSER_TotalNodes, & total,
-		LISTBROWSER_RelEvent, & relevent,
-		LISTBROWSER_Selected, & pos,
-		TAG_END
-	);
+	GetAttrs ( GUIObjects[GID_IPList], LISTBROWSER_SelectedNode, &node, LISTBROWSER_TotalNodes, &total, LISTBROWSER_RelEvent,
+			   &relevent, LISTBROWSER_Selected, &pos, TAG_END );
 
-	mySetTags( cfg, GUIObjects[ GID_IPDelete ],
-		GA_Disabled, ( ! node ) ? TRUE : FALSE,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_IPDelete], GA_Disabled, ( ! node ) ? TRUE : FALSE, TAG_END );
 
-	mySetTags( cfg, GUIObjects[ GID_IPEdit ],
-		GA_Disabled, ( ! node ) ? TRUE : FALSE,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_IPEdit], GA_Disabled, ( ! node ) ? TRUE : FALSE, TAG_END );
 
 	if ( ! node )
 	{
-		mySetTags( cfg, GUIObjects[ GID_IPUp ],
-			GA_Disabled, TRUE,
-			TAG_END
-		);
+		mySetTags ( cfg, GUIObjects[GID_IPUp], GA_Disabled, TRUE, TAG_END );
 
-		mySetTags( cfg, GUIObjects[ GID_IPDown ],
-			GA_Disabled, TRUE,
-			TAG_END
-		);
+		mySetTags ( cfg, GUIObjects[GID_IPDown], GA_Disabled, TRUE, TAG_END );
 	}
 	else
 	{
-		mySetTags( cfg, GUIObjects[ GID_IPUp ],
-			GA_Disabled, ( pos != 0 ) ? FALSE : TRUE,
-			TAG_END
-		);
+		mySetTags ( cfg, GUIObjects[GID_IPUp], GA_Disabled, ( pos != 0 ) ? FALSE : TRUE, TAG_END );
 
-		mySetTags( cfg, GUIObjects[ GID_IPDown ],
-			GA_Disabled, ( pos < total - 1 ) ? FALSE : TRUE,
-			TAG_END
-		);
+		mySetTags ( cfg, GUIObjects[GID_IPDown], GA_Disabled, ( pos < total - 1 ) ? FALSE : TRUE, TAG_END );
 	}
 
-	if (( node ) &&( relevent & LBRE_DOUBLECLICK ))
+	if ( ( node ) && ( relevent & LBRE_DOUBLECLICK ) )
 	{
-		myIPEdit( cfg, node );
+		myIPEdit ( cfg, node );
 	}
 }
 
 // --
 
-void GUIFunc_IPEdit( struct Config *cfg )
+void
+GUIFunc_IPEdit ( struct Config * cfg )
 {
-struct Node *node;
+	struct Node * node;
 
 	node = NULL;
 
-	GetAttrs( GUIObjects[ GID_IPList ],
-		LISTBROWSER_SelectedNode, & node,
-		TAG_END
-	);
+	GetAttrs ( GUIObjects[GID_IPList], LISTBROWSER_SelectedNode, &node, TAG_END );
 
 	if ( node )
 	{
-		myIPEdit( cfg, node );
+		myIPEdit ( cfg, node );
 	}
 }
 
 // --
 
-void GUIFunc_IPAdd( struct Config *cfg )
+void
+GUIFunc_IPAdd ( struct Config * cfg )
 {
 	if ( cfg->cfg_IPEditStat != IPES_Unused )
 	{
@@ -465,100 +404,72 @@ void GUIFunc_IPAdd( struct Config *cfg )
 
 	if ( cfg->cfg_WinData[WIN_Main].BusyWin )
 	{
-		 cfg->cfg_WinData[WIN_Main].BusyWin( cfg, TRUE );
+		cfg->cfg_WinData[WIN_Main].BusyWin ( cfg, TRUE );
 	}
 	cfg->cfg_WinData[WIN_IPEdit].Status = WINSTAT_Open;
-	cfg->cfg_WinData[WIN_IPEdit].OpenWin( cfg );
+	cfg->cfg_WinData[WIN_IPEdit].OpenWin ( cfg );
 }
 
 // --
 
-void Page_Refresh_IP( struct Config *cfg )
+void
+Page_Refresh_IP ( struct Config * cfg )
 {
-struct Node *n;
+	struct Node * n;
 
 	n = NULL;
 
-	GetAttrs( GUIObjects[ GID_IPList ],
-		LISTBROWSER_SelectedNode, & n,
-		TAG_END
-	);
+	GetAttrs ( GUIObjects[GID_IPList], LISTBROWSER_SelectedNode, &n, TAG_END );
 
 	if ( n )
 	{
-		mySetTags( cfg, GUIObjects[ GID_IPUp ],
-			GA_Disabled, ( ! List_GetPrev( n )),
-			TAG_END
-		);
+		mySetTags ( cfg, GUIObjects[GID_IPUp], GA_Disabled, ( ! List_GetPrev ( n ) ), TAG_END );
 
-		mySetTags( cfg, GUIObjects[ GID_IPDown ],
-			GA_Disabled, ( ! List_GetNext( n )),
-			TAG_END
-		);
+		mySetTags ( cfg, GUIObjects[GID_IPDown], GA_Disabled, ( ! List_GetNext ( n ) ), TAG_END );
 
-		mySetTags( cfg, GUIObjects[ GID_IPEdit ],
-			GA_Disabled, FALSE,
-			TAG_END
-		);
+		mySetTags ( cfg, GUIObjects[GID_IPEdit], GA_Disabled, FALSE, TAG_END );
 
-		mySetTags( cfg, GUIObjects[ GID_IPDelete ],
-			GA_Disabled, FALSE,
-			TAG_END
-		);
+		mySetTags ( cfg, GUIObjects[GID_IPDelete], GA_Disabled, FALSE, TAG_END );
 	}
 	else
 	{
-		mySetTags( cfg, GUIObjects[ GID_IPUp ],
-			GA_Disabled, TRUE,
-			TAG_END
-		);
+		mySetTags ( cfg, GUIObjects[GID_IPUp], GA_Disabled, TRUE, TAG_END );
 
-		mySetTags( cfg, GUIObjects[ GID_IPDown ],
-			GA_Disabled, TRUE,
-			TAG_END
-		);
+		mySetTags ( cfg, GUIObjects[GID_IPDown], GA_Disabled, TRUE, TAG_END );
 
-		mySetTags( cfg, GUIObjects[ GID_IPEdit ],
-			GA_Disabled, TRUE,
-			TAG_END
-		);
+		mySetTags ( cfg, GUIObjects[GID_IPEdit], GA_Disabled, TRUE, TAG_END );
 
-		mySetTags( cfg, GUIObjects[ GID_IPDelete ],
-			GA_Disabled, TRUE,
-			TAG_END
-		);
+		mySetTags ( cfg, GUIObjects[GID_IPDelete], GA_Disabled, TRUE, TAG_END );
 	}
 }
 
 // --
 
-void GUIFunc_IPDelete( struct Config *cfg )
+void
+GUIFunc_IPDelete ( struct Config * cfg )
 {
-struct IPNode *node;
-struct Node *n;
+	struct IPNode * node;
+	struct Node *	n;
 
 	n = NULL;
 
-	GetAttrs( GUIObjects[ GID_IPList ],
-		LISTBROWSER_SelectedNode, & n,
-		TAG_END
-	);
+	GetAttrs ( GUIObjects[GID_IPList], LISTBROWSER_SelectedNode, &n, TAG_END );
 
 	if ( n )
 	{
-		node = (PTR) n->ln_Name;
+		node = (PTR)n->ln_Name;
 
-		Remove( n );
-		mem_Free( n );
+		Remove ( n );
+		mem_Free ( n );
 
 		if ( node )
 		{
-			Remove( (PTR) node );
-			mem_Free( node );
+			Remove ( (PTR)node );
+			mem_Free ( node );
 		}
 
-		myGUI_Main_UpdateIPList( cfg );
-		Page_Refresh_IP( cfg );
+		myGUI_Main_UpdateIPList ( cfg );
+		Page_Refresh_IP ( cfg );
 	}
 }
 

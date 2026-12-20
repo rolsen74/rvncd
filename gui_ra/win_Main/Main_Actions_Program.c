@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -10,9 +10,10 @@
 
 // --
 
-Object *Page_Action_Programs( struct Config *cfg UNUSED )
+Object *
+Page_Action_Programs ( struct Config * cfg UNUSED )
 {
-Object *o;
+	Object * o;
 
 	o = NewObject( LayoutClass, NULL,
 		LAYOUT_Orientation,					LAYOUT_ORIENT_VERT,
@@ -20,7 +21,7 @@ Object *o;
 		LAYOUT_AddChild,					NewObject( LayoutClass, NULL,
 		End,
 
-		#if 1
+#if 1
 		LAYOUT_AddChild,					NewObject( LayoutClass, NULL,
 			LAYOUT_Orientation,				LAYOUT_ORIENT_VERT,
 			LAYOUT_BevelStyle,				BVS_SBAR_VERT,
@@ -98,7 +99,7 @@ Object *o;
 			End,
 		End,
 		CHILD_WeightedHeight,				0,
-		#endif
+#endif
 
 		LAYOUT_AddChild,					NewObject( LayoutClass, NULL,
 		End,
@@ -109,129 +110,94 @@ Object *o;
 
 // --
 
-void GUIFunc_Actions_Program_Start_Enable( struct Config *cfg )
+void
+GUIFunc_Actions_Program_Start_Enable ( struct Config * cfg )
 {
-U32 val;
-	
+	U32 val;
+
 	val = 0;
 
-	GetAttrs( GUIObjects[ GID_Actions_Program_Start_Enable ],
-		GA_Selected, & val,
-		TAG_END
-	);
+	GetAttrs ( GUIObjects[GID_Actions_Program_Start_Enable], GA_Selected, &val, TAG_END );
 
-	cfg->cfg_ActionsProgramStartEnable = ( val ) ? 1 : 0 ;
+	cfg->cfg_ActionsProgramStartEnable = ( val ) ? 1 : 0;
 
-	mySetTags( cfg, GUIObjects[ GID_Actions_Program_Start_Type ],
-		GA_Disabled, val == 0,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Actions_Program_Start_Type], GA_Disabled, val == 0, TAG_END );
 
-	mySetTags( cfg, GUIObjects[ GID_Actions_Program_Start_String ],
-		GA_Disabled, val == 0,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Actions_Program_Start_String], GA_Disabled, val == 0, TAG_END );
 }
 
 // --
 
-void GUIFunc_Actions_Program_Stop_Enable( struct Config *cfg )
+void
+GUIFunc_Actions_Program_Stop_Enable ( struct Config * cfg )
 {
-U32 val;
-	
+	U32 val;
+
 	val = 0;
 
-	GetAttrs( GUIObjects[ GID_Actions_Program_Stop_Enable ],
-		GA_Selected, & val,
-		TAG_END
-	);
+	GetAttrs ( GUIObjects[GID_Actions_Program_Stop_Enable], GA_Selected, &val, TAG_END );
 
-	cfg->cfg_ActionsProgramStopEnable = ( val ) ? 1 : 0 ;
+	cfg->cfg_ActionsProgramStopEnable = ( val ) ? 1 : 0;
 
-	mySetTags( cfg, GUIObjects[ GID_Actions_Program_Stop_Type ],
-		GA_Disabled, val == 0,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Actions_Program_Stop_Type], GA_Disabled, val == 0, TAG_END );
 
-	mySetTags( cfg, GUIObjects[ GID_Actions_Program_Stop_String ],
-		GA_Disabled, val == 0,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Actions_Program_Stop_String], GA_Disabled, val == 0, TAG_END );
 }
 
 // --
 
-void GUIFunc_UpdateActionProgramStart( struct Config *cfg UNUSED )
+void
+GUIFunc_UpdateActionProgramStart ( struct Config * cfg UNUSED )
 {
-STR str;
+	STR str;
 
 	str = NULL;
 
-	GetAttrs( GUIObjects[ GID_Actions_Program_Start_String ],
-		STRINGA_TextVal, & str,
-		TAG_END
-	);
+	GetAttrs ( GUIObjects[GID_Actions_Program_Start_String], STRINGA_TextVal, &str, TAG_END );
 
 	if ( str )
 	{
-		strncpy( ActionBuffer_ProgramStart, str, MAX_ACTIONBUFFER-1 );
+		strncpy ( ActionBuffer_ProgramStart, str, MAX_ACTIONBUFFER - 1 );
 	}
 }
 
 // --
 
-void GUIFunc_UpdateActionProgramStop( struct Config *cfg UNUSED )
+void
+GUIFunc_UpdateActionProgramStop ( struct Config * cfg UNUSED )
 {
-STR str;
+	STR str;
 
 	str = NULL;
 
-	GetAttrs( GUIObjects[ GID_Actions_Program_Stop_String ],
-		STRINGA_TextVal, & str,
-		TAG_END
-	);
+	GetAttrs ( GUIObjects[GID_Actions_Program_Stop_String], STRINGA_TextVal, &str, TAG_END );
 
 	if ( str )
 	{
-		strncpy( ActionBuffer_ProgramStop, str, MAX_ACTIONBUFFER-1 );
+		strncpy ( ActionBuffer_ProgramStop, str, MAX_ACTIONBUFFER - 1 );
 	}
 }
 
 // --
 
-void Page_Refresh_Action_Program( struct Config *cfg )
+void
+Page_Refresh_Action_Program ( struct Config * cfg )
 {
-	mySetTags( cfg, GUIObjects[ GID_Actions_Program_Start_Enable ],
-		GA_Selected, ( cfg->cfg_ActionsProgramStartEnable ) ? 1 : 0,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Actions_Program_Start_Enable], GA_Selected, ( cfg->cfg_ActionsProgramStartEnable ) ? 1 : 0,
+				TAG_END );
 
-	mySetTags( cfg, GUIObjects[ GID_Actions_Program_Start_Type ],
-		GA_Disabled, cfg->cfg_ActionsProgramStartEnable == 0,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Actions_Program_Start_Type], GA_Disabled, cfg->cfg_ActionsProgramStartEnable == 0, TAG_END );
 
-	mySetTags( cfg, GUIObjects[ GID_Actions_Program_Start_String ],
-		GA_Disabled, cfg->cfg_ActionsProgramStartEnable == 0,
-		STRINGA_TextVal, ActionBuffer_ProgramStart,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Actions_Program_Start_String], GA_Disabled, cfg->cfg_ActionsProgramStartEnable == 0,
+				STRINGA_TextVal, ActionBuffer_ProgramStart, TAG_END );
 
-	mySetTags( cfg, GUIObjects[ GID_Actions_Program_Stop_Enable ],
-		GA_Selected, ( cfg->cfg_ActionsProgramStopEnable ) ? 1 : 0,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Actions_Program_Stop_Enable], GA_Selected, ( cfg->cfg_ActionsProgramStopEnable ) ? 1 : 0,
+				TAG_END );
 
-	mySetTags( cfg, GUIObjects[ GID_Actions_Program_Stop_Type ],
-		GA_Disabled, cfg->cfg_ActionsProgramStopEnable == 0,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Actions_Program_Stop_Type], GA_Disabled, cfg->cfg_ActionsProgramStopEnable == 0, TAG_END );
 
-	mySetTags( cfg, GUIObjects[ GID_Actions_Program_Stop_String ],
-		GA_Disabled, cfg->cfg_ActionsProgramStopEnable == 0,
-		STRINGA_TextVal, ActionBuffer_ProgramStop,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Actions_Program_Stop_String], GA_Disabled, cfg->cfg_ActionsProgramStopEnable == 0,
+				STRINGA_TextVal, ActionBuffer_ProgramStop, TAG_END );
 }
 
 // --

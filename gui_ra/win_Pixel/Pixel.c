@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -10,43 +10,40 @@
 
 // --
 
-Object *Pixel_GUIObjects[GID_LAST];
-static struct CommandPxlFmt	PxlFormat;
+Object *					Pixel_GUIObjects[GID_LAST];
+static struct CommandPxlFmt PxlFormat;
 
-void myGUI_PixelRefresh( struct Config *cfg );
+void myGUI_PixelRefresh ( struct Config * cfg );
 
 // --
 
-void VARARGS68K Pixel_SetTags( struct Config *cfg, PTR object, ... )
+void VARARGS68K
+Pixel_SetTags ( struct Config * cfg, PTR object, ... )
 {
-va_list ap;
+	va_list ap;
 
-	va_start( ap, object );
+	va_start ( ap, object );
 
 	// Not sure the WinAdr check is needed
 	if ( cfg->cfg_WinData[WIN_PixelFormat].WindowAdr )
 	{
-		SetPageGadgetAttrsA( 
-			object,
-			GUIObjects[ GID_Root ],
-			cfg->cfg_WinData[WIN_PixelFormat].WindowAdr,
-			NULL,
-			va_getlinearva( ap, PTR )
-		);
+		SetPageGadgetAttrsA ( object, GUIObjects[GID_Root], cfg->cfg_WinData[WIN_PixelFormat].WindowAdr, NULL,
+							  va_getlinearva ( ap, PTR ) );
 	}
 	else
 	{
-		SetAttrsA( object, va_getlinearva( ap, PTR ));
+		SetAttrsA ( object, va_getlinearva ( ap, PTR ) );
 	}
 
-	va_end( ap );
+	va_end ( ap );
 }
 
 // --
 
-Object *Page_PixelFormat( struct Config *cfg UNUSED )
+Object *
+Page_PixelFormat ( struct Config * cfg UNUSED )
 {
-Object *o;
+	Object * o;
 
 	o = NewObject( LayoutClass, NULL,
 		LAYOUT_Orientation,							LAYOUT_ORIENT_VERT,
@@ -240,7 +237,8 @@ Object *o;
 
 // --
 
-void RAGUI_BusyPixelWindow( struct Config *cfg, S32 val )
+void
+RAGUI_BusyPixelWindow ( struct Config * cfg, S32 val )
 {
 	if ( val )
 	{
@@ -248,24 +246,18 @@ void RAGUI_BusyPixelWindow( struct Config *cfg, S32 val )
 
 		if ( cfg->cfg_WinData[WIN_PixelFormat].Busy == 1 )
 		{
-			mySetTags( cfg, GUIObjects[ GID_Window ],
-				WA_BusyPointer, TRUE,
-				TAG_END
-			);
+			mySetTags ( cfg, GUIObjects[GID_Window], WA_BusyPointer, TRUE, TAG_END );
 		}
 	}
 	else
 	{
 		if ( cfg->cfg_WinData[WIN_PixelFormat].Busy > 0 )
 		{
-			 cfg->cfg_WinData[WIN_PixelFormat].Busy--;
+			cfg->cfg_WinData[WIN_PixelFormat].Busy--;
 
 			if ( cfg->cfg_WinData[WIN_PixelFormat].Busy == 0 )
 			{
-				mySetTags( cfg, GUIObjects[ GID_Window ],
-					WA_BusyPointer, FALSE,
-					TAG_END
-				);
+				mySetTags ( cfg, GUIObjects[GID_Window], WA_BusyPointer, FALSE, TAG_END );
 			}
 		}
 	}
@@ -273,12 +265,13 @@ void RAGUI_BusyPixelWindow( struct Config *cfg, S32 val )
 
 // --
 
-S32 RAGUI_OpenPixelWindow( struct Config *cfg UNUSED )
+S32
+RAGUI_OpenPixelWindow ( struct Config * cfg UNUSED )
 {
-//struct ColumnInfo *ci;
-//struct CommandPixel *ck;
-S32 error;
-//S32 pos;
+	// struct ColumnInfo *ci;
+	// struct CommandPixel *ck;
+	S32 error;
+	// S32 pos;
 
 	// --
 
@@ -286,28 +279,28 @@ S32 error;
 
 	if ( cfg->cfg_Program_DisableGUI )
 	{
-		Log_PrintF( cfg, LOGTYPE_Warning, "Program: GUI Disabled can't open" );
+		Log_PrintF ( cfg, LOGTYPE_Warning, "Program: GUI Disabled can't open" );
 		goto bailout;
 	}
 
-	if ( GUIObjects[ GID_Window ] )
+	if ( GUIObjects[GID_Window] )
 	{
 		if ( cfg->cfg_WinData[WIN_PixelFormat].WindowAdr == NULL )
 		{
 			if ( cfg->cfg_WinData[WIN_PixelFormat].Status == WINSTAT_Open )
 			{
-				cfg->cfg_WinData[WIN_PixelFormat].WindowAdr = (PTR) IDoMethod( GUIObjects[ GID_Window ], WM_OPEN, NULL );
+				cfg->cfg_WinData[WIN_PixelFormat].WindowAdr = (PTR)IDoMethod ( GUIObjects[GID_Window], WM_OPEN, NULL );
 
 				if ( cfg->cfg_WinData[WIN_PixelFormat].WindowAdr )
 				{
-					myGUI_PixelRefresh( cfg );
+					myGUI_PixelRefresh ( cfg );
 				}
 			}
 		}
 		else
 		{
-			WindowToFront( cfg->cfg_WinData[WIN_PixelFormat].WindowAdr );
-			ActivateWindow( cfg->cfg_WinData[WIN_PixelFormat].WindowAdr );
+			WindowToFront ( cfg->cfg_WinData[WIN_PixelFormat].WindowAdr );
+			ActivateWindow ( cfg->cfg_WinData[WIN_PixelFormat].WindowAdr );
 		}
 		goto bailout;
 	}
@@ -360,7 +353,7 @@ S32 error;
 
 	if ( ! GUIObjects[ GID_Window ] )
 	{
-		Log_PrintF( cfg, LOGTYPE_Error, "Program: Error creating Pixel GUI Object" );
+		Log_PrintF ( cfg, LOGTYPE_Error, "Program: Error creating Pixel GUI Object" );
 		goto bailout;
 	}
 
@@ -368,18 +361,18 @@ S32 error;
 
 	if ( cfg->cfg_WinData[WIN_PixelFormat].Status == WINSTAT_Open )
 	{
-		cfg->cfg_WinData[WIN_PixelFormat].WindowAdr = (PTR) IDoMethod( GUIObjects[ GID_Window ], WM_OPEN, NULL );
+		cfg->cfg_WinData[WIN_PixelFormat].WindowAdr = (PTR)IDoMethod ( GUIObjects[GID_Window], WM_OPEN, NULL );
 
 		if ( cfg->cfg_WinData[WIN_PixelFormat].WindowAdr == NULL )
 		{
 			goto bailout;
 		}
 
-		myGUI_PixelRefresh( cfg );
+		myGUI_PixelRefresh ( cfg );
 	}
 	else
 	{
-		if ( IDoMethod( GUIObjects[ GID_Window ], WM_ICONIFY, NULL ) == 0 )
+		if ( IDoMethod ( GUIObjects[GID_Window], WM_ICONIFY, NULL ) == 0 )
 		{
 			goto bailout;
 		}
@@ -394,11 +387,12 @@ bailout:
 
 // --
 
-void RAGUI_ClosePixelWindow( struct Config *cfg )
+void
+RAGUI_ClosePixelWindow ( struct Config * cfg )
 {
-struct Window *win;
+	struct Window * win;
 
-	if ( ! GUIObjects[ GID_Window ] )
+	if ( ! GUIObjects[GID_Window] )
 	{
 		goto bailout;
 	}
@@ -407,14 +401,14 @@ struct Window *win;
 
 	if ( win )
 	{
-		cfg->cfg_WinData[WIN_PixelFormat].XPos = win->LeftEdge;
-		cfg->cfg_WinData[WIN_PixelFormat].YPos = win->TopEdge;
-		cfg->cfg_WinData[WIN_PixelFormat].Width = win->Width - win->BorderLeft - win->BorderRight;
+		cfg->cfg_WinData[WIN_PixelFormat].XPos	 = win->LeftEdge;
+		cfg->cfg_WinData[WIN_PixelFormat].YPos	 = win->TopEdge;
+		cfg->cfg_WinData[WIN_PixelFormat].Width	 = win->Width - win->BorderLeft - win->BorderRight;
 		cfg->cfg_WinData[WIN_PixelFormat].Height = win->Height - win->BorderTop - win->BorderBottom;
 	}
 
-	DisposeObject( GUIObjects[ GID_Window ] );
-	GUIObjects[ GID_Window ] = NULL;
+	DisposeObject ( GUIObjects[GID_Window] );
+	GUIObjects[GID_Window]						= NULL;
 	cfg->cfg_WinData[WIN_PixelFormat].WindowAdr = NULL;
 
 bailout:
@@ -424,17 +418,18 @@ bailout:
 
 // --
 
-void RAGUI_HandlePixelWindow( struct Config *cfg )
+void
+RAGUI_HandlePixelWindow ( struct Config * cfg )
 {
-U32 result;
-U16 code;
-S32 theend;
+	U32 result;
+	U16 code;
+	S32 theend;
 
-    theend = FALSE;
+	theend = FALSE;
 
-	while(( result = IDoMethod( GUIObjects[ GID_Window ], WM_HANDLEINPUT, &code )) != WMHI_LASTMSG )
+	while ( ( result = IDoMethod ( GUIObjects[GID_Window], WM_HANDLEINPUT, &code ) ) != WMHI_LASTMSG )
 	{
-		switch( result & WMHI_CLASSMASK )
+		switch ( result & WMHI_CLASSMASK )
 		{
 			case WMHI_CLOSEWINDOW:
 			{
@@ -445,7 +440,7 @@ S32 theend;
 			case WMHI_ICONIFY:
 			{
 				cfg->cfg_WinData[WIN_PixelFormat].Status = WINSTAT_Iconifyed;
-				if ( IDoMethod( GUIObjects[ GID_Window ], WM_ICONIFY, NULL ))
+				if ( IDoMethod ( GUIObjects[GID_Window], WM_ICONIFY, NULL ) )
 				{
 					cfg->cfg_WinData[WIN_PixelFormat].WindowAdr = NULL;
 				}
@@ -454,14 +449,14 @@ S32 theend;
 
 			case WMHI_UNICONIFY:
 			{
-				cfg->cfg_WinData[WIN_PixelFormat].Status = WINSTAT_Open;
-				cfg->cfg_WinData[WIN_PixelFormat].WindowAdr = (PTR) IDoMethod( GUIObjects[ GID_Window ], WM_OPEN, NULL );
+				cfg->cfg_WinData[WIN_PixelFormat].Status	= WINSTAT_Open;
+				cfg->cfg_WinData[WIN_PixelFormat].WindowAdr = (PTR)IDoMethod ( GUIObjects[GID_Window], WM_OPEN, NULL );
 				break;
 			}
 
 			case WMHI_RAWKEY:
 			{
-				switch( result & WMHI_KEYMASK )
+				switch ( result & WMHI_KEYMASK )
 				{
 					case 0x45: // ESC
 					{
@@ -479,13 +474,13 @@ S32 theend;
 
 			case WMHI_GADGETUP:
 			{
-				switch( result & WMHI_GADGETMASK )
+				switch ( result & WMHI_GADGETMASK )
 				{
-//					case GID_Pixel_Refresh:
-//					{
-//						myGUI_PixelRefresh( cfg );
-//						break;
-//					}
+						//					case GID_Pixel_Refresh:
+						//					{
+						//						myGUI_PixelRefresh( cfg );
+						//						break;
+						//					}
 
 					default:
 					{
@@ -504,126 +499,82 @@ S32 theend;
 	if ( theend )
 	{
 		cfg->cfg_WinData[WIN_PixelFormat].Status = WINSTAT_Close;
-		RAGUI_ClosePixelWindow( cfg );
+		RAGUI_ClosePixelWindow ( cfg );
 	}
 }
 
 // --
 
-static STR ModeNames[VNCPix_Last] =
-{
-	[VNCPix_Unknown]	= "Unknown",
-	[VNCPix_R5G6B5]		= "R5G6B5",
-	[VNCPix_R5G6B5PC]	= "R5G6B5PC",
-	[VNCPix_A8R8G8B8]	= "A8R8G8B8",
-	[VNCPix_B8G8R8A8]	= "B8G8R8A8",
+static STR ModeNames[VNCPix_Last] = {
+	[VNCPix_Unknown] = "Unknown",	[VNCPix_R5G6B5] = "R5G6B5",		[VNCPix_R5G6B5PC] = "R5G6B5PC",
+	[VNCPix_A8R8G8B8] = "A8R8G8B8", [VNCPix_B8G8R8A8] = "B8G8R8A8",
 };
 
-void myGUI_PixelRefresh( struct Config *cfg )
+void
+myGUI_PixelRefresh ( struct Config * cfg )
 {
-	mySetTags( cfg, GUIObjects[ GID_Pixel_BPP ],
-		BUTTON_Integer, PxlFormat.cpf_Format.pm_BitsPerPixel,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Pixel_BPP], BUTTON_Integer, PxlFormat.cpf_Format.pm_BitsPerPixel, TAG_END );
 
-	mySetTags( cfg, GUIObjects[ GID_Pixel_Depth ],
-		BUTTON_Integer, PxlFormat.cpf_Format.pm_Depth,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Pixel_Depth], BUTTON_Integer, PxlFormat.cpf_Format.pm_Depth, TAG_END );
 
-	mySetTags( cfg, GUIObjects[ GID_Pixel_Endian ],
-		BUTTON_Integer, PxlFormat.cpf_Format.pm_BigEndian,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Pixel_Endian], BUTTON_Integer, PxlFormat.cpf_Format.pm_BigEndian, TAG_END );
 
-	mySetTags( cfg, GUIObjects[ GID_Pixel_TrueColor ],
-		BUTTON_Integer, PxlFormat.cpf_Format.pm_TrueColor,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Pixel_TrueColor], BUTTON_Integer, PxlFormat.cpf_Format.pm_TrueColor, TAG_END );
 
-	mySetTags( cfg, GUIObjects[ GID_Pixel_MaxRed ],
-		BUTTON_Integer, PxlFormat.cpf_Format.pm_RedMax,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Pixel_MaxRed], BUTTON_Integer, PxlFormat.cpf_Format.pm_RedMax, TAG_END );
 
-	mySetTags( cfg, GUIObjects[ GID_Pixel_MaxGreen ],
-		BUTTON_Integer, PxlFormat.cpf_Format.pm_GreenMax,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Pixel_MaxGreen], BUTTON_Integer, PxlFormat.cpf_Format.pm_GreenMax, TAG_END );
 
-	mySetTags( cfg, GUIObjects[ GID_Pixel_MaxBlue ],
-		BUTTON_Integer, PxlFormat.cpf_Format.pm_BlueMax,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Pixel_MaxBlue], BUTTON_Integer, PxlFormat.cpf_Format.pm_BlueMax, TAG_END );
 
-	mySetTags( cfg, GUIObjects[ GID_Pixel_ShiftRed ],
-		BUTTON_Integer, PxlFormat.cpf_Format.pm_RedShift,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Pixel_ShiftRed], BUTTON_Integer, PxlFormat.cpf_Format.pm_RedShift, TAG_END );
 
-	mySetTags( cfg, GUIObjects[ GID_Pixel_ShiftGreen ],
-		BUTTON_Integer, PxlFormat.cpf_Format.pm_GreenShift,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Pixel_ShiftGreen], BUTTON_Integer, PxlFormat.cpf_Format.pm_GreenShift, TAG_END );
 
-	mySetTags( cfg, GUIObjects[ GID_Pixel_ShiftBlue ],
-		BUTTON_Integer, PxlFormat.cpf_Format.pm_BlueShift,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Pixel_ShiftBlue], BUTTON_Integer, PxlFormat.cpf_Format.pm_BlueShift, TAG_END );
 
 	// --
 
-	mySetTags( cfg, GUIObjects[ GID_ScreenMode ],
-		GA_Text, ( cfg->GfxRead_Screen_Format < VNCPix_Last ) ? ModeNames[ cfg->GfxRead_Screen_Format ] : "---",
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_ScreenMode], GA_Text,
+				( cfg->GfxRead_Screen_Format < VNCPix_Last ) ? ModeNames[cfg->GfxRead_Screen_Format] : "---", TAG_END );
 
-	mySetTags( cfg, GUIObjects[ GID_ScreenWidth ],
-		BUTTON_Integer, cfg->GfxRead_Screen_PageWidth,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_ScreenWidth], BUTTON_Integer, cfg->GfxRead_Screen_PageWidth, TAG_END );
 
-	mySetTags( cfg, GUIObjects[ GID_ScreenHeight ],
-		BUTTON_Integer, cfg->GfxRead_Screen_PageHeight,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_ScreenHeight], BUTTON_Integer, cfg->GfxRead_Screen_PageHeight, TAG_END );
 
 	// --
 
-	mySetTags( cfg, GUIObjects[ GID_EncMode ],
-		GA_Text, ( cfg->GfxRead_Encode_Format < VNCPix_Last ) ? ModeNames[ cfg->GfxRead_Encode_Format ] : "---",
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_EncMode], GA_Text,
+				( cfg->GfxRead_Encode_Format < VNCPix_Last ) ? ModeNames[cfg->GfxRead_Encode_Format] : "---", TAG_END );
 
-	mySetTags( cfg, GUIObjects[ GID_EncMethod ],
-		GA_Text, ( cfg->GfxRead_Encode_FuncName ) ? cfg->GfxRead_Encode_FuncName : "---",
-		TAG_END
-	);
-
+	mySetTags ( cfg, GUIObjects[GID_EncMethod], GA_Text, ( cfg->GfxRead_Encode_FuncName ) ? cfg->GfxRead_Encode_FuncName : "---",
+				TAG_END );
 }
 
 // --
 
-void GUIFunc_PxlFmtMessage( struct Config *cfg, struct CommandPxlFmt *msg )
+void
+GUIFunc_PxlFmtMessage ( struct Config * cfg, struct CommandPxlFmt * msg )
 {
 	PxlFormat = *msg;
 
-	if ( ! GUIObjects[ GID_Window ] )
+	if ( ! GUIObjects[GID_Window] )
 	{
 		return;
 	}
 
-	myGUI_PixelRefresh( cfg );
+	myGUI_PixelRefresh ( cfg );
 }
 
-void myGUI_PxlFmtRefresh( struct Config *cfg )
+void
+myGUI_PxlFmtRefresh ( struct Config * cfg )
 {
-	if ( ! GUIObjects[ GID_Window ] )
+	if ( ! GUIObjects[GID_Window] )
 	{
 		return;
 	}
 
-	myGUI_PixelRefresh( cfg );
+	myGUI_PixelRefresh ( cfg );
 }
 
 // --

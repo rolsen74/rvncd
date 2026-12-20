@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -26,11 +26,12 @@ enum VNCPix
 
 // --
 
-RGBFTYPE myConvert_VNC_2_P96_Mode( enum VNCPix vnc_mode )
+RGBFTYPE
+myConvert_VNC_2_P96_Mode ( enum VNCPix vnc_mode )
 {
-RGBFTYPE p96_mode;
+	RGBFTYPE p96_mode;
 
-	switch( vnc_mode )
+	switch ( vnc_mode )
 	{
 		case VNCPix_R5G6B5:
 		{
@@ -38,7 +39,8 @@ RGBFTYPE p96_mode;
 
 			if ( DoVerbose > 2 )
 			{
-				SHELLBUF_PRINTF2( "VNC VNCPix_R5G6B5 (%" PRId32 ") modeid -> RGBFB_R5G6B5 (%" PRId32 ")\n", vnc_mode, p96_mode );
+				SHELLBUF_PRINTF2 ( "VNC VNCPix_R5G6B5 (%" PRId32 ") modeid -> RGBFB_R5G6B5 (%" PRId32 ")\n", vnc_mode,
+								   p96_mode );
 			}
 			break;
 		}
@@ -49,7 +51,8 @@ RGBFTYPE p96_mode;
 
 			if ( DoVerbose > 2 )
 			{
-				SHELLBUF_PRINTF2( "VNC VNCPix_R5G6B5PC (%" PRId32 ") modeid -> RGBFB_R5G6B5PC (%" PRId32 ")\n", vnc_mode, p96_mode );
+				SHELLBUF_PRINTF2 ( "VNC VNCPix_R5G6B5PC (%" PRId32 ") modeid -> RGBFB_R5G6B5PC (%" PRId32 ")\n", vnc_mode,
+								   p96_mode );
 			}
 			break;
 		}
@@ -60,7 +63,8 @@ RGBFTYPE p96_mode;
 
 			if ( DoVerbose > 2 )
 			{
-				SHELLBUF_PRINTF2( "VNC VNCPix_A8R8G8B8 (%" PRId32 ") modeid -> RGBFB_A8R8G8B8 (%" PRId32 ")\n", vnc_mode, p96_mode );
+				SHELLBUF_PRINTF2 ( "VNC VNCPix_A8R8G8B8 (%" PRId32 ") modeid -> RGBFB_A8R8G8B8 (%" PRId32 ")\n", vnc_mode,
+								   p96_mode );
 			}
 			break;
 		}
@@ -71,7 +75,8 @@ RGBFTYPE p96_mode;
 
 			if ( DoVerbose > 2 )
 			{
-				SHELLBUF_PRINTF2( "VNC VNCPix_B8G8R8A8 (%" PRId32 ") modeid -> RGBFB_B8G8R8A8 (%" PRId32 ")\n", vnc_mode, p96_mode );
+				SHELLBUF_PRINTF2 ( "VNC VNCPix_B8G8R8A8 (%" PRId32 ") modeid -> RGBFB_B8G8R8A8 (%" PRId32 ")\n", vnc_mode,
+								   p96_mode );
 			}
 			break;
 		}
@@ -82,11 +87,11 @@ RGBFTYPE p96_mode;
 
 			if ( DoVerbose > 0 )
 			{
-				SHELLBUF_PRINTF2( "Unsupported VNC Format ?? (%" PRIu32 ") mode (%" PRId32 ")\n", vnc_mode, p96_mode );
+				SHELLBUF_PRINTF2 ( "Unsupported VNC Format ?? (%" PRIu32 ") mode (%" PRId32 ")\n", vnc_mode, p96_mode );
 			}
 			break;
 		}
 	}
 
-	return( p96_mode );
+	return ( p96_mode );
 }

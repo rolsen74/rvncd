@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -10,127 +10,132 @@
 
 // --
 
-#define MAX_BUFFER		(1024 * 64)
+#define MAX_BUFFER ( 1024 * 64 )
 
 // --
 
 static struct SignalSemaphore ShellBuf_Buffer_Sema;
-static U32 ShellBuf_Buffer_Start;
-static U32 ShellBuf_Buffer_End;
-static STR ShellBuf_Buffer;
-U32 ShellBuf_Enable;
-U32 ShellBuf_Inited;
+static U32					  ShellBuf_Buffer_Start;
+static U32					  ShellBuf_Buffer_End;
+static STR					  ShellBuf_Buffer;
+U32							  ShellBuf_Enable;
+U32							  ShellBuf_Inited;
 
-// -- 
+// --
 
-S32 _ShellBuf_Init( void )
+S32
+_ShellBuf_Init ( void )
 {
-S32 retval;
+	S32 retval;
 
 	retval = FALSE;
 
 	if ( ! ShellBuf_Inited )
 	{
-		ShellBuf_Buffer = mem_Alloc( MAX_BUFFER );
+		ShellBuf_Buffer = mem_Alloc ( MAX_BUFFER );
 
 		if ( ! ShellBuf_Buffer )
 		{
-			printf( "Failed too alloc memory\n" );
+			printf ( "Failed too alloc memory\n" );
 			goto bailout;
 		}
 
-		InitSemaphore( & ShellBuf_Buffer_Sema );
+		InitSemaphore ( &ShellBuf_Buffer_Sema );
 
-		ShellBuf_Enable = 0;
-		ShellBuf_Buffer_End = 0;
+		ShellBuf_Enable		  = 0;
+		ShellBuf_Buffer_End	  = 0;
 		ShellBuf_Buffer_Start = 0;
-		ShellBuf_Inited = TRUE;
+		ShellBuf_Inited		  = TRUE;
 	}
 
 	retval = TRUE;
 
 bailout:
 
-	return( retval );
+	return ( retval );
 }
 
-// -- 
+// --
 
-void _ShellBuf_Free( void )
+void
+_ShellBuf_Free ( void )
 {
 	if ( ! ShellBuf_Inited )
 	{
-		printf( "SHELLBUF_FREE : Not Inited :\n" );
+		printf ( "SHELLBUF_FREE : Not Inited :\n" );
 		return;
 	}
 
 	if ( ShellBuf_Buffer )
 	{
-		SHELLBUF_FLUSH();
-		mem_Free( ShellBuf_Buffer );
+		SHELLBUF_FLUSH ();
+		mem_Free ( ShellBuf_Buffer );
 		ShellBuf_Buffer = NULL;
 	}
 	ShellBuf_Inited = FALSE;
 }
 
-// -- 
+// --
 
-void _ShellBuf_Flush( void )
+void
+_ShellBuf_Flush ( void )
 {
-char buf[256];
-U32 len;
-int doflush;
+	char buf[256];
+	U32	 len;
+	int	 doflush;
 
 	if ( ! ShellBuf_Inited )
 	{
-		printf( "SHELLBUF_FLUSH : Not Inited :\n" );
+		printf ( "SHELLBUF_FLUSH : Not Inited :\n" );
 		return;
 	}
 
-	SHELLBUF_LOCK();
+	SHELLBUF_LOCK ();
 
 	doflush = 0;
 
 	// Flush buffer
-	while(( len = SHELLBUF_GETBYTES( buf, sizeof( buf ))) != 0 )
+	while ( ( len = SHELLBUF_GETBYTES ( buf, sizeof ( buf ) ) ) != 0 )
 	{
 		doflush = TRUE;
-		fwrite( buf, 1, len, stdout );
+		fwrite ( buf, 1, len, stdout );
 	}
 
 	if ( doflush )
 	{
-		fflush( stdout );
+		fflush ( stdout );
 	}
 
-	SHELLBUF_UNLOCK();
+	SHELLBUF_UNLOCK ();
 }
 
 // --
 
-void _ShellBuf_Lock( void )
+void
+_ShellBuf_Lock ( void )
 {
 	if ( ! ShellBuf_Inited )
 	{
-		printf( "SHELLBUF_LOCK : Not Inited :\n" );
+		printf ( "SHELLBUF_LOCK : Not Inited :\n" );
 	}
 	else
 	{
-		ObtainSemaphore( & ShellBuf_Buffer_Sema );
+		ObtainSemaphore ( &ShellBuf_Buffer_Sema );
 	}
 }
 
 // --
 
-void _ShellBuf_Unlock( void )
+void
+_ShellBuf_Unlock ( void )
 {
 	if ( ! ShellBuf_Inited )
 	{
-		printf( "SHELLBUF_UNLOCK : Not Inited :\n" );
+		printf ( "SHELLBUF_UNLOCK : Not Inited :\n" );
 	}
 	else
 	{
-		ReleaseSemaphore( & ShellBuf_Buffer_Sema );
+		ReleaseSemaphore ( &ShellBuf_Buffer_Sema );
 	}
 }
 
@@ -138,22 +143,24 @@ void _ShellBuf_Unlock( void )
 
 #ifdef DEBUG
 
-void _ShellBuf_Insert( STR data, S32 len, STR file UNUSED )
+void
+_ShellBuf_Insert ( STR data, S32 len, STR file UNUSED )
 
 #else
 
-void _ShellBuf_Insert( STR data, S32 len )
+void
+_ShellBuf_Insert ( STR data, S32 len )
 
 #endif
 
 {
-S32 space;
-S32 write;
-S32 l;
+	S32 space;
+	S32 write;
+	S32 l;
 
 	if ( ! ShellBuf_Inited )
 	{
-		printf( "ShellBuf_Insert : Not Inited :\n" );
+		printf ( "ShellBuf_Insert : Not Inited :\n" );
 		return;
 	}
 
@@ -162,11 +169,11 @@ S32 l;
 		return;
 	}
 
-	SHELLBUF_LOCK();
+	SHELLBUF_LOCK ();
 
 	if ( ! ShellBuf_Enable )
 	{
-		fwrite( data, 1, len, stdout );
+		fwrite ( data, 1, len, stdout );
 	}
 	else
 	{
@@ -176,9 +183,9 @@ S32 l;
 			space += MAX_BUFFER;
 
 		// Only write as much as fits before wrapping
-		write = MIN( space, len );
+		write = MIN ( space, len );
 
-		while( write > 0 )
+		while ( write > 0 )
 		{
 			if ( ShellBuf_Buffer_End + write > MAX_BUFFER )
 			{
@@ -196,7 +203,7 @@ S32 l;
 				break;
 			}
 
-			memcpy( & ShellBuf_Buffer[ ShellBuf_Buffer_End ], data, l );
+			memcpy ( &ShellBuf_Buffer[ShellBuf_Buffer_End], data, l );
 
 			ShellBuf_Buffer_End += l;
 
@@ -210,44 +217,46 @@ S32 l;
 		}
 	}
 
-	SHELLBUF_UNLOCK();
+	SHELLBUF_UNLOCK ();
 }
 
 // --
 
 #ifdef DEBUG
 
-void _ShellBuf_PrintF( STR file UNUSED, STR fmt, ... )
+void
+_ShellBuf_PrintF ( STR file UNUSED, STR fmt, ... )
 
 #else
 
-void _ShellBuf_PrintF( STR fmt, ... )
+void
+_ShellBuf_PrintF ( STR fmt, ... )
 
 #endif
 
 {
-va_list args;
-S32 size;
-STR buf;
+	va_list args;
+	S32		size;
+	STR		buf;
 
 	if ( ! ShellBuf_Inited )
 	{
-		printf( "SHELLBUF_PRINTF : Not Inited :\n" );
+		printf ( "SHELLBUF_PRINTF : Not Inited :\n" );
 		goto bailout;
 	}
 
 	// ----
 	// Get buffer size
 
-	va_start( args, fmt );
+	va_start ( args, fmt );
 
-	size = vsnprintf( NULL, 0, fmt, args );
+	size = vsnprintf ( NULL, 0, fmt, args );
 
-	va_end( args );
+	va_end ( args );
 
 	if ( size <= 0 )
 	{
-		printf( "127 : error fmt %s\n", fmt );
+		printf ( "127 : error fmt %s\n", fmt );
 		goto bailout;
 	}
 
@@ -255,30 +264,30 @@ STR buf;
 	// Allocate buffer
 
 	size += 1;
-	buf = mem_Alloc( size );
+	buf = mem_Alloc ( size );
 
 	if ( ! buf )
 	{
-		printf( "128\n" );
+		printf ( "128\n" );
 		goto bailout;
 	}
 
 	// ----
 	// Fill buffer
 
-	va_start( args, fmt );
-	vsnprintf( buf, size, fmt, args );
-	va_end( args );
+	va_start ( args, fmt );
+	vsnprintf ( buf, size, fmt, args );
+	va_end ( args );
 
 	// ----
 	// Insert buffer
 
-	SHELLBUF_INSERT( buf, size-1 );
+	SHELLBUF_INSERT ( buf, size - 1 );
 
 	// ----
 	// Free buffer
 
-	mem_Free( buf );
+	mem_Free ( buf );
 
 bailout:
 
@@ -287,24 +296,25 @@ bailout:
 
 // --
 
-U32 _ShellBuf_GetBytes( STR buf, U32 max )
+U32
+_ShellBuf_GetBytes ( STR buf, U32 max )
 {
-U32 available;
-U32 len;
+	U32 available;
+	U32 len;
 
 	if ( ! max )
-		return( 0 );
+		return ( 0 );
 
 	if ( ! ShellBuf_Inited )
 	{
 		len = 0;
-		printf( "SHELLBUF_GETBYTES : Not Inited :\n" );
+		printf ( "SHELLBUF_GETBYTES : Not Inited :\n" );
 		goto bailout;
 	}
 
-	max--;	// NUL byte
+	max--; // NUL byte
 
-	SHELLBUF_LOCK();
+	SHELLBUF_LOCK ();
 
 	if ( ShellBuf_Buffer_Start == ShellBuf_Buffer_End )
 	{
@@ -323,9 +333,9 @@ U32 len;
 			available = MAX_BUFFER - ShellBuf_Buffer_Start;
 		}
 
-		len = MIN( available, max );
+		len = MIN ( available, max );
 
-		memcpy( buf, & ShellBuf_Buffer[ ShellBuf_Buffer_Start ], len );
+		memcpy ( buf, &ShellBuf_Buffer[ShellBuf_Buffer_Start], len );
 
 		ShellBuf_Buffer_Start += len;
 
@@ -335,12 +345,12 @@ U32 len;
 		}
 	}
 
-	SHELLBUF_UNLOCK();
+	SHELLBUF_UNLOCK ();
 	buf[len] = 0;
 
 bailout:
 
-	return( len );
+	return ( len );
 }
 
 // --

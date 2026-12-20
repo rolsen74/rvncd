@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -21,20 +21,21 @@ struct ClientInitMessage
 
 // --
 
-S32 VNC_ClientInit( struct Config *cfg )
+S32
+VNC_ClientInit ( struct Config * cfg )
 {
-struct ClientInitMessage *cim;
-S32 rejected;
-S32 rc;
+	struct ClientInitMessage * cim;
+	S32						   rejected;
+	S32						   rc;
 
 	rejected = TRUE;
 
-	cim = (PTR) cfg->NetSend_SendBuffer;
+	cim = (PTR)cfg->NetSend_SendBuffer;
 
 	// -- Get Shared Flag
 	// We dont use this
 
-	rc = Func_NetRead( cfg, cim, sizeof( struct ClientInitMessage ), MSG_WAITALL );
+	rc = Func_NetRead ( cfg, cim, sizeof ( struct ClientInitMessage ), MSG_WAITALL );
 
 	if ( rc <= 0 )
 	{
@@ -47,7 +48,7 @@ S32 rc;
 
 bailout:
 
-	return( rejected );
+	return ( rejected );
 }
 
 // --

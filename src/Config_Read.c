@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -774,40 +774,41 @@ bailout:
 #endif
 // -- Parse Group Commands
 
-S32 Config_Read_IP( struct Config *cfg, const struct CFGNODE *Cmd, const STR grpname, STR mem, S32 line );
-S32 Config_Read_VAL( struct Config *cfg, const struct CFGNODE *Cmd, const STR grpname, STR mem, S32 line );
-S32 Config_Read_STR( struct Config *cfg, const struct CFGNODE *Cmd, const STR grpname, STR mem, S32 line );
+S32 Config_Read_IP ( struct Config * cfg, const struct CFGNODE * Cmd, const STR grpname, STR mem, S32 line );
+S32 Config_Read_VAL ( struct Config * cfg, const struct CFGNODE * Cmd, const STR grpname, STR mem, S32 line );
+S32 Config_Read_STR ( struct Config * cfg, const struct CFGNODE * Cmd, const STR grpname, STR mem, S32 line );
 
-static S32 myParseCommands2( struct Config *cfg, STR buf, S32 *p, S32 *l, const STR grpname, const struct CFGNODE *Cmds )
+static S32
+myParseCommands2 ( struct Config * cfg, STR buf, S32 * p, S32 * l, const STR grpname, const struct CFGNODE * Cmds )
 {
-S32 lastline;
-S32 lastpos;
-S32 cmdlen;
-S32 arglen;
-S32 argpos;
-S32 error;
-S32 line;
-S32 pos;
-S32 cnt;
-S32 c;
-S32 i;
+	S32 lastline;
+	S32 lastpos;
+	S32 cmdlen;
+	S32 arglen;
+	S32 argpos;
+	S32 error;
+	S32 line;
+	S32 pos;
+	S32 cnt;
+	S32 c;
+	S32 i;
 
 	error = TRUE;
-	line = *l;
-	pos = *p;
+	line  = *l;
+	pos	  = *p;
 
 	lastline = line;
-	lastpos = pos;
+	lastpos	 = pos;
 
 	// Next Line
 	// Skip [] Command line
 
-	while(( buf[pos] ) && ( buf[pos] != 10 ))
+	while ( ( buf[pos] ) && ( buf[pos] != 10 ) )
 	{
 		pos++;
 	}
 
-	while( buf[pos] == 10 )
+	while ( buf[pos] == 10 )
 	{
 		line++;
 		pos++;
@@ -815,70 +816,64 @@ S32 i;
 
 	// --
 
-	while( buf[pos] )
+	while ( buf[pos] )
 	{
 		// Find Start of line, skip Tabs, Space
 
-		while(( buf[pos] == 9 ) || ( buf[pos] == 32 ))
+		while ( ( buf[pos] == 9 ) || ( buf[pos] == 32 ) )
 		{
 			pos++;
 		}
 
- 		if ( buf[pos] == '[' )
- 		{
-			line	= lastline;
-			pos		= lastpos;
- 			break;
- 		}
+		if ( buf[pos] == '[' )
+		{
+			line = lastline;
+			pos	 = lastpos;
+			break;
+		}
 
 		if ( buf[pos] != ';' )
 		{
 			cmdlen = pos;
 
-			while(	( buf[cmdlen] != 0 )
-			&&		( buf[cmdlen] != 9 )
-			&&		( buf[cmdlen] != 10 )
-			&&		( buf[cmdlen] != 13 )
-			&&		( buf[cmdlen] != 32 ))
+			while ( ( buf[cmdlen] != 0 ) && ( buf[cmdlen] != 9 ) && ( buf[cmdlen] != 10 ) && ( buf[cmdlen] != 13 )
+					&& ( buf[cmdlen] != 32 ) )
 			{
 				cmdlen++;
 			}
 
 			cmdlen -= pos;
 
-			if (( cmdlen == 3 ) && ( Func_Strnicmp( & buf[pos], "end", 3 ) == 0 ))
+			if ( ( cmdlen == 3 ) && ( Func_Strnicmp ( &buf[pos], "end", 3 ) == 0 ) )
 			{
 				break;
 			}
 
 			argpos = pos + cmdlen;
 
-			while(( buf[argpos] == 9 ) || ( buf[argpos] == 32 ))
+			while ( ( buf[argpos] == 9 ) || ( buf[argpos] == 32 ) )
 			{
 				argpos++;
 			}
 
- 			if ( buf[argpos] == '=' )
- 			{
- 				argpos++;
+			if ( buf[argpos] == '=' )
+			{
+				argpos++;
 
- 				while(( buf[argpos] == 9 ) || ( buf[argpos] == 32 ))
- 				{
- 					argpos++;
- 				}
+				while ( ( buf[argpos] == 9 ) || ( buf[argpos] == 32 ) )
+				{
+					argpos++;
+				}
 
- 				arglen = argpos;
+				arglen = argpos;
 
- 				while(	( buf[arglen] != 0 )
- 				&&		( buf[arglen] != 9 )
- 				&&		( buf[arglen] != 10 )
- 				&&		( buf[arglen] != 13 )
- 				&&		( buf[arglen] != 32 ))
- 				{
- 					arglen++;
- 				}
+				while ( ( buf[arglen] != 0 ) && ( buf[arglen] != 9 ) && ( buf[arglen] != 10 ) && ( buf[arglen] != 13 )
+						&& ( buf[arglen] != 32 ) )
+				{
+					arglen++;
+				}
 
- 				arglen -= argpos;
+				arglen -= argpos;
 			}
 			else
 			{
@@ -889,26 +884,25 @@ S32 i;
 
 			cnt = 0;
 
- 			while( Cmds[cnt].Name )
- 			{
- 				if (( Cmds[cnt].NameLen == cmdlen )
- 				&&	( Func_Strnicmp( Cmds[cnt].Name, & buf[pos], cmdlen ) == 0 ))
- 				{
- 					break;
- 				}
- 				else
- 				{
- 					cnt++;
- 				}
- 			}
+			while ( Cmds[cnt].Name )
+			{
+				if ( ( Cmds[cnt].NameLen == cmdlen ) && ( Func_Strnicmp ( Cmds[cnt].Name, &buf[pos], cmdlen ) == 0 ) )
+				{
+					break;
+				}
+				else
+				{
+					cnt++;
+				}
+			}
 
 			if ( Cmds[cnt].Name )
 			{
-				switch( Cmds[cnt].Type )
+				switch ( Cmds[cnt].Type )
 				{
 					case CFGTYPE_IP:
 					{
-						if ( ! Config_Read_IP( cfg, & Cmds[cnt], grpname, & buf[argpos], line ))
+						if ( ! Config_Read_IP ( cfg, &Cmds[cnt], grpname, &buf[argpos], line ) )
 						{
 							goto bailout;
 						}
@@ -917,7 +911,7 @@ S32 i;
 
 					case CFGTYPE_VAL:
 					{
-						if ( ! Config_Read_VAL( cfg, & Cmds[cnt], grpname, & buf[argpos], line ))
+						if ( ! Config_Read_VAL ( cfg, &Cmds[cnt], grpname, &buf[argpos], line ) )
 						{
 							goto bailout;
 						}
@@ -926,7 +920,7 @@ S32 i;
 
 					case CFGTYPE_STR:
 					{
-						if ( ! Config_Read_STR( cfg, & Cmds[cnt], grpname, & buf[argpos], line ))
+						if ( ! Config_Read_STR ( cfg, &Cmds[cnt], grpname, &buf[argpos], line ) )
 						{
 							goto bailout;
 						}
@@ -935,7 +929,7 @@ S32 i;
 
 					default:
 					{
-						SHELLBUF_PRINTF1( "UNK : '%s'\n", Cmds[cnt].Name );
+						SHELLBUF_PRINTF1 ( "UNK : '%s'\n", Cmds[cnt].Name );
 						break;
 					}
 				}
@@ -944,42 +938,38 @@ S32 i;
 			{
 				if ( DoVerbose > 0 )
 				{
-					SHELLBUF_PRINTF( "Unknown Command skipping '" );
+					SHELLBUF_PRINTF ( "Unknown Command skipping '" );
 
-					for( i=0 ; i < 32 ; i++ )
+					for ( i = 0; i < 32; i++ )
 					{
-						c = buf[pos+i];
+						c = buf[pos + i];
 
-						if (( c == 0 )
-						||	( c == 9 )
-						||	( c == 10 )
-						||	( c == 13 )
-						||	( c == 32 ))
+						if ( ( c == 0 ) || ( c == 9 ) || ( c == 10 ) || ( c == 13 ) || ( c == 32 ) )
 						{
 							break;
 						}
 						else
 						{
-							SHELLBUF_PRINTF1( "%c", c );
+							SHELLBUF_PRINTF1 ( "%c", c );
 						}
 					}
-					
-					SHELLBUF_PRINTF1( "' (Line %d)\n", line );
+
+					SHELLBUF_PRINTF1 ( "' (Line %d)\n", line );
 				}
 			}
 		}
 
 		lastline = line;
-		lastpos = pos;
+		lastpos	 = pos;
 
 		// Next Line
 
-		while(( buf[pos] ) && ( buf[pos] != 10 ))
+		while ( ( buf[pos] ) && ( buf[pos] != 10 ) )
 		{
 			pos++;
 		}
 
-		while( buf[pos] == 10 )
+		while ( buf[pos] == 10 )
 		{
 			line++;
 			pos++;
@@ -995,24 +985,25 @@ bailout:
 	*p = pos;
 	*l = line;
 
-	return( error );
+	return ( error );
 }
 
 // -- Parse File
 
-static S32 ReadConfig( struct Config *cfg, STR Filename, S32 CfgNeeded )
+static S32
+ReadConfig ( struct Config * cfg, STR Filename, S32 CfgNeeded )
 {
-S32 realsize;
-STR buf;
-S32 filesize;
-S32 error;
-S32 line;
-S32 pos;
-S32 len;
-S32 cnt;
-S32 h;
-S32 c;
-S32 i;
+	S32 realsize;
+	STR buf;
+	S32 filesize;
+	S32 error;
+	S32 line;
+	S32 pos;
+	S32 len;
+	S32 cnt;
+	S32 h;
+	S32 c;
+	S32 i;
 
 	h = 0;
 
@@ -1020,9 +1011,9 @@ S32 i;
 
 	error = TRUE;
 
-	if (( ! cfg ) || ( cfg->cfg_StructID != ID_CFG ))
+	if ( ( ! cfg ) || ( cfg->cfg_StructID != ID_CFG ) )
 	{
-		Log_PrintF( cfg, LOGTYPE_Error, "Error invalid Config Pointer" );
+		Log_PrintF ( cfg, LOGTYPE_Error, "Error invalid Config Pointer" );
 		goto bailout;
 	}
 
@@ -1031,15 +1022,15 @@ S32 i;
 		Filename = "rVNCd.config";
 	}
 
-	h = Open( Filename, MODE_OLDFILE );
+	h = Open ( Filename, MODE_OLDFILE );
 
 	if ( ! h )
 	{
 		if ( CfgNeeded )
 		{
-			SHELLBUF_PRINTF2( "%s:%04d: Error\n", __FILE__, __LINE__ );
+			SHELLBUF_PRINTF2 ( "%s:%04d: Error\n", __FILE__, __LINE__ );
 
-			Log_PrintF( cfg, LOGTYPE_Error, "Error opening file '%s'", Filename );
+			Log_PrintF ( cfg, LOGTYPE_Error, "Error opening file '%s'", Filename );
 		}
 		else
 		{
@@ -1047,7 +1038,7 @@ S32 i;
 
 			if ( DoVerbose > 1 )
 			{
-				Log_PrintF( cfg, LOGTYPE_Info, "Config file '%s' not found", Filename );
+				Log_PrintF ( cfg, LOGTYPE_Info, "Config file '%s' not found", Filename );
 			}
 		}
 		goto bailout;
@@ -1055,92 +1046,89 @@ S32 i;
 
 	if ( DoVerbose > 0 )
 	{
-		SHELLBUF_PRINTF1( "Loading '%s' Config file\n", Filename );
+		SHELLBUF_PRINTF1 ( "Loading '%s' Config file\n", Filename );
 	}
 
 	if ( cfg->cfg_Config_Filename )
 	{
-		mem_Free( cfg->cfg_Config_Filename );
+		mem_Free ( cfg->cfg_Config_Filename );
 	}
 
-	cfg->cfg_Config_Filename = mem_Strdup( Filename );
-	if (!cfg->cfg_Config_Filename)
+	cfg->cfg_Config_Filename = mem_Strdup ( Filename );
+	if ( ! cfg->cfg_Config_Filename )
 		goto bailout;
 
-	Func_GetFileSize( cfg->cfg_Config_Filename, & realsize );
+	Func_GetFileSize ( cfg->cfg_Config_Filename, &realsize );
 
 	if ( realsize < 0 )
 	{
-		SHELLBUF_PRINTF2( "%s:%04d: Error\n", __FILE__, __LINE__ );
-		Log_PrintF( cfg, LOGTYPE_Error, "Error obtaining file size for '%s'", Filename );
+		SHELLBUF_PRINTF2 ( "%s:%04d: Error\n", __FILE__, __LINE__ );
+		Log_PrintF ( cfg, LOGTYPE_Error, "Error obtaining file size for '%s'", Filename );
 		goto bailout;
 	}
 
 	if ( ! realsize )
 	{
-		SHELLBUF_PRINTF2( "%s:%04d: Error\n", __FILE__, __LINE__ );
-		Log_PrintF( cfg, LOGTYPE_Error, "Error file size is Zero for '%s'", Filename );
+		SHELLBUF_PRINTF2 ( "%s:%04d: Error\n", __FILE__, __LINE__ );
+		Log_PrintF ( cfg, LOGTYPE_Error, "Error file size is Zero for '%s'", Filename );
 		goto bailout;
 	}
 
 	filesize = realsize;
 
-	buf = mem_AllocClr( realsize+1 );
+	buf = mem_AllocClr ( realsize + 1 );
 
 	if ( ! buf )
 	{
-		SHELLBUF_PRINTF2( "%s:%04d: Error\n", __FILE__, __LINE__ );
-		Log_PrintF( cfg, LOGTYPE_Error, "Error allocating memory" );
+		SHELLBUF_PRINTF2 ( "%s:%04d: Error\n", __FILE__, __LINE__ );
+		Log_PrintF ( cfg, LOGTYPE_Error, "Error allocating memory" );
 		goto bailout;
 	}
 
-	len = Read( h, buf, filesize );
+	len = Read ( h, buf, filesize );
 
 	if ( len != filesize )
 	{
-		SHELLBUF_PRINTF2( "%s:%04d: Error\n", __FILE__, __LINE__ );
-		Log_PrintF( cfg, LOGTYPE_Error, "Error reading file '%s'", Filename );
+		SHELLBUF_PRINTF2 ( "%s:%04d: Error\n", __FILE__, __LINE__ );
+		Log_PrintF ( cfg, LOGTYPE_Error, "Error reading file '%s'", Filename );
 		goto bailout;
 	}
 
 	// ------
 	// -- Need to remove IP's as they do not get over written
 
-	#if 0
+#if 0
 	while(( node = List_RemHead( & cfg->IPList )))
 	{
 		mem_Free( node );
 	}
-	#endif
+#endif
 
 	// ------
 	// -- Parse File
 
-	len = strlen( ConfigHeaderStr );
+	len = strlen ( ConfigHeaderStr );
 
-	if ( Func_Strnicmp( buf, ConfigHeaderStr, len ))
+	if ( Func_Strnicmp ( buf, ConfigHeaderStr, len ) )
 	{
-		SHELLBUF_PRINTF2( "%s:%04d: Error\n", __FILE__, __LINE__ );
-		Log_PrintF( cfg, LOGTYPE_Error, "Not a valid Config file" );
+		SHELLBUF_PRINTF2 ( "%s:%04d: Error\n", __FILE__, __LINE__ );
+		Log_PrintF ( cfg, LOGTYPE_Error, "Not a valid Config file" );
 		goto bailout;
 	}
 
-	pos = len;
+	pos	 = len;
 	line = 2;
 
-	while( buf[pos] )
+	while ( buf[pos] )
 	{
 		// Find Start of line, skip Tabs, Space and NL's
 
-		while(( buf[pos] == 9 ) || ( buf[pos] == 32 ))
+		while ( ( buf[pos] == 9 ) || ( buf[pos] == 32 ) )
 		{
 			pos++;
 		}
 
-		if (( buf[pos] == 0 )
-		||	( buf[pos] == 10 )
-		||	( buf[pos] == 13 )
-		||	( buf[pos] == ';' ))
+		if ( ( buf[pos] == 0 ) || ( buf[pos] == 10 ) || ( buf[pos] == 13 ) || ( buf[pos] == ';' ) )
 		{
 			// Comment line, End of Line, End of File
 		}
@@ -1149,23 +1137,19 @@ S32 i;
 		{
 			len = pos;
 
-			while(	( buf[len] != 0 )
-			&&		( buf[len] != 9 )
-			&&		( buf[len] != 10 )
-			&&		( buf[len] != 13 )
-			&&		( buf[len] != 32 ))
+			while ( ( buf[len] != 0 ) && ( buf[len] != 9 ) && ( buf[len] != 10 ) && ( buf[len] != 13 ) && ( buf[len] != 32 ) )
 			{
 				len++;
 			}
 
-	 		len -= pos;
+			len -= pos;
 
 			cnt = 0;
 
-			while( ConfigGroups2[cnt].Name )
+			while ( ConfigGroups2[cnt].Name )
 			{
-				if (( ConfigGroups2[cnt].NameLen == len ) 
-				&&	( Func_Strnicmp( ConfigGroups2[cnt].Name, & buf[pos], ConfigGroups2[cnt].NameLen ) == 0 ))
+				if ( ( ConfigGroups2[cnt].NameLen == len )
+					 && ( Func_Strnicmp ( ConfigGroups2[cnt].Name, &buf[pos], ConfigGroups2[cnt].NameLen ) == 0 ) )
 				{
 					break;
 				}
@@ -1177,9 +1161,9 @@ S32 i;
 
 			if ( ConfigGroups2[cnt].Cmds )
 			{
-				if ( myParseCommands2( cfg, buf, & pos, & line, ConfigGroups2[cnt].Name, ConfigGroups2[cnt].Cmds ))
+				if ( myParseCommands2 ( cfg, buf, &pos, &line, ConfigGroups2[cnt].Name, ConfigGroups2[cnt].Cmds ) )
 				{
-					SHELLBUF_PRINTF2( "%s:%04d: Error\n", __FILE__, __LINE__ );
+					SHELLBUF_PRINTF2 ( "%s:%04d: Error\n", __FILE__, __LINE__ );
 					goto bailout;
 				}
 			}
@@ -1187,44 +1171,39 @@ S32 i;
 			{
 				if ( DoVerbose > 0 )
 				{
-					SHELLBUF_PRINTF( "Unknown Group skipping '" );
+					SHELLBUF_PRINTF ( "Unknown Group skipping '" );
 
-					for( i=0 ; i < 32 ; i++ )
+					for ( i = 0; i < 32; i++ )
 					{
-						c = buf[pos+i];
+						c = buf[pos + i];
 
-						if (( c == 0 )
-						||	( c == 9 )
-						||	( c == 10 )
-						||	( c == 13 )
-						||	( c == 32 )
-						||	( c == ']' ))
+						if ( ( c == 0 ) || ( c == 9 ) || ( c == 10 ) || ( c == 13 ) || ( c == 32 ) || ( c == ']' ) )
 						{
 							if ( c == ']' )
 							{
-								SHELLBUF_PRINTF1( "%c", c );
+								SHELLBUF_PRINTF1 ( "%c", c );
 							}
 							break;
 						}
 						else
 						{
-							SHELLBUF_PRINTF1( "%c", c );
+							SHELLBUF_PRINTF1 ( "%c", c );
 						}
 					}
-					
-					SHELLBUF_PRINTF1( "' (Line %d)\n", line );
+
+					SHELLBUF_PRINTF1 ( "' (Line %d)\n", line );
 				}
 			}
 		}
 
 		// Next Line
 
-		while(( buf[pos] ) && ( buf[pos] != 10 ))
+		while ( ( buf[pos] ) && ( buf[pos] != 10 ) )
 		{
 			pos++;
 		}
 
-		while( buf[pos] == 10 )
+		while ( buf[pos] == 10 )
 		{
 			line++;
 			pos++;
@@ -1235,7 +1214,7 @@ S32 i;
 
 	if ( DoVerbose > 0 )
 	{
-		SHELLBUF_PRINTF1( "Loaded '%s' config\n", FilePart( Filename ));
+		SHELLBUF_PRINTF1 ( "Loaded '%s' config\n", FilePart ( Filename ) );
 	}
 
 	error = FALSE;
@@ -1244,99 +1223,99 @@ bailout:
 
 	if ( h )
 	{
-		Close( h );
+		Close ( h );
 	}
 
 	if ( buf )
 	{
-		mem_Free( buf );
+		mem_Free ( buf );
 	}
 
-	return( error );
+	return ( error );
 }
 
 // --
 
-
-static S32 LoadConfig(struct Config *cfg, STR filename, S32 required, S32 reset)
+static S32
+LoadConfig ( struct Config * cfg, STR filename, S32 required, S32 reset )
 {
-	struct Config *next = Config_Init();
-	PTR node;
-	STR old;
-	unsigned int i;
-	S32 result;
-	char *actions[] = {
-		ActionBuffer_ProgramStart, ActionBuffer_ProgramStop, ActionBuffer_ServerStart,
-		ActionBuffer_ServerStop, ActionBuffer_UserConnect, ActionBuffer_UserDisconnect
-	};
-	if (!next)
+	struct Config * next = Config_Init ();
+	PTR				node;
+	STR				old;
+	unsigned int	i;
+	S32				result;
+	char *			actions[] = { ActionBuffer_ProgramStart, ActionBuffer_ProgramStop, ActionBuffer_ServerStart,
+								  ActionBuffer_ServerStop,	 ActionBuffer_UserConnect, ActionBuffer_UserDisconnect };
+	if ( ! next )
 		return TRUE;
 	next->cfg_LoadVerbose = DoVerbose;
-	for (i = 0; i < sizeof(actions) / sizeof(actions[0]); ++i)
-		memcpy(next->cfg_LoadActions[i], actions[i], MAX_ACTIONBUFFER);
+	for ( i = 0; i < sizeof ( actions ) / sizeof ( actions[0] ); ++i )
+		memcpy ( next->cfg_LoadActions[i], actions[i], MAX_ACTIONBUFFER );
 
-	result = ReadConfig(next, filename, required);
-	if (!result && next->cfg_Config_Filename)
+	result = ReadConfig ( next, filename, required );
+	if ( ! result && next->cfg_Config_Filename )
 	{
-		ObtainSemaphore(&ActionSema);
-		ObtainSemaphore(&cfg->IPSema);
-		ObtainSemaphore(&cfg->cfg_LogPrintFSema);
-		cfg->AutoStart = next->AutoStart;
-		cfg->GfxRead_DelayFrequency = next->GfxRead_DelayFrequency;
-		cfg->cfg_Disk_Settings = next->cfg_Disk_Settings;
-		cfg->cfg_ProgramLogErrors = next->cfg_ProgramLogErrors;
-		cfg->cfg_ProgramLogInfos = next->cfg_ProgramLogInfos;
-		cfg->cfg_ProgramLogWarnings = next->cfg_ProgramLogWarnings;
-		cfg->cfg_Program_DisableARexx = next->cfg_Program_DisableARexx;
-		cfg->cfg_Program_DisableCxBroker = next->cfg_Program_DisableCxBroker;
-		cfg->cfg_Program_DisableGUI = next->cfg_Program_DisableGUI;
-		cfg->cfg_LogEnable = next->cfg_LogEnable;
-		cfg->cfg_LogProgramStart = next->cfg_LogProgramStart;
-		cfg->cfg_LogProgramStop = next->cfg_LogProgramStop;
-		cfg->cfg_LogServerStart = next->cfg_LogServerStart;
-		cfg->cfg_LogServerStop = next->cfg_LogServerStop;
-		cfg->cfg_LogUserConnect = next->cfg_LogUserConnect;
-		cfg->cfg_LogUserDisconnect = next->cfg_LogUserDisconnect;
-		cfg->cfg_ActionsProgramStartEnable = next->cfg_ActionsProgramStartEnable;
-		cfg->cfg_ActionsProgramStopEnable = next->cfg_ActionsProgramStopEnable;
-		cfg->cfg_ActionsServerStartEnable = next->cfg_ActionsServerStartEnable;
-		cfg->cfg_ActionsServerStopEnable = next->cfg_ActionsServerStopEnable;
-		cfg->cfg_ActionsUserConnectEnable = next->cfg_ActionsUserConnectEnable;
+		ObtainSemaphore ( &ActionSema );
+		ObtainSemaphore ( &cfg->IPSema );
+		ObtainSemaphore ( &cfg->cfg_LogPrintFSema );
+		cfg->AutoStart						 = next->AutoStart;
+		cfg->GfxRead_DelayFrequency			 = next->GfxRead_DelayFrequency;
+		cfg->cfg_Disk_Settings				 = next->cfg_Disk_Settings;
+		cfg->cfg_ProgramLogErrors			 = next->cfg_ProgramLogErrors;
+		cfg->cfg_ProgramLogInfos			 = next->cfg_ProgramLogInfos;
+		cfg->cfg_ProgramLogWarnings			 = next->cfg_ProgramLogWarnings;
+		cfg->cfg_Program_DisableARexx		 = next->cfg_Program_DisableARexx;
+		cfg->cfg_Program_DisableCxBroker	 = next->cfg_Program_DisableCxBroker;
+		cfg->cfg_Program_DisableGUI			 = next->cfg_Program_DisableGUI;
+		cfg->cfg_LogEnable					 = next->cfg_LogEnable;
+		cfg->cfg_LogProgramStart			 = next->cfg_LogProgramStart;
+		cfg->cfg_LogProgramStop				 = next->cfg_LogProgramStop;
+		cfg->cfg_LogServerStart				 = next->cfg_LogServerStart;
+		cfg->cfg_LogServerStop				 = next->cfg_LogServerStop;
+		cfg->cfg_LogUserConnect				 = next->cfg_LogUserConnect;
+		cfg->cfg_LogUserDisconnect			 = next->cfg_LogUserDisconnect;
+		cfg->cfg_ActionsProgramStartEnable	 = next->cfg_ActionsProgramStartEnable;
+		cfg->cfg_ActionsProgramStopEnable	 = next->cfg_ActionsProgramStopEnable;
+		cfg->cfg_ActionsServerStartEnable	 = next->cfg_ActionsServerStartEnable;
+		cfg->cfg_ActionsServerStopEnable	 = next->cfg_ActionsServerStopEnable;
+		cfg->cfg_ActionsUserConnectEnable	 = next->cfg_ActionsUserConnectEnable;
 		cfg->cfg_ActionsUserDisconnectEnable = next->cfg_ActionsUserDisconnectEnable;
-		old = cfg->cfg_Config_Filename;
-		cfg->cfg_Config_Filename = next->cfg_Config_Filename;
-		next->cfg_Config_Filename = old;
-		old = cfg->cfg_LogFilename;
-		cfg->cfg_LogFilename = next->cfg_LogFilename;
-		next->cfg_LogFilename = old;
-		old = cfg->cfg_PointerFilename;
-		cfg->cfg_PointerFilename = next->cfg_PointerFilename;
-		next->cfg_PointerFilename = old;
-		if (reset)
+		old									 = cfg->cfg_Config_Filename;
+		cfg->cfg_Config_Filename			 = next->cfg_Config_Filename;
+		next->cfg_Config_Filename			 = old;
+		old									 = cfg->cfg_LogFilename;
+		cfg->cfg_LogFilename				 = next->cfg_LogFilename;
+		next->cfg_LogFilename				 = old;
+		old									 = cfg->cfg_PointerFilename;
+		cfg->cfg_PointerFilename			 = next->cfg_PointerFilename;
+		next->cfg_PointerFilename			 = old;
+		if ( reset )
 		{
-			while ((node = List_RemHead(&cfg->IPList)))
-				mem_Free(node);
+			while ( ( node = List_RemHead ( &cfg->IPList ) ) )
+				mem_Free ( node );
 		}
-		while ((node = List_RemHead(&next->IPList)))
-			List_AddTail(&cfg->IPList, node);
+		while ( ( node = List_RemHead ( &next->IPList ) ) )
+			List_AddTail ( &cfg->IPList, node );
 
 		DoVerbose = next->cfg_LoadVerbose;
-		for (i = 0; i < sizeof(actions) / sizeof(actions[0]); ++i)
-			memcpy(actions[i], next->cfg_LoadActions[i], MAX_ACTIONBUFFER);
-		ReleaseSemaphore(&cfg->cfg_LogPrintFSema);
-		ReleaseSemaphore(&cfg->IPSema);
-		ReleaseSemaphore(&ActionSema);
+		for ( i = 0; i < sizeof ( actions ) / sizeof ( actions[0] ); ++i )
+			memcpy ( actions[i], next->cfg_LoadActions[i], MAX_ACTIONBUFFER );
+		ReleaseSemaphore ( &cfg->cfg_LogPrintFSema );
+		ReleaseSemaphore ( &cfg->IPSema );
+		ReleaseSemaphore ( &ActionSema );
 	}
-	Config_Free(next);
+	Config_Free ( next );
 	return result;
 }
 
-S32 Config_Read(struct Config *cfg, STR filename, S32 required)
+S32
+Config_Read ( struct Config * cfg, STR filename, S32 required )
 {
-	return LoadConfig(cfg, filename, required, FALSE);
+	return LoadConfig ( cfg, filename, required, FALSE );
 }
 
-S32 Config_Reload(struct Config *cfg, STR filename)
+S32
+Config_Reload ( struct Config * cfg, STR filename )
 {
-	return LoadConfig(cfg, filename, TRUE, TRUE);
+	return LoadConfig ( cfg, filename, TRUE, TRUE );
 }

@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -70,9 +70,9 @@ RestartServer ( struct Config * cfg )
 
 // --
 
-static struct Window *QuitWindow;
+static struct Window *	QuitWindow;
 static struct EClockVal QuitStart;
-static U32 QuitTimeout;
+static U32				QuitTimeout;
 
 static void
 CloseQuitWindow ( void )
@@ -87,14 +87,12 @@ CloseQuitWindow ( void )
 void
 Func_Quit ( struct Config * cfg )
 {
-	static struct EasyStruct requester = {
-		.es_StructSize = sizeof ( struct EasyStruct ),
-		.es_Title = "rVNCd - Quit",
-		.es_TextFormat = "VNC clients are connected. rVNCd will quit in 10 seconds\n"
-		"or as soon as the last client disconnects.",
-		.es_GadgetFormat = "Quit Now|Cancel"
-	};
-	struct Window *window;
+	static struct EasyStruct requester = { .es_StructSize	= sizeof ( struct EasyStruct ),
+										   .es_Title		= "rVNCd - Quit",
+										   .es_TextFormat	= "VNC clients are connected. rVNCd will quit in 10 seconds\n"
+															  "or as soon as the last client disconnects.",
+										   .es_GadgetFormat = "Quit Now|Cancel" };
+	struct Window *			 window;
 
 	if ( DoVerbose > 2 )
 	{
@@ -121,13 +119,13 @@ Func_Quit ( struct Config * cfg )
 
 	window = BuildEasyRequestArgs ( NULL, &requester, 0, NULL );
 
-	if ( ! window || window == (PTR) 1 )
+	if ( ! window || window == (PTR)1 )
 	{
 		Log_PrintF ( cfg, LOGTYPE_Warning, "Program: Could not open the Quit requester" );
 		return;
 	}
 
-	QuitWindow = window;
+	QuitWindow	= window;
 	QuitTimeout = 10 * ReadEClock ( &QuitStart );
 }
 
@@ -137,7 +135,7 @@ void
 Func_HandleQuit ( struct Config * cfg )
 {
 	struct EClockVal now;
-	S32 result;
+	S32				 result;
 
 	if ( ! QuitWindow )
 	{
@@ -154,7 +152,7 @@ Func_HandleQuit ( struct Config * cfg )
 
 	ReadEClock ( &now );
 
-	if ( result == 1 || ! cfg->UserCount || (U32) ( now.ev_lo - QuitStart.ev_lo ) >= QuitTimeout )
+	if ( result == 1 || ! cfg->UserCount || (U32)( now.ev_lo - QuitStart.ev_lo ) >= QuitTimeout )
 	{
 		Func_ForceQuit ( cfg );
 	}

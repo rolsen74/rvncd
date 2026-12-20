@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -10,9 +10,10 @@
 
 // --
 
-Object *Page_Log( struct Config *cfg UNUSED )
+Object *
+Page_Log ( struct Config * cfg UNUSED )
 {
-Object *o;
+	Object * o;
 
 	o = NewObject( LayoutClass, NULL,
 		LAYOUT_Orientation,			LAYOUT_ORIENT_VERT,
@@ -129,191 +130,150 @@ Object *o;
 
 // --
 
-void GUIFunc_UserConnect( struct Config *cfg )
+void
+GUIFunc_UserConnect ( struct Config * cfg )
 {
-U32 val;
-	
+	U32 val;
+
 	val = 0;
 
-	GetAttrs( GUIObjects[ GID_Log_User_Connect ],
-		GA_Selected, & val,
-		TAG_END
-	);
+	GetAttrs ( GUIObjects[GID_Log_User_Connect], GA_Selected, &val, TAG_END );
 
-	cfg->cfg_LogUserConnect = ( val ) ? 1 : 0 ;
+	cfg->cfg_LogUserConnect = ( val ) ? 1 : 0;
 }
 
 // --
 
-void GUIFunc_UserDisconnect( struct Config *cfg )
+void
+GUIFunc_UserDisconnect ( struct Config * cfg )
 {
-U32 val;
+	U32 val;
 
 	val = 0;
 
-	GetAttrs( GUIObjects[ GID_Log_User_Disconnect ],
-		GA_Selected, & val,
-		TAG_END
-	);
+	GetAttrs ( GUIObjects[GID_Log_User_Disconnect], GA_Selected, &val, TAG_END );
 
-	cfg->cfg_LogUserDisconnect = ( val ) ? 1 : 0 ;
+	cfg->cfg_LogUserDisconnect = ( val ) ? 1 : 0;
 }
 
 // --
 
-void GUIFunc_Infos( struct Config *cfg )
+void
+GUIFunc_Infos ( struct Config * cfg )
 {
-U32 val;
-	
+	U32 val;
+
 	val = 0;
 
-	GetAttrs( GUIObjects[ GID_Log_Infos ],
-		GA_Selected, & val,
-		TAG_END
-	);
+	GetAttrs ( GUIObjects[GID_Log_Infos], GA_Selected, &val, TAG_END );
 
-	cfg->cfg_ProgramLogInfos = ( val ) ? 1 : 0 ;
+	cfg->cfg_ProgramLogInfos = ( val ) ? 1 : 0;
 }
 
 // --
 
-void GUIFunc_Warnings( struct Config *cfg )
+void
+GUIFunc_Warnings ( struct Config * cfg )
 {
-U32 val;
-	
+	U32 val;
+
 	val = 0;
 
-	GetAttrs( GUIObjects[ GID_Log_Warnings ],
-		GA_Selected, & val,
-		TAG_END
-	);
+	GetAttrs ( GUIObjects[GID_Log_Warnings], GA_Selected, &val, TAG_END );
 
-	cfg->cfg_ProgramLogWarnings = ( val ) ? 1 : 0 ;
+	cfg->cfg_ProgramLogWarnings = ( val ) ? 1 : 0;
 }
 
 // --
 
-void GUIFunc_Errors( struct Config *cfg )
+void
+GUIFunc_Errors ( struct Config * cfg )
 {
-U32 val;
-	
+	U32 val;
+
 	val = 0;
 
-	GetAttrs( GUIObjects[ GID_Log_Errors ],
-		GA_Selected, & val,
-		TAG_END
-	);
+	GetAttrs ( GUIObjects[GID_Log_Errors], GA_Selected, &val, TAG_END );
 
-	cfg->cfg_ProgramLogErrors = ( val ) ? 1 : 0 ;
+	cfg->cfg_ProgramLogErrors = ( val ) ? 1 : 0;
 }
 
 // --
 
-void GUIFunc_ServerStart( struct Config *cfg )
+void
+GUIFunc_ServerStart ( struct Config * cfg )
 {
-U32 val;
-	
+	U32 val;
+
 	val = 0;
 
-	GetAttrs( GUIObjects[ GID_Log_Server_Start ],
-		GA_Selected, & val,
-		TAG_END
-	);
+	GetAttrs ( GUIObjects[GID_Log_Server_Start], GA_Selected, &val, TAG_END );
 
-	cfg->cfg_LogServerStart = ( val ) ? 1 : 0 ;
+	cfg->cfg_LogServerStart = ( val ) ? 1 : 0;
 }
 
 // --
 
-void GUIFunc_ServerStop( struct Config *cfg )
+void
+GUIFunc_ServerStop ( struct Config * cfg )
 {
-U32 val;
-	
+	U32 val;
+
 	val = 0;
 
-	GetAttrs( GUIObjects[ GID_Log_Server_Stop ],
-		GA_Selected, & val,
-		TAG_END
-	);
+	GetAttrs ( GUIObjects[GID_Log_Server_Stop], GA_Selected, &val, TAG_END );
 
-	cfg->cfg_LogServerStop = ( val ) ? 1 : 0 ;
+	cfg->cfg_LogServerStop = ( val ) ? 1 : 0;
 }
 
 // --
 
-void GUIFunc_ProgramStart( struct Config *cfg )
+void
+GUIFunc_ProgramStart ( struct Config * cfg )
 {
-U32 val;
-	
+	U32 val;
+
 	val = 0;
 
-	GetAttrs( GUIObjects[ GID_Log_Program_Start ],
-		GA_Selected, & val,
-		TAG_END
-	);
+	GetAttrs ( GUIObjects[GID_Log_Program_Start], GA_Selected, &val, TAG_END );
 
-	cfg->cfg_LogProgramStart = ( val ) ? 1 : 0 ;
+	cfg->cfg_LogProgramStart = ( val ) ? 1 : 0;
 }
 
 // --
 
-void GUIFunc_ProgramStop( struct Config *cfg )
+void
+GUIFunc_ProgramStop ( struct Config * cfg )
 {
-U32 val;
-	
+	U32 val;
+
 	val = 0;
 
-	GetAttrs( GUIObjects[ GID_Log_Program_Stop ],
-		GA_Selected, & val,
-		TAG_END
-	);
+	GetAttrs ( GUIObjects[GID_Log_Program_Stop], GA_Selected, &val, TAG_END );
 
-	cfg->cfg_LogProgramStop = ( val ) ? 1 : 0 ;
+	cfg->cfg_LogProgramStop = ( val ) ? 1 : 0;
 }
 
 // --
 
-void Page_Refresh_Log( struct Config *cfg )
+void
+Page_Refresh_Log ( struct Config * cfg )
 {
-	mySetTags( cfg, GUIObjects[ GID_Log_Program_Start ],
-		GA_Selected, ( cfg->cfg_LogProgramStart ) ? 1 : 0,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Log_Program_Start], GA_Selected, ( cfg->cfg_LogProgramStart ) ? 1 : 0, TAG_END );
 
-	mySetTags( cfg, GUIObjects[ GID_Log_Program_Stop ],
-		GA_Selected, ( cfg->cfg_LogProgramStop ) ? 1 : 0,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Log_Program_Stop], GA_Selected, ( cfg->cfg_LogProgramStop ) ? 1 : 0, TAG_END );
 
-	mySetTags( cfg, GUIObjects[ GID_Log_Server_Start ],
-		GA_Selected, ( cfg->cfg_LogServerStart ) ? 1 : 0,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Log_Server_Start], GA_Selected, ( cfg->cfg_LogServerStart ) ? 1 : 0, TAG_END );
 
-	mySetTags( cfg, GUIObjects[ GID_Log_Server_Stop ],
-		GA_Selected, ( cfg->cfg_LogServerStop ) ? 1 : 0,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Log_Server_Stop], GA_Selected, ( cfg->cfg_LogServerStop ) ? 1 : 0, TAG_END );
 
-	mySetTags( cfg, GUIObjects[ GID_Log_User_Connect ],
-		GA_Selected, ( cfg->cfg_LogUserConnect ) ? 1 : 0,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Log_User_Connect], GA_Selected, ( cfg->cfg_LogUserConnect ) ? 1 : 0, TAG_END );
 
-	mySetTags( cfg, GUIObjects[ GID_Log_Infos ],
-		GA_Selected, ( cfg->cfg_ProgramLogInfos ) ? 1 : 0,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Log_Infos], GA_Selected, ( cfg->cfg_ProgramLogInfos ) ? 1 : 0, TAG_END );
 
-	mySetTags( cfg, GUIObjects[ GID_Log_Warnings ],
-		GA_Selected, ( cfg->cfg_ProgramLogWarnings ) ? 1 : 0,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Log_Warnings], GA_Selected, ( cfg->cfg_ProgramLogWarnings ) ? 1 : 0, TAG_END );
 
-	mySetTags( cfg, GUIObjects[ GID_Log_Errors ],
-		GA_Selected, ( cfg->cfg_ProgramLogErrors ) ? 1 : 0,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Log_Errors], GA_Selected, ( cfg->cfg_ProgramLogErrors ) ? 1 : 0, TAG_END );
 }
 
 // --

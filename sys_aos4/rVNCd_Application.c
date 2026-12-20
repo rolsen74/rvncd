@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 #ifdef HAVE_APPLIB
@@ -12,56 +12,48 @@
 
 // --
 
-U32							AppID			= 0;
-U32							AppBit			= 0;
-static struct MsgPort *		AppPort			= NULL;
-struct Library *			AppBase			= NULL;
-struct ApplicationIFace * 	IApplication	= NULL;
-
+U32						  AppID		   = 0;
+U32						  AppBit	   = 0;
+static struct MsgPort *	  AppPort	   = NULL;
+struct Library *		  AppBase	   = NULL;
+struct ApplicationIFace * IApplication = NULL;
 
 // --
 
-S32 App_Init( struct Config *cfg, struct WBStartup *wbmsg )
+S32
+App_Init ( struct Config * cfg, struct WBStartup * wbmsg )
 {
-S32 retval;
+	S32 retval;
 
 	retval = FALSE;
 
-	AppBase = OpenLibrary( "application.library", 53 );
+	AppBase = OpenLibrary ( "application.library", 53 );
 	if ( AppBase )
-		IApplication = (PTR) GetInterface( AppBase, "application", 2, NULL );
+		IApplication = (PTR)GetInterface ( AppBase, "application", 2, NULL );
 
 	if ( ! IApplication )
 	{
-		Log_PrintF( cfg, LOGTYPE_Error, "Error opening application library (v53)" );
+		Log_PrintF ( cfg, LOGTYPE_Error, "Error opening application library (v53)" );
 		goto bailout;
 	}
 
-	AppID = RegisterApplication( "rVNCd",
-		REGAPP_Description, "VNC server",
-		#ifdef GUI_RA
-		REGAPP_HasIconifyFeature, !cfg->cfg_Program_DisableGUI,
-		#endif
-		REGAPP_WBStartup, (U32) wbmsg,
-		REGAPP_LoadPrefs, FALSE,
-		REGAPP_SavePrefs, FALSE,
-		TAG_END
-	);
+	AppID = RegisterApplication ( "rVNCd", REGAPP_Description, "VNC server",
+#ifdef GUI_RA
+								  REGAPP_HasIconifyFeature, ! cfg->cfg_Program_DisableGUI,
+#endif
+								  REGAPP_WBStartup, (U32)wbmsg, REGAPP_LoadPrefs, FALSE, REGAPP_SavePrefs, FALSE, TAG_END );
 
 	if ( ! AppID )
 	{
-		Log_PrintF( cfg, LOGTYPE_Error, "Failed to register application" );
+		Log_PrintF ( cfg, LOGTYPE_Error, "Failed to register application" );
 		goto bailout;
 	}
 
-	GetApplicationAttrs( AppID,
-		APPATTR_Port, & AppPort,
-		TAG_END
-	);
+	GetApplicationAttrs ( AppID, APPATTR_Port, &AppPort, TAG_END );
 
 	if ( ! AppPort )
 	{
-		Log_PrintF( cfg, LOGTYPE_Error, "Error failed to obtain App MsgPort" );
+		Log_PrintF ( cfg, LOGTYPE_Error, "Error failed to obtain App MsgPort" );
 		goto bailout;
 	}
 
@@ -71,44 +63,47 @@ S32 retval;
 
 bailout:
 
-	return( retval );
+	return ( retval );
 }
 
 // --
 
-void App_Free( void )
+void
+App_Free ( void )
 {
 	if ( AppID )
 	{
-		UnregisterApplication( AppID, TAG_END );
+		UnregisterApplication ( AppID, TAG_END );
 		AppPort = NULL;
-		AppBit = 0;
-		AppID = 0;
+		AppBit	= 0;
+		AppID	= 0;
 	}
 
 	if ( IApplication )
 	{
-		DropInterface( (PTR) IApplication );
+		DropInterface ( (PTR)IApplication );
 		IApplication = NULL;
 	}
 
 	if ( AppBase )
 	{
-		CloseLibrary( AppBase );
+		CloseLibrary ( AppBase );
 		AppBase = NULL;
 	}
 }
 
 // --
 
-void App_SetHidden( S32 hidden )
+void
+App_SetHidden ( S32 hidden )
 {
 	if ( AppID )
-		SetApplicationAttrs( AppID, APPATTR_Hidden, hidden, TAG_END );
+		SetApplicationAttrs ( AppID, APPATTR_Hidden, hidden, TAG_END );
 }
 
 #ifdef GUI_RA
-static void App_Show( struct Config *cfg )
+static void
+App_Show ( struct Config * cfg )
 {
 	if ( cfg->cfg_Program_DisableGUI )
 		return;
@@ -118,20 +113,21 @@ static void App_Show( struct Config *cfg )
 	for ( S32 window = WIN_LAST - 1; window >= 0; window-- )
 	{
 		if ( cfg->cfg_WinData[window].OpenWin && cfg->cfg_WinData[window].Status == WINSTAT_Open )
-			cfg->cfg_WinData[window].OpenWin( cfg );
+			cfg->cfg_WinData[window].OpenWin ( cfg );
 	}
 
 	if ( cfg->cfg_WinData[WIN_Main].WindowAdr )
 	{
-		struct Window *mainWindow = cfg->cfg_WinData[WIN_Main].WindowAdr;
-		ScreenToFront( mainWindow->WScreen );
-		WindowToFront( mainWindow );
-		ActivateWindow( mainWindow );
-		App_SetHidden( FALSE );
+		struct Window * mainWindow = cfg->cfg_WinData[WIN_Main].WindowAdr;
+		ScreenToFront ( mainWindow->WScreen );
+		WindowToFront ( mainWindow );
+		ActivateWindow ( mainWindow );
+		App_SetHidden ( FALSE );
 	}
 }
 
-static void App_Hide( struct Config *cfg )
+static void
+App_Hide ( struct Config * cfg )
 {
 	if ( cfg->cfg_Program_DisableGUI )
 		return;
@@ -139,41 +135,42 @@ static void App_Hide( struct Config *cfg )
 	for ( S32 window = 0; window < WIN_LAST; window++ )
 	{
 		if ( cfg->cfg_WinData[window].CloseWin && cfg->cfg_WinData[window].Status != WINSTAT_Close )
-			cfg->cfg_WinData[window].CloseWin( cfg );
+			cfg->cfg_WinData[window].CloseWin ( cfg );
 	}
-	App_SetHidden( TRUE );
+	App_SetHidden ( TRUE );
 }
 #endif
 
-void App_Handle( struct Config *cfg UNUSED )
+void
+App_Handle ( struct Config * cfg UNUSED )
 {
-struct ApplicationMsg *msg;
+	struct ApplicationMsg * msg;
 
-	while(( msg = (PTR) GetMsg( AppPort )))
+	while ( ( msg = (PTR)GetMsg ( AppPort ) ) )
 	{
-		switch( msg->type )
+		switch ( msg->type )
 		{
 			case APPLIBMT_Quit:
 			{
-				Func_Quit( cfg );
+				Func_Quit ( cfg );
 				break;
 			}
 
 			case APPLIBMT_ForceQuit:
 			{
-				Func_ForceQuit( cfg );
+				Func_ForceQuit ( cfg );
 				break;
 			}
 
-			#ifdef GUI_RA
+#ifdef GUI_RA
 			case APPLIBMT_Hide:
-				App_Hide( cfg );
+				App_Hide ( cfg );
 				break;
 			case APPLIBMT_Unhide:
 			case APPLIBMT_ToFront:
-				App_Show( cfg );
+				App_Show ( cfg );
 				break;
-			#endif
+#endif
 
 			default:
 			{
@@ -181,7 +178,7 @@ struct ApplicationMsg *msg;
 			}
 		}
 
-		ReplyMsg( (PTR) msg );
+		ReplyMsg ( (PTR)msg );
 	}
 }
 

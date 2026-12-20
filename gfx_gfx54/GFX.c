@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -10,24 +10,25 @@
 
 // --
 
-S32 GFX_Init( struct Config *cfg UNUSED )
+S32
+GFX_Init ( struct Config * cfg UNUSED )
 {
-S32 retval;
+	S32 retval;
 
-//	retval = FALSE;
+	//	retval = FALSE;
 
 	retval = TRUE;
 
-//bailout:
+	// bailout:
 
-	return( retval );
+	return ( retval );
 }
 
 // --
 
-void GFX_Free( struct Config *cfg UNUSED )
+void
+GFX_Free ( struct Config * cfg UNUSED )
 {
-
 }
 
 // --

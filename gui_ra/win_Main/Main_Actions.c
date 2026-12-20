@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -10,17 +10,12 @@
 
 // --
 
-static const STR ActionPages[] =
-{
-	"Program",
-	"Server",
-	"User",
-	NULL
-};
+static const STR ActionPages[] = { "Program", "Server", "User", NULL };
 
-Object *Page_Actions( struct Config *cfg UNUSED )
+Object *
+Page_Actions ( struct Config * cfg UNUSED )
 {
-Object *o;
+	Object * o;
 
 	o = NewObject( LayoutClass, NULL,
 		LAYOUT_Orientation,					LAYOUT_ORIENT_VERT,

@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -25,28 +25,30 @@ struct LogTime
 
 // --
 
-void LogTime_Init( struct LogTime *lt )
+void
+LogTime_Init ( struct LogTime * lt )
 {
-	memset( lt, 0, sizeof( struct LogTime ));
+	memset ( lt, 0, sizeof ( struct LogTime ) );
 
 	lt->lt_Inited = 0xac;
 
-	DateStamp(	& lt->lt_Connect );
+	DateStamp ( &lt->lt_Connect );
 
-	#ifdef _AOS4_
-	GetUpTime( (PTR) & lt->lt_Logon );
-	#else
-	GetSysTime( (PTR) & lt->lt_Logon );
-	#endif
+#ifdef _AOS4_
+	GetUpTime ( (PTR)&lt->lt_Logon );
+#else
+	GetSysTime ( (PTR)&lt->lt_Logon );
+#endif
 }
 
 // --
 
-void LogTime_Stop( struct LogTime *lt )
+void
+LogTime_Stop ( struct LogTime * lt )
 {
 	if ( lt->lt_Inited != 0xac )
 	{
-		SHELLBUF_PRINTF( "LogTime_Stop: Error not initalized\n" );
+		SHELLBUF_PRINTF ( "LogTime_Stop: Error not initalized\n" );
 		return;
 	}
 
@@ -54,59 +56,61 @@ void LogTime_Stop( struct LogTime *lt )
 	{
 		lt->lt_Ended = TRUE;
 
-		#ifdef _AOS4_
-		GetUpTime( (PTR) & lt->lt_Logoff );
-		#else
-		GetSysTime( (PTR) & lt->lt_Logoff );
-		#endif
+#ifdef _AOS4_
+		GetUpTime ( (PTR)&lt->lt_Logoff );
+#else
+		GetSysTime ( (PTR)&lt->lt_Logoff );
+#endif
 	}
 }
 
 // --
 
-void LogTime_GetConnectTime( struct LogTime *lt, STR buf, S32 len )
+void
+LogTime_GetConnectTime ( struct LogTime * lt, STR buf, S32 len )
 {
-char date[ LEN_DATSTRING ];
-char time[ LEN_DATSTRING ];
-struct DateTime dt;
+	char			date[LEN_DATSTRING];
+	char			time[LEN_DATSTRING];
+	struct DateTime dt;
 
 	if ( lt->lt_Inited != 0xac )
 	{
-		SHELLBUF_PRINTF( "LogTime_GetConnectTime: Error not initalized\n" );
+		SHELLBUF_PRINTF ( "LogTime_GetConnectTime: Error not initalized\n" );
 		return;
 	}
 
-	memset( & dt, 0, sizeof( dt ));
+	memset ( &dt, 0, sizeof ( dt ) );
 
-	dt.dat_Stamp	= lt->lt_Connect;
-	dt.dat_Format	= FORMAT_DOS;
-	dt.dat_StrDate	= date;
-	dt.dat_StrTime	= time;
+	dt.dat_Stamp   = lt->lt_Connect;
+	dt.dat_Format  = FORMAT_DOS;
+	dt.dat_StrDate = date;
+	dt.dat_StrTime = time;
 
-	DateToStr( & dt );
+	DateToStr ( &dt );
 
-	snprintf( buf, len, "%s - %s", time, date );
+	snprintf ( buf, len, "%s - %s", time, date );
 }
 
 // --
 
-void LogTime_GetDurationTime( struct LogTime *lt, STR buf, S32 len )
+void
+LogTime_GetDurationTime ( struct LogTime * lt, STR buf, S32 len )
 {
-struct VNCTimeVal cur;
-char buf_years[16];
-char buf_hours[16];
-char buf_days[16];
-char buf_mins[16];
-char buf_secs[16];
-S32 val_years;
-S32 val_hours;
-S32 val_days;
-S32 val_mins;
-S32 val_tmp;
+	struct VNCTimeVal cur;
+	char			  buf_years[16];
+	char			  buf_hours[16];
+	char			  buf_days[16];
+	char			  buf_mins[16];
+	char			  buf_secs[16];
+	S32				  val_years;
+	S32				  val_hours;
+	S32				  val_days;
+	S32				  val_mins;
+	S32				  val_tmp;
 
 	if ( lt->lt_Inited != 0xac )
 	{
-		SHELLBUF_PRINTF( "LogTime_GetDurationTime: Error not initalized\n" );
+		SHELLBUF_PRINTF ( "LogTime_GetDurationTime: Error not initalized\n" );
 		return;
 	}
 
@@ -114,18 +118,18 @@ S32 val_tmp;
 
 	if ( ! lt->lt_Ended )
 	{
-		#ifdef _AOS4_
-		GetUpTime( (PTR) & cur );
-		#else
-		GetSysTime( (PTR) & cur );
-		#endif
+#ifdef _AOS4_
+		GetUpTime ( (PTR)&cur );
+#else
+		GetSysTime ( (PTR)&cur );
+#endif
 	}
 	else
 	{
 		cur = lt->lt_Logoff;
 	}
 
-	SubTime( (PTR) & cur, (PTR) & lt->lt_Logon );
+	SubTime ( (PTR)&cur, (PTR)&lt->lt_Logon );
 
 	// --
 
@@ -163,7 +167,7 @@ S32 val_tmp;
 
 	if ( val_years )
 	{
-		snprintf( buf_years, 16, "%dy ", val_years );
+		snprintf ( buf_years, 16, "%dy ", val_years );
 	}
 	else
 	{
@@ -174,7 +178,7 @@ S32 val_tmp;
 
 	if ( val_days )
 	{
-		snprintf( buf_days, 16, "%dd ", val_days );
+		snprintf ( buf_days, 16, "%dd ", val_days );
 	}
 	else
 	{
@@ -185,7 +189,7 @@ S32 val_tmp;
 
 	if ( val_hours )
 	{
-		snprintf( buf_hours, 16, "%dh ", val_hours );
+		snprintf ( buf_hours, 16, "%dh ", val_hours );
 	}
 	else
 	{
@@ -196,7 +200,7 @@ S32 val_tmp;
 
 	if ( val_mins )
 	{
-		snprintf( buf_mins, 16, "%dm ", val_mins );
+		snprintf ( buf_mins, 16, "%dm ", val_mins );
 	}
 	else
 	{
@@ -205,9 +209,9 @@ S32 val_tmp;
 
 	// --
 
-	if (( cur.Seconds ) || (( ! val_years ) && ( ! val_days ) && ( ! val_hours ) && ( ! val_mins )))
+	if ( ( cur.Seconds ) || ( ( ! val_years ) && ( ! val_days ) && ( ! val_hours ) && ( ! val_mins ) ) )
 	{
-		snprintf( buf_secs, 16, "%" PRIu32 "s ", cur.Seconds );
+		snprintf ( buf_secs, 16, "%" PRIu32 "s ", cur.Seconds );
 	}
 	else
 	{
@@ -216,7 +220,7 @@ S32 val_tmp;
 
 	// --
 
-	snprintf( buf, len, "%s%s%s%s%s", buf_years, buf_days, buf_hours, buf_mins, buf_secs );
+	snprintf ( buf, len, "%s%s%s%s%s", buf_years, buf_days, buf_hours, buf_mins, buf_secs );
 }
 
 // --

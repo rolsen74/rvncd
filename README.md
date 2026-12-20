@@ -53,6 +53,11 @@ AmigaOS 4, compressed encodings and Extended Clipboard use the system's
 | System bell forwarding | Unavailable | Intuition beep hook |
 | Desktop controls | MUI and configuration file | ReAction and Application Library |
 
+On AmigaOS 4, enable **Multicore Enabled** in ReAction or set
+`MulticoreEnabled = 1` under `[SERVER]` to opt into parallel screen tile
+comparison. Restart the server to apply the setting. The server uses its
+single-task capture path when it cannot start at least two workers.
+
 ### ReAction feature settings
 
 | Page | Controls |
@@ -60,7 +65,7 @@ AmigaOS 4, compressed encodings and Extended Clipboard use the system's
 | **Access** | Require TLS, choose the certificate and private key, and allow remote reboot. |
 | **Media** | Choose the shared directory and enable each audio direction. |
 | **Framebuffer** | Enable RRE, CopyRect, Hextile, Zlib, TRLE, ZRLE, Tight, JPEG in Tight, Rich Cursor, DesktopSize, and LastRect. |
-| **Server** | Set the port, name, and password, and enable RFB 3.3, 3.7, and 3.8. |
+| **Server** | Set the port, name, and password, and enable RFB 3.3, 3.7, 3.8, and multicore capture. |
 
 Use **Settings → Save Settings** to retain changes. Take the server offline
 and back online to apply them. Shell variables, when set, still override
@@ -161,6 +166,23 @@ The server supports:
 - Partial updates (only changed areas)
 
 Tile comparison and update logic has been optimized to reduce bandwidth usage.
+
+### Experimental Warp3D Nova capture
+
+For an AmigaOS 4 Graphics v54 build, install the Warp3D Nova SDK and add its
+include directory when packaging an experimental build.
+
+```sh
+make -f makefile_archive SYS=AOS4 NOVA=1 NOVA_CFLAGS=-I/path/to/nova/include
+```
+
+Enable **Shader Region Detection** on the ReAction Server page or set
+`ShaderRegionDetect = 1` under `[SERVER]`, then restart the server. CPU
+capture remains the default. The graphics reader falls back to CPU capture
+after a GPU command times out and refreshes the framebuffer when GPU capture
+resumes. A graphics command still running at shutdown must return before
+rVNCd can release its resources. The feature branch reports that the
+W3DN_GCN.library V54.20 driver can fault during bitmap texture rendering.
 
 ---
 

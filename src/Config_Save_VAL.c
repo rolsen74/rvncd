@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -10,16 +10,17 @@
 
 // --
 
-S32 Config_Save_VAL( struct Config *cfg, STR buf, BPTR h, const struct CFGNODE *Cmd )
+S32
+Config_Save_VAL ( struct Config * cfg, STR buf, BPTR h, const struct CFGNODE * Cmd )
 {
-S32 retval;
-S32 stat;
-S32 val;
-S32 len;
+	S32 retval;
+	S32 stat;
+	S32 val;
+	S32 len;
 
 	retval = FALSE;
 
-	switch( Cmd->ID )
+	switch ( Cmd->ID )
 	{
 		case CFGID_Server_Port:
 		{
@@ -91,6 +92,18 @@ S32 len;
 		case CFGID_Server_SendBell:
 		{
 			val = cfg->cfg_Disk_Settings.SendBell;
+			break;
+		}
+
+		case CFGID_Server_ShaderRegionDetect:
+		{
+			val = cfg->cfg_Disk_Settings.ShaderRegionDetect;
+			break;
+		}
+
+		case CFGID_Server_MulticoreEnabled:
+		{
+			val = cfg->cfg_Disk_Settings.MulticoreEnabled;
 			break;
 		}
 
@@ -291,16 +304,16 @@ S32 len;
 
 		default:
 		{
-			SHELLBUF_PRINTF2( "Unknown : VAL : '%s' (%" PRId32 ")\n", Cmd->Name, Cmd->ID );
+			SHELLBUF_PRINTF2 ( "Unknown : VAL : '%s' (%" PRId32 ")\n", Cmd->Name, Cmd->ID );
 			goto bailout;
 		}
 	}
 
-	sprintf( buf, " %s = %" PRId32 "\n", Cmd->Name, val );
+	sprintf ( buf, " %s = %" PRId32 "\n", Cmd->Name, val );
 
-	len = strlen( buf );
+	len = strlen ( buf );
 
-	stat = Write( h, buf, len );
+	stat = Write ( h, buf, len );
 
 	if ( stat != len )
 	{
@@ -311,7 +324,7 @@ S32 len;
 
 bailout:
 
-	return( retval );
+	return ( retval );
 }
-					
+
 // --

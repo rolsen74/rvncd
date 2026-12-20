@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 #ifndef __VNC__RVNCD_H__
@@ -18,9 +18,9 @@
 
 // --
 
-S32		CxBroker_Init(		struct Config *cfg );
-void	CxBroker_Free(		struct Config *cfg );
-void	CxBroker_Handle(	struct Config *cfg );
+S32	 CxBroker_Init ( struct Config * cfg );
+void CxBroker_Free ( struct Config * cfg );
+void CxBroker_Handle ( struct Config * cfg );
 
 // --
 

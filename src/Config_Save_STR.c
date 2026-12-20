@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -10,15 +10,16 @@
 
 // --
 
-S32 Config_Save_STR( struct Config *cfg, STR buf, BPTR h, const struct CFGNODE *Cmd )
+S32
+Config_Save_STR ( struct Config * cfg, STR buf, BPTR h, const struct CFGNODE * Cmd )
 {
-S32 retval;
-S32 len;
-STR str;
+	S32 retval;
+	S32 len;
+	STR str;
 
 	retval = FALSE;
 
-	switch( Cmd->ID )
+	switch ( Cmd->ID )
 	{
 		case CFGID_Log_File:
 		{
@@ -92,39 +93,39 @@ STR str;
 
 		default:
 		{
-			SHELLBUF_PRINTF2( "Unknown : STR : '%s' (%" PRId32 ")\n", Cmd->Name, Cmd->ID );
+			SHELLBUF_PRINTF2 ( "Unknown : STR : '%s' (%" PRId32 ")\n", Cmd->Name, Cmd->ID );
 			goto bailout;
 		}
 	}
 
-	sprintf(buf, " %s = \"", Cmd->Name);
-	len = strlen(buf);
-	if (Write(h, buf, len) != len)
+	sprintf ( buf, " %s = \"", Cmd->Name );
+	len = strlen ( buf );
+	if ( Write ( h, buf, len ) != len )
 		goto bailout;
-	if (str)
+	if ( str )
 	{
 		STR end;
-		while (*str)
+		while ( *str )
 		{
-			end = strchr(str, '"');
-			len = end ? (S32)(end - str) : (S32)strlen(str);
-			if (len && Write(h, str, len) != len)
+			end = strchr ( str, '"' );
+			len = end ? (S32)( end - str ) : (S32)strlen ( str );
+			if ( len && Write ( h, str, len ) != len )
 				goto bailout;
-			if (!end)
+			if ( ! end )
 				break;
-			if (Write(h, "\"\"", 2) != 2)
+			if ( Write ( h, "\"\"", 2 ) != 2 )
 				goto bailout;
 			str = end + 1;
 		}
 	}
-	if (Write(h, "\"\n", 2) != 2)
+	if ( Write ( h, "\"\n", 2 ) != 2 )
 		goto bailout;
 
 	retval = TRUE;
 
 bailout:
 
-	return( retval );
+	return ( retval );
 }
-					
+
 // --

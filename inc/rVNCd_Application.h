@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 #ifndef __VNC__RVNCD_H__
@@ -19,10 +19,10 @@
 
 // --
 
-S32		App_Init(		struct Config *cfg, struct WBStartup *wbmsg );
-void	App_Free(		void );
-void	App_Handle(		struct Config *cfg );
-void	App_SetHidden(	S32 hidden );
+S32	 App_Init ( struct Config * cfg, struct WBStartup * wbmsg );
+void App_Free ( void );
+void App_Handle ( struct Config * cfg );
+void App_SetHidden ( S32 hidden );
 
 // --
 

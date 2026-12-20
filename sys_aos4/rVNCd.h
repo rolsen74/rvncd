@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 #ifndef __VNC__RVNCD_H__
@@ -36,8 +36,8 @@
 #define __NOLIBBASE__
 #define __NOGLOBALIFACE__
 #include <proto/bsdsocket.h>
-#undef  __NOGLOBALIFACE__
-#undef  __NOLIBBASE__
+#undef __NOGLOBALIFACE__
+#undef __NOLIBBASE__
 
 // --
 
@@ -53,7 +53,7 @@
 #include <signal.h>
 #include <inttypes.h>
 #include <time.h>
-//#include <unistd.h>
+// #include <unistd.h>
 #include <arpa/inet.h>
 #include <sys/ioctl.h>
 #include <sys/select.h>
@@ -97,32 +97,32 @@ typedef int64_t S64;
 #endif
 
 #ifndef PTR
-typedef void* PTR;
+typedef void * PTR;
 #endif
 
 #ifndef STR
-typedef char* STR;
+typedef char * STR;
 #endif
 
 #endif
 // --
 
-#define PRI_STARTUP				8		// Used for all starting processes
-#define PRI_SHUTDOWN			9		// Used for all stopping processes
-#define PRI_GFX					-5
-#define PRI_NETSEND				1
-#define PRI_NETREAD				5
-#define PRI_WATCHDOG			1
-#define PRI_SERVER				1
-#define PRI_SHELL				0
+#define PRI_STARTUP		   8 // Used for all starting processes
+#define PRI_SHUTDOWN	   9 // Used for all stopping processes
+#define PRI_GFX			   -5
+#define PRI_NETSEND		   1
+#define PRI_NETREAD		   5
+#define PRI_WATCHDOG	   1
+#define PRI_SERVER		   1
+#define PRI_SHELL		   0
 
-#define MAX_KeyListNodes		250
-#define MAX_LogListNodes		250
-#define MAX_SERVERS				1
-#define MAX_SERVERNAME			256
-#define MAX_SERVERPASSWORD		8
-#define MAX_USERS				1
-#define MAX_ACTIONBUFFER		1024
+#define MAX_KeyListNodes   250
+#define MAX_LogListNodes   250
+#define MAX_SERVERS		   1
+#define MAX_SERVERNAME	   256
+#define MAX_SERVERPASSWORD 8
+#define MAX_USERS		   1
+#define MAX_ACTIONBUFFER   1024
 
 // --
 
@@ -141,8 +141,8 @@ struct Config;
 
 #include "rVNCd_Action.h"
 #include "rVNCd_Commands.h"
-#include "rVNCd_Process.h"	// Before GUI
-#include "rVNCd_Misc.h"		// Before LogTime.h
+#include "rVNCd_Process.h" // Before GUI
+#include "rVNCd_Misc.h"	   // Before LogTime.h
 #include "rVNCd_GUI.h"
 #include "rVNCd_Log.h"
 #include "rVNCd_LogTime.h"
@@ -172,32 +172,31 @@ struct Config;
 #include "GUI.h"
 #include "GFX.h"
 
+#include "rVNCd_Worker.h"
 #include "rVNCd_Config.h"
 
 // --
 
-#define DELETEFILE				Delete
-#define SETCURRENTDIR			SetCurrentDir
-#define NET_EXIT_SIGNAL			SIGBREAKF_CTRL_D|SIGBREAKF_CTRL_E
+#define DELETEFILE		Delete
+#define SETCURRENTDIR	SetCurrentDir
+#define NET_EXIT_SIGNAL SIGBREAKF_CTRL_D | SIGBREAKF_CTRL_E
 
 #ifndef MIN
-#define MIN(a,b)				((( a ) < ( b )) ? ( a ) : ( b ))
+#define MIN( a, b ) ( ( ( a ) < ( b ) ) ? ( a ) : ( b ) )
 #endif
 
 #ifndef MAX
-#define MAX(a,b)				((( a ) > ( b )) ? ( a ) : ( b ))
+#define MAX( a, b ) ( ( ( a ) > ( b ) ) ? ( a ) : ( b ) )
 #endif
 
-#define SWAP16(x)				(((x) & 0x00ffU ) << 8 | \
-								 ((x) & 0xff00U ) >> 8 )
+#define SWAP16( x ) ( ( ( x ) & 0x00ffU ) << 8 | ( ( x ) & 0xff00U ) >> 8 )
 
-#define SWAP32(x)				(((x) & 0x000000ffUL ) << 24 | \
-								 ((x) & 0x0000ff00UL ) <<  8 | \
-								 ((x) & 0x00ff0000UL ) >>  8 | \
-								 ((x) & 0xff000000UL ) >> 24 )
+#define SWAP32( x )                                                                                                             \
+	( ( ( x ) & 0x000000ffUL ) << 24 | ( ( x ) & 0x0000ff00UL ) << 8 | ( ( x ) & 0x00ff0000UL ) >> 8                            \
+	  | ( ( x ) & 0xff000000UL ) >> 24 )
 
 #ifndef INET_ADDRSTRLEN
-#define INET_ADDRSTRLEN 		16
+#define INET_ADDRSTRLEN 16
 #endif
 
 #ifndef End
@@ -205,9 +204,6 @@ struct Config;
 #endif
 
 // --
-
-
-
 
 // -- IP Edit Status
 
@@ -222,121 +218,117 @@ enum
 
 struct ParseCommand
 {
-	S32		Len;
-	STR		Name;
-	S32	  (*Func)( struct Config *cfg, STR buf, S32 pos, S32 argpos, S32 arglen, U32 nr );
+	S32 Len;
+	STR Name;
+	S32 ( *Func ) ( struct Config * cfg, STR buf, S32 pos, S32 argpos, S32 arglen, U32 nr );
 };
 
 // --
 
 typedef struct
 {
-	void ( *Function )( struct Config * );
+	void ( *Function ) ( struct Config * );
 
 } GUIFunc;
 
 // --
 
-
-
-void			Log_Setup(				struct Config *cfg );
+void Log_Setup ( struct Config * cfg );
 
 // Misc
-STR				Func_StrError(			S32 err );
-void			mySetFormat(			struct Config *cfg, S32 Format );
-
-
+STR	 Func_StrError ( S32 err );
+void mySetFormat ( struct Config * cfg, S32 Format );
 
 // --
 
-void			ZLib_Setup(			struct Config *cfg );
-void			ZLib_Cleanup(			struct Config *cfg );
-S32				Send_Open_Net(			struct Config *cfg );
-void			Send_Close_Net(			struct Config *cfg );
-S32				Send_Open_Screen(		struct Config *cfg );
-void			Send_Close_Screen(		struct Config *cfg );
+void ZLib_Setup ( struct Config * cfg );
+void ZLib_Cleanup ( struct Config * cfg );
+S32	 Send_Open_Net ( struct Config * cfg );
+void Send_Close_Net ( struct Config * cfg );
+S32	 Send_Open_Screen ( struct Config * cfg );
+void Send_Close_Screen ( struct Config * cfg );
 
 // --
 
-void			RAGUI_BusyMainWindow(			struct Config *cfg, S32 val );
-S32				RAGUI_OpenMainWindow(			struct Config *cfg );
-void			RAGUI_CloseMainWindow(			struct Config *cfg );
-void			RAGUI_HandleMainWindow(			struct Config *cfg );
-//void			myGUI_Main_SessionMessage(		struct Config *cfg, struct CommandSession *msg );
-void			RAGUI_TimerTick_Main(			struct Config *cfg );
+void RAGUI_BusyMainWindow ( struct Config * cfg, S32 val );
+S32	 RAGUI_OpenMainWindow ( struct Config * cfg );
+void RAGUI_CloseMainWindow ( struct Config * cfg );
+void RAGUI_HandleMainWindow ( struct Config * cfg );
+// void			myGUI_Main_SessionMessage(		struct Config *cfg, struct CommandSession *msg );
+void RAGUI_TimerTick_Main ( struct Config * cfg );
 
-void			myGUI_Main_TimerTick(			struct Config *cfg );
-void			myGUI_Main_UpdateIPList(		struct Config *cfg );
-void			Page_Refresh_IP(				struct Config *cfg );
+void myGUI_Main_TimerTick ( struct Config * cfg );
+void myGUI_Main_UpdateIPList ( struct Config * cfg );
+void Page_Refresh_IP ( struct Config * cfg );
 
-void			RAGUI_BusyKeyWindow(			struct Config *cfg, S32 val );
-S32				RAGUI_OpenKeyWindow(			struct Config *cfg );
-void			RAGUI_CloseKeyWindow(			struct Config *cfg );
-void			RAGUI_HandleKeyWindow(			struct Config *cfg );
-void			myGUI_AddKeyMessage(			struct Config *cfg, struct CommandKey *msg );
+void RAGUI_BusyKeyWindow ( struct Config * cfg, S32 val );
+S32	 RAGUI_OpenKeyWindow ( struct Config * cfg );
+void RAGUI_CloseKeyWindow ( struct Config * cfg );
+void RAGUI_HandleKeyWindow ( struct Config * cfg );
+void myGUI_AddKeyMessage ( struct Config * cfg, struct CommandKey * msg );
 
-void			RAGUI_BusyEncodingsWindow(		struct Config *cfg, S32 val );
-S32				RAGUI_OpenEncodingsWindow(		struct Config *cfg );
-void			RAGUI_CloseEncodingsWindow(		struct Config *cfg );
-void			RAGUI_HandleEncodingsWindow(	struct Config *cfg );
-void			myGUI_EncodingMessage(			struct Config *cfg, struct CommandEncoding *msg );
+void RAGUI_BusyEncodingsWindow ( struct Config * cfg, S32 val );
+S32	 RAGUI_OpenEncodingsWindow ( struct Config * cfg );
+void RAGUI_CloseEncodingsWindow ( struct Config * cfg );
+void RAGUI_HandleEncodingsWindow ( struct Config * cfg );
+void myGUI_EncodingMessage ( struct Config * cfg, struct CommandEncoding * msg );
 
-void			RAGUI_BusyAboutWindow(			struct Config *cfg, S32 val );
-S32				RAGUI_OpenAboutWindow(			struct Config *cfg );
-void			RAGUI_CloseAboutWindow(			struct Config *cfg );
-void			RAGUI_HandleAboutWindow(		struct Config *cfg );
+void RAGUI_BusyAboutWindow ( struct Config * cfg, S32 val );
+S32	 RAGUI_OpenAboutWindow ( struct Config * cfg );
+void RAGUI_CloseAboutWindow ( struct Config * cfg );
+void RAGUI_HandleAboutWindow ( struct Config * cfg );
 
-void			RAGUI_BusySessionWindow(		struct Config *cfg, S32 val );
-S32				RAGUI_OpenSessionWindow(		struct Config *cfg );
-void			RAGUI_CloseSessionWindow(		struct Config *cfg );
-void			RAGUI_HandleSessionWindow(		struct Config *cfg );
-//void			myGUI_SessionMessage(			struct Config *cfg, struct CommandSession *msg );
-void			RAGUI_TimerTick_Session(		struct Config *cfg );
+void RAGUI_BusySessionWindow ( struct Config * cfg, S32 val );
+S32	 RAGUI_OpenSessionWindow ( struct Config * cfg );
+void RAGUI_CloseSessionWindow ( struct Config * cfg );
+void RAGUI_HandleSessionWindow ( struct Config * cfg );
+// void			myGUI_SessionMessage(			struct Config *cfg, struct CommandSession *msg );
+void RAGUI_TimerTick_Session ( struct Config * cfg );
 
-void			RAGUI_BusyPixelWindow(			struct Config *cfg, S32 val );
-S32				RAGUI_OpenPixelWindow(			struct Config *cfg );
-void			RAGUI_ClosePixelWindow(			struct Config *cfg );
-void			RAGUI_HandlePixelWindow(		struct Config *cfg );
-//void			myGUI_PxlFmtMessage(			struct Config *cfg, struct CommandPxlFmt *msg );
-void			myGUI_PxlFmtRefresh(			struct Config *cfg );
+void RAGUI_BusyPixelWindow ( struct Config * cfg, S32 val );
+S32	 RAGUI_OpenPixelWindow ( struct Config * cfg );
+void RAGUI_ClosePixelWindow ( struct Config * cfg );
+void RAGUI_HandlePixelWindow ( struct Config * cfg );
+// void			myGUI_PxlFmtMessage(			struct Config *cfg, struct CommandPxlFmt *msg );
+void myGUI_PxlFmtRefresh ( struct Config * cfg );
 
-void			RAGUI_BusyIPEditWindow(			struct Config *cfg, S32 val );
-S32				RAGUI_OpenIPEditWindow(			struct Config *cfg );
-void			RAGUI_CloseIPEditWindow(		struct Config *cfg );
-void			RAGUI_HandleIPEditWindow(		struct Config *cfg );
+void RAGUI_BusyIPEditWindow ( struct Config * cfg, S32 val );
+S32	 RAGUI_OpenIPEditWindow ( struct Config * cfg );
+void RAGUI_CloseIPEditWindow ( struct Config * cfg );
+void RAGUI_HandleIPEditWindow ( struct Config * cfg );
 
-void			RAGUI_BusyQuitWindow(			struct Config *cfg, S32 val );
-S32				RAGUI_OpenQuitWindow(			struct Config *cfg );
-void			RAGUI_CloseQuitWindow(			struct Config *cfg );
-void			RAGUI_HandleQuitWindow(			struct Config *cfg );
+void RAGUI_BusyQuitWindow ( struct Config * cfg, S32 val );
+S32	 RAGUI_OpenQuitWindow ( struct Config * cfg );
+void RAGUI_CloseQuitWindow ( struct Config * cfg );
+void RAGUI_HandleQuitWindow ( struct Config * cfg );
 
-//void			myGUI_RefreshMessage(			struct Config *cfg, struct CommandRefresh *msg );
-//void			myGUI_RefreshStats(				struct Config *cfg, struct CommandRefresh *msg );
-void			myGUI_TimerTick(				struct Config *cfg );
-
-// --
-
-S32 TileRender_Copy(			struct Config *cfg, PTR buf, U32 tilenr );
-S32 TileRender_Generic_8(		struct Config *cfg, PTR buf, U32 tilenr );
-S32 TileRender_Generic_16BE(	struct Config *cfg, PTR buf, U32 tilenr );
-S32 TileRender_Generic_16LE(	struct Config *cfg, PTR buf, U32 tilenr );
-S32 TileRender_Generic_32BE(	struct Config *cfg, PTR buf, U32 tilenr );
-S32 TileRender_Generic_32LE(	struct Config *cfg, PTR buf, U32 tilenr );
+// void			myGUI_RefreshMessage(			struct Config *cfg, struct CommandRefresh *msg );
+// void			myGUI_RefreshStats(				struct Config *cfg, struct CommandRefresh *msg );
+void myGUI_TimerTick ( struct Config * cfg );
 
 // --
 
-#define PRGFLAG_Refresh_Status		1
-#define PRGFLAG_Refresh_Settings	2
+S32 TileRender_Copy ( struct Config * cfg, PTR buf, U32 tilenr );
+S32 TileRender_Generic_8 ( struct Config * cfg, PTR buf, U32 tilenr );
+S32 TileRender_Generic_16BE ( struct Config * cfg, PTR buf, U32 tilenr );
+S32 TileRender_Generic_16LE ( struct Config * cfg, PTR buf, U32 tilenr );
+S32 TileRender_Generic_32BE ( struct Config * cfg, PTR buf, U32 tilenr );
+S32 TileRender_Generic_32LE ( struct Config * cfg, PTR buf, U32 tilenr );
+
+// --
+
+#define PRGFLAG_Refresh_Status	 1
+#define PRGFLAG_Refresh_Settings 2
 
 extern struct VNCList KeyLoggerList;
 extern struct VNCList LogStringList;
-extern struct Task *Program_Task;
-extern S32 Program_Running;
-extern U32 Program_SigFlags;
-extern U32 Program_SigMask;
-extern S32 Program_Signal;
-extern S32 DoVerboseLocked;
-extern S32 DoVerbose;
+extern struct Task *  Program_Task;
+extern S32			  Program_Running;
+extern U32			  Program_SigFlags;
+extern U32			  Program_SigMask;
+extern S32			  Program_Signal;
+extern S32			  DoVerboseLocked;
+extern S32			  DoVerbose;
 
 // --
 

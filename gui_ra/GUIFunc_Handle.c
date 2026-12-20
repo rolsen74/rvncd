@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -10,11 +10,12 @@
 
 // --
 
-void GUIFunc_Handle( struct Config *cfg )
+void
+GUIFunc_Handle ( struct Config * cfg )
 {
-//	DEBUGPRINTF( DebugPrintF( "RA: GUIFunc_Handle\n" );
+	//	DEBUGPRINTF( DebugPrintF( "RA: GUIFunc_Handle\n" );
 
-	#if 0
+#if 0
 
 // Problem is we remove the imsg from the MsgPort
 // Then calling the WinObject with WM_HANDLEINPUT will fail.
@@ -41,19 +42,19 @@ void (*func)( struct Config *cfg );
 		ReplyMsg( & msg->ExecMessage );
 	}
 
-	#else
+#else
 
-S32 cnt;
+	S32 cnt;
 
-	for( cnt=0 ; cnt<WIN_LAST ; cnt++ )
+	for ( cnt = 0; cnt < WIN_LAST; cnt++ )
 	{
 		if ( cfg->cfg_WinData[cnt].HandleWin )
 		{
-			 cfg->cfg_WinData[cnt].HandleWin( cfg );
+			cfg->cfg_WinData[cnt].HandleWin ( cfg );
 		}
 	}
 
-	#endif
+#endif
 }
 
 // --

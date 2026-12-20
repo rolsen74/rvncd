@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -10,9 +10,10 @@
 
 // --
 
-Object *Page_Stats( struct Config *cfg )
+Object *
+Page_Stats ( struct Config * cfg )
 {
-Object *o;
+	Object * o;
 
 	o = NewObject( LayoutClass, NULL,
 		LAYOUT_Orientation,					LAYOUT_ORIENT_VERT,
@@ -143,45 +144,28 @@ Object *o;
 
 // --
 
-void Page_Refresh_Stats( struct Config *cfg )
+void
+Page_Refresh_Stats ( struct Config * cfg )
 {
-	mySetTags( cfg, GUIObjects[ GID_Stats_Accecpted ],
-		BUTTON_Integer,	cfg->Connect_Accecpted,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Stats_Accecpted], BUTTON_Integer, cfg->Connect_Accecpted, TAG_END );
 
-	mySetTags( cfg, GUIObjects[ GID_Stats_Rejected ],
-		BUTTON_Integer,	cfg->Connect_Rejected,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Stats_Rejected], BUTTON_Integer, cfg->Connect_Rejected, TAG_END );
 
-	mySetTags( cfg, GUIObjects[ GID_Stats_Allowed ],
-		BUTTON_Integer,	cfg->Connect_Allowed_IPs,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Stats_Allowed], BUTTON_Integer, cfg->Connect_Allowed_IPs, TAG_END );
 
-	mySetTags( cfg, GUIObjects[ GID_Stats_Blocked ],
-		BUTTON_Integer,	cfg->Connect_Blocked_IPs,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Stats_Blocked], BUTTON_Integer, cfg->Connect_Blocked_IPs, TAG_END );
 
 	if ( cfg->cfg_ServerStatus != PROCESS_Stopped )
 	{
 		static char Buf_Duration[64];
 		static char Buf_Connect[64];
 
-		LogTime_GetConnectTime(  & cfg->Server_LogTime, Buf_Connect,  sizeof( Buf_Connect ));
-		LogTime_GetDurationTime( & cfg->Server_LogTime, Buf_Duration, sizeof( Buf_Duration ));
+		LogTime_GetConnectTime ( &cfg->Server_LogTime, Buf_Connect, sizeof ( Buf_Connect ) );
+		LogTime_GetDurationTime ( &cfg->Server_LogTime, Buf_Duration, sizeof ( Buf_Duration ) );
 
-		mySetTags( cfg, GUIObjects[ GID_Stats_Connect ],
-			GA_Text, Buf_Connect,
-			TAG_END
-		);
+		mySetTags ( cfg, GUIObjects[GID_Stats_Connect], GA_Text, Buf_Connect, TAG_END );
 
-		mySetTags( cfg, GUIObjects[ GID_Stats_Duration ],
-			GA_Text, Buf_Duration,
-			TAG_END
-		);
+		mySetTags ( cfg, GUIObjects[GID_Stats_Duration], GA_Text, Buf_Duration, TAG_END );
 	}
 }
 

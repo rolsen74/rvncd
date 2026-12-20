@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -10,9 +10,10 @@
 
 // --
 
-Object *GUI_Main_09_Protocol_Page( struct Config *cfg UNUSED )
+Object *
+GUI_Main_09_Protocol_Page ( struct Config * cfg UNUSED )
 {
-Object *o;
+	Object * o;
 
 	o = MUI_NewObject( MUIC_Group,
 

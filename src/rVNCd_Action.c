@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -10,43 +10,43 @@
 
 // --
 
-struct SignalSemaphore		ActionSema;
-char						ActionBuffer_ProgramStart[MAX_ACTIONBUFFER];
-char						ActionBuffer_ProgramStop[MAX_ACTIONBUFFER];
-char						ActionBuffer_ServerStart[MAX_ACTIONBUFFER];
-char						ActionBuffer_ServerStop[MAX_ACTIONBUFFER];
-char						ActionBuffer_UserConnect[MAX_ACTIONBUFFER];
-char						ActionBuffer_UserDisconnect[MAX_ACTIONBUFFER];
-static char					FmtBuffer[ MAX_ACTIONBUFFER + 256 ];
+struct SignalSemaphore ActionSema;
+char				   ActionBuffer_ProgramStart[MAX_ACTIONBUFFER];
+char				   ActionBuffer_ProgramStop[MAX_ACTIONBUFFER];
+char				   ActionBuffer_ServerStart[MAX_ACTIONBUFFER];
+char				   ActionBuffer_ServerStop[MAX_ACTIONBUFFER];
+char				   ActionBuffer_UserConnect[MAX_ACTIONBUFFER];
+char				   ActionBuffer_UserDisconnect[MAX_ACTIONBUFFER];
+static char			   FmtBuffer[MAX_ACTIONBUFFER + 256];
 
 // --
 
-static S32 myDoFmt( STR fmt )
+static S32
+myDoFmt ( STR fmt )
 {
-S32 retval;
-S32 pos1;
-S32 pos2;
-STR buf;
-S32 chr;
+	S32 retval;
+	S32 pos1;
+	S32 pos2;
+	STR buf;
+	S32 chr;
 
-	buf = FmtBuffer;
-	pos1 = 0;
-	pos2 = 0;
-	*buf = 0;
+	buf	   = FmtBuffer;
+	pos1   = 0;
+	pos2   = 0;
+	*buf   = 0;
 	retval = FALSE;
 
-	if (( fmt == NULL ) || ( fmt[0] == 0 ))
+	if ( ( fmt == NULL ) || ( fmt[0] == 0 ) )
 	{
-		SHELLBUF_PRINTF( "Empty String\n" );
+		SHELLBUF_PRINTF ( "Empty String\n" );
 		goto bailout;
 	}
 
-	while( TRUE )
+	while ( TRUE )
 	{
-		if (( pos1 >= MAX_ACTIONBUFFER-1 )
-		||  ( pos2 >= MAX_ACTIONBUFFER-1+256 ))
+		if ( ( pos1 >= MAX_ACTIONBUFFER - 1 ) || ( pos2 >= MAX_ACTIONBUFFER - 1 + 256 ) )
 		{
-			SHELLBUF_PRINTF( "Buffer overflow\n" );
+			SHELLBUF_PRINTF ( "Buffer overflow\n" );
 			goto bailout;
 		}
 
@@ -68,7 +68,7 @@ S32 chr;
 
 		chr = fmt[pos1++];
 
-		switch( chr )
+		switch ( chr )
 		{
 			case '%':
 			{
@@ -78,7 +78,7 @@ S32 chr;
 
 			default:
 			{
-				SHELLBUF_PRINTF( "Unsupported String Format\n" );
+				SHELLBUF_PRINTF ( "Unsupported String Format\n" );
 				goto bailout;
 			}
 		}
@@ -93,44 +93,39 @@ S32 chr;
 
 bailout:
 
-	return( retval );
+	return ( retval );
 }
 
 // --
 
-static void myDoCmd( STR fmt )
+static void
+myDoCmd ( STR fmt )
 {
-LONG stat;
-BPTR i;
-BPTR o;
+	LONG stat;
+	BPTR i;
+	BPTR o;
 
-	if ( myDoFmt( fmt ))
+	if ( myDoFmt ( fmt ) )
 	{
-		#ifdef _AOS4_
-		i = DupFileHandle( Input() );
-		o = DupFileHandle( Output() );
-		#else
-		i = Open( "NIL:", MODE_NEWFILE );
-		o = Open( "NIL:", MODE_NEWFILE );
-		#endif
+#ifdef _AOS4_
+		i = DupFileHandle ( Input () );
+		o = DupFileHandle ( Output () );
+#else
+		i = Open ( "NIL:", MODE_NEWFILE );
+		o = Open ( "NIL:", MODE_NEWFILE );
+#endif
 
-		if (( i ) && ( o ))
+		if ( ( i ) && ( o ) )
 		{
-			struct TagItem tags[] =
-			{
-				{ SYS_UserShell, TRUE },
-				{ SYS_Asynch, TRUE },
-				{ SYS_Output, o },
-				{ SYS_Input, i },
-				{ TAG_END }
-			};
+			struct TagItem tags[]
+				= { { SYS_UserShell, TRUE }, { SYS_Asynch, TRUE }, { SYS_Output, o }, { SYS_Input, i }, { TAG_END } };
 
-			stat = SystemTagList( FmtBuffer, tags );
+			stat = SystemTagList ( FmtBuffer, tags );
 
 			// Okay sending a Line Terminator, restores CTRL+C for CLI
 			// Don't use FPuts as 'o' might be closed here
-			Delay( 5 );
-			PutStr( "" );
+			Delay ( 5 );
+			PutStr ( "" );
 		}
 		else
 		{
@@ -139,76 +134,84 @@ BPTR o;
 
 		if ( stat == -1 )
 		{
-			if ( i )	Close( i );
-			if ( o )	Close( o );
+			if ( i )
+				Close ( i );
+			if ( o )
+				Close ( o );
 		}
 	}
 }
 
 // --
 
-void DoAction_ProgramStart( struct Config *cfg UNUSED )
+void
+DoAction_ProgramStart ( struct Config * cfg UNUSED )
 {
-	ObtainSemaphore( & ActionSema );
+	ObtainSemaphore ( &ActionSema );
 
-	myDoCmd( ActionBuffer_ProgramStart );
+	myDoCmd ( ActionBuffer_ProgramStart );
 
-	ReleaseSemaphore( & ActionSema );
+	ReleaseSemaphore ( &ActionSema );
 }
 
 // --
 
-void DoAction_ProgramStop( struct Config *cfg UNUSED )
+void
+DoAction_ProgramStop ( struct Config * cfg UNUSED )
 {
-	ObtainSemaphore( & ActionSema );
+	ObtainSemaphore ( &ActionSema );
 
-	myDoCmd( ActionBuffer_ProgramStop );
+	myDoCmd ( ActionBuffer_ProgramStop );
 
-	ReleaseSemaphore( & ActionSema );
+	ReleaseSemaphore ( &ActionSema );
 }
 
 // --
 
-void DoAction_ServerStart( struct Config *cfg UNUSED )
+void
+DoAction_ServerStart ( struct Config * cfg UNUSED )
 {
-	ObtainSemaphore( & ActionSema );
+	ObtainSemaphore ( &ActionSema );
 
-	myDoCmd( ActionBuffer_ServerStart );
+	myDoCmd ( ActionBuffer_ServerStart );
 
-	ReleaseSemaphore( & ActionSema );
+	ReleaseSemaphore ( &ActionSema );
 }
 
 // --
 
-void DoAction_ServerStop( struct Config *cfg UNUSED )
+void
+DoAction_ServerStop ( struct Config * cfg UNUSED )
 {
-	ObtainSemaphore( & ActionSema );
+	ObtainSemaphore ( &ActionSema );
 
-	myDoCmd( ActionBuffer_ServerStop );
+	myDoCmd ( ActionBuffer_ServerStop );
 
-	ReleaseSemaphore( & ActionSema );
+	ReleaseSemaphore ( &ActionSema );
 }
 
 // --
 
-void DoAction_UserConnect( struct Config *cfg UNUSED )
+void
+DoAction_UserConnect ( struct Config * cfg UNUSED )
 {
-	ObtainSemaphore( & ActionSema );
+	ObtainSemaphore ( &ActionSema );
 
-	myDoCmd( ActionBuffer_UserConnect );
+	myDoCmd ( ActionBuffer_UserConnect );
 
-	ReleaseSemaphore( & ActionSema );
+	ReleaseSemaphore ( &ActionSema );
 }
 
 // --
 
-void DoAction_UserDisconnect( struct Config *cfg UNUSED )
+void
+DoAction_UserDisconnect ( struct Config * cfg UNUSED )
 {
-	ObtainSemaphore( & ActionSema );
+	ObtainSemaphore ( &ActionSema );
 
-	myDoCmd( ActionBuffer_UserDisconnect );
+	myDoCmd ( ActionBuffer_UserDisconnect );
 
-	ReleaseSemaphore( & ActionSema );
+	ReleaseSemaphore ( &ActionSema );
 }
 
 // --

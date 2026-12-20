@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -10,51 +10,48 @@
 
 // --
 
-Object *Quit_GUIObjects[GID_LAST];
+Object * Quit_GUIObjects[GID_LAST];
 
-static struct TextFont *	DefaultFontAdr		= NULL;
-static struct TextAttr		DefaultFontTextAttr;
-static char					Quit_StrBuffer1[8];
-static char					Quit_StrBuffer2[8];
-static char					Quit_StrBuffer3[8];
-static char					Quit_StrBuffer4[8];
-
-// --
-
-static S32 RAGUI_OpenFont( struct Config *cfg );
-static void RAGUI_CloseFont( struct Config *cfg );
-//static S32 myIPisValid( struct Config *cfg );
+static struct TextFont * DefaultFontAdr = NULL;
+static struct TextAttr	 DefaultFontTextAttr;
+static char				 Quit_StrBuffer1[8];
+static char				 Quit_StrBuffer2[8];
+static char				 Quit_StrBuffer3[8];
+static char				 Quit_StrBuffer4[8];
 
 // --
 
-void VARARGS68K Quit_SetTags( struct Config *cfg, PTR object, ... )
+static S32	RAGUI_OpenFont ( struct Config * cfg );
+static void RAGUI_CloseFont ( struct Config * cfg );
+// static S32 myIPisValid( struct Config *cfg );
+
+// --
+
+void VARARGS68K
+Quit_SetTags ( struct Config * cfg, PTR object, ... )
 {
-va_list ap;
+	va_list ap;
 
-	va_start( ap, object );
+	va_start ( ap, object );
 
 	// Not sure the WinAdr check is needed
 	if ( cfg->cfg_WinData[WIN_Quit].WindowAdr )
 	{
-		SetPageGadgetAttrsA( 
-			object,
-			GUIObjects[ GID_Root ],
-			cfg->cfg_WinData[WIN_Quit].WindowAdr,
-			NULL,
-			va_getlinearva( ap, PTR )
-		);
+		SetPageGadgetAttrsA ( object, GUIObjects[GID_Root], cfg->cfg_WinData[WIN_Quit].WindowAdr, NULL,
+							  va_getlinearva ( ap, PTR ) );
 	}
 	else
 	{
-		SetAttrsA( object, va_getlinearva( ap, PTR ));
+		SetAttrsA ( object, va_getlinearva ( ap, PTR ) );
 	}
 
-	va_end( ap );
+	va_end ( ap );
 }
 
 // --
 
-void RAGUI_BusyQuitWindow( struct Config *cfg, S32 val )
+void
+RAGUI_BusyQuitWindow ( struct Config * cfg, S32 val )
 {
 	if ( val )
 	{
@@ -62,24 +59,18 @@ void RAGUI_BusyQuitWindow( struct Config *cfg, S32 val )
 
 		if ( cfg->cfg_WinData[WIN_Quit].Busy == 1 )
 		{
-			mySetTags( cfg, GUIObjects[ GID_Window ],
-				WA_BusyPointer, TRUE,
-				TAG_END
-			);
+			mySetTags ( cfg, GUIObjects[GID_Window], WA_BusyPointer, TRUE, TAG_END );
 		}
 	}
 	else
 	{
 		if ( cfg->cfg_WinData[WIN_Quit].Busy > 0 )
 		{
-			 cfg->cfg_WinData[WIN_Quit].Busy--;
+			cfg->cfg_WinData[WIN_Quit].Busy--;
 
 			if ( cfg->cfg_WinData[WIN_Quit].Busy == 0 )
 			{
-				mySetTags( cfg, GUIObjects[ GID_Window ],
-					WA_BusyPointer, FALSE,
-					TAG_END
-				);
+				mySetTags ( cfg, GUIObjects[GID_Window], WA_BusyPointer, FALSE, TAG_END );
 			}
 		}
 	}
@@ -87,12 +78,13 @@ void RAGUI_BusyQuitWindow( struct Config *cfg, S32 val )
 
 // --
 
-S32 RAGUI_OpenQuitWindow( struct Config *cfg UNUSED )
+S32
+RAGUI_OpenQuitWindow ( struct Config * cfg UNUSED )
 {
-//struct IPNode *node;
-//struct CommandQuit *ck;
-S32 error;
-//S32 pos;
+	// struct IPNode *node;
+	// struct CommandQuit *ck;
+	S32 error;
+	// S32 pos;
 
 	// --
 
@@ -100,23 +92,23 @@ S32 error;
 
 	if ( cfg->cfg_Program_DisableGUI )
 	{
-		Log_PrintF( cfg, LOGTYPE_Warning, "Program: GUI Disabled can't open" );
+		Log_PrintF ( cfg, LOGTYPE_Warning, "Program: GUI Disabled can't open" );
 		goto bailout;
 	}
 
-	if ( GUIObjects[ GID_Window ] )
+	if ( GUIObjects[GID_Window] )
 	{
 		if ( cfg->cfg_WinData[WIN_Quit].WindowAdr == NULL )
 		{
 			if ( cfg->cfg_WinData[WIN_Quit].Status == WINSTAT_Open )
 			{
-				cfg->cfg_WinData[WIN_Quit].WindowAdr = (PTR) IDoMethod( GUIObjects[ GID_Window ], WM_OPEN, NULL );
+				cfg->cfg_WinData[WIN_Quit].WindowAdr = (PTR)IDoMethod ( GUIObjects[GID_Window], WM_OPEN, NULL );
 			}
 		}
 		else
 		{
-			WindowToFront( cfg->cfg_WinData[WIN_Quit].WindowAdr );
-			ActivateWindow( cfg->cfg_WinData[WIN_Quit].WindowAdr );
+			WindowToFront ( cfg->cfg_WinData[WIN_Quit].WindowAdr );
+			ActivateWindow ( cfg->cfg_WinData[WIN_Quit].WindowAdr );
 		}
 		goto bailout;
 	}
@@ -125,7 +117,7 @@ S32 error;
 
 	// --
 
-	if ( RAGUI_OpenFont( cfg ))
+	if ( RAGUI_OpenFont ( cfg ) )
 	{
 		goto bailout;
 	}
@@ -294,7 +286,7 @@ S32 error;
 
 	if ( ! GUIObjects[ GID_Window ] )
 	{
-		Log_PrintF( cfg, LOGTYPE_Error, "Program: Error creating QuitLogger GUI Object" );
+		Log_PrintF ( cfg, LOGTYPE_Error, "Program: Error creating QuitLogger GUI Object" );
 		goto bailout;
 	}
 
@@ -302,23 +294,23 @@ S32 error;
 
 	if ( cfg->cfg_WinData[WIN_Quit].Status == WINSTAT_Open )
 	{
-		cfg->cfg_WinData[WIN_Quit].WindowAdr = (PTR) IDoMethod( GUIObjects[ GID_Window ], WM_OPEN, NULL );
+		cfg->cfg_WinData[WIN_Quit].WindowAdr = (PTR)IDoMethod ( GUIObjects[GID_Window], WM_OPEN, NULL );
 
 		if ( cfg->cfg_WinData[WIN_Quit].WindowAdr == NULL )
 		{
 			goto bailout;
 		}
 
-//		cfg->cfg_WinData[WIN_Quit].WindowAdr->UserData = (PTR) RAGUI_HandleMainWindow;
+		//		cfg->cfg_WinData[WIN_Quit].WindowAdr->UserData = (PTR) RAGUI_HandleMainWindow;
 
-//		GetAttrs( GUIObjects[ GID_Window ], 
-//			WINDOW_SigMask, & QuitWindowBits,
-//			TAG_END
-//		);
+		//		GetAttrs( GUIObjects[ GID_Window ],
+		//			WINDOW_SigMask, & QuitWindowBits,
+		//			TAG_END
+		//		);
 	}
 	else
 	{
-		if ( IDoMethod( GUIObjects[ GID_Window ], WM_ICONIFY, NULL ) == 0 )
+		if ( IDoMethod ( GUIObjects[GID_Window], WM_ICONIFY, NULL ) == 0 )
 		{
 			goto bailout;
 		}
@@ -333,11 +325,12 @@ bailout:
 
 // --
 
-void RAGUI_CloseQuitWindow( struct Config *cfg )
+void
+RAGUI_CloseQuitWindow ( struct Config * cfg )
 {
-struct Window *win;
+	struct Window * win;
 
-	if ( ! GUIObjects[ GID_Window ] )
+	if ( ! GUIObjects[GID_Window] )
 	{
 		goto bailout;
 	}
@@ -346,17 +339,17 @@ struct Window *win;
 
 	if ( win )
 	{
-		cfg->cfg_WinData[WIN_Quit].XPos = win->LeftEdge;
-		cfg->cfg_WinData[WIN_Quit].YPos = win->TopEdge;
-		cfg->cfg_WinData[WIN_Quit].Width = win->Width - win->BorderLeft - win->BorderRight;
+		cfg->cfg_WinData[WIN_Quit].XPos	  = win->LeftEdge;
+		cfg->cfg_WinData[WIN_Quit].YPos	  = win->TopEdge;
+		cfg->cfg_WinData[WIN_Quit].Width  = win->Width - win->BorderLeft - win->BorderRight;
 		cfg->cfg_WinData[WIN_Quit].Height = win->Height - win->BorderTop - win->BorderBottom;
 	}
 
-	DisposeObject( GUIObjects[ GID_Window ] );
-	GUIObjects[ GID_Window ] = NULL;
+	DisposeObject ( GUIObjects[GID_Window] );
+	GUIObjects[GID_Window]				 = NULL;
 	cfg->cfg_WinData[WIN_Quit].WindowAdr = NULL;
 
-	RAGUI_CloseFont( cfg );
+	RAGUI_CloseFont ( cfg );
 
 bailout:
 
@@ -365,19 +358,20 @@ bailout:
 
 // --
 
-void RAGUI_HandleQuitWindow( struct Config *cfg )
+void
+RAGUI_HandleQuitWindow ( struct Config * cfg )
 {
-U32 result;
-U16 code;
-S32 theend;
-//S32 update;
+	U32 result;
+	U16 code;
+	S32 theend;
+	// S32 update;
 
 	theend = FALSE;
-//	update = FALSE;
+	//	update = FALSE;
 
-	while(( result = IDoMethod( GUIObjects[ GID_Window ], WM_HANDLEINPUT, &code )) != WMHI_LASTMSG )
+	while ( ( result = IDoMethod ( GUIObjects[GID_Window], WM_HANDLEINPUT, &code ) ) != WMHI_LASTMSG )
 	{
-		switch( result & WMHI_CLASSMASK )
+		switch ( result & WMHI_CLASSMASK )
 		{
 			case WMHI_CLOSEWINDOW:
 			{
@@ -388,7 +382,7 @@ S32 theend;
 			case WMHI_ICONIFY:
 			{
 				cfg->cfg_WinData[WIN_Quit].Status = WINSTAT_Iconifyed;
-				if ( IDoMethod( GUIObjects[ GID_Window ], WM_ICONIFY, NULL ))
+				if ( IDoMethod ( GUIObjects[GID_Window], WM_ICONIFY, NULL ) )
 				{
 					cfg->cfg_WinData[WIN_Quit].WindowAdr = NULL;
 				}
@@ -397,14 +391,14 @@ S32 theend;
 
 			case WMHI_UNICONIFY:
 			{
-				cfg->cfg_WinData[WIN_Quit].Status = WINSTAT_Open;
-				cfg->cfg_WinData[WIN_Quit].WindowAdr = (PTR) IDoMethod( GUIObjects[ GID_Window ], WM_OPEN, NULL );
+				cfg->cfg_WinData[WIN_Quit].Status	 = WINSTAT_Open;
+				cfg->cfg_WinData[WIN_Quit].WindowAdr = (PTR)IDoMethod ( GUIObjects[GID_Window], WM_OPEN, NULL );
 				break;
 			}
 
 			case WMHI_RAWKEY:
 			{
-				switch( result & WMHI_KEYMASK )
+				switch ( result & WMHI_KEYMASK )
 				{
 					case 0x45: // ESC
 					{
@@ -422,12 +416,12 @@ S32 theend;
 
 			case WMHI_GADGETUP:
 			{
-				switch( result & WMHI_GADGETMASK )
+				switch ( result & WMHI_GADGETMASK )
 				{
 					case GID_Update:
 					{
 						{
-//							update = TRUE;
+							//							update = TRUE;
 							theend = TRUE;
 						}
 						break;
@@ -464,22 +458,23 @@ S32 theend;
 	if ( theend )
 	{
 		cfg->cfg_WinData[WIN_Quit].Status = WINSTAT_Close;
-		RAGUI_CloseQuitWindow( cfg );
+		RAGUI_CloseQuitWindow ( cfg );
 	}
 }
 
 // --
 
-static S32 RAGUI_OpenFont( struct Config *cfg )
+static S32
+RAGUI_OpenFont ( struct Config * cfg )
 {
-S32 error;
+	S32 error;
 
 	error = FALSE;
 
-	DefaultFontTextAttr.ta_Name	= "DejaVu Sans Mono.font";
+	DefaultFontTextAttr.ta_Name	 = "DejaVu Sans Mono.font";
 	DefaultFontTextAttr.ta_YSize = 14;
-	
-	DefaultFontAdr = OpenDiskFont( & DefaultFontTextAttr );
+
+	DefaultFontAdr = OpenDiskFont ( &DefaultFontTextAttr );
 
 	if ( DefaultFontAdr )
 	{
@@ -487,32 +482,33 @@ S32 error;
 	}
 
 	// This is a rom font .. unlikely to ever fail
-	DefaultFontTextAttr.ta_Name	= "topaz.font";
+	DefaultFontTextAttr.ta_Name	 = "topaz.font";
 	DefaultFontTextAttr.ta_YSize = 11;
-	
-	DefaultFontAdr = OpenDiskFont( & DefaultFontTextAttr );
+
+	DefaultFontAdr = OpenDiskFont ( &DefaultFontTextAttr );
 
 	if ( DefaultFontAdr )
 	{
 		goto bailout;
 	}
 
-	Log_PrintF( cfg, LOGTYPE_Error, "Program: Error opening font" );
+	Log_PrintF ( cfg, LOGTYPE_Error, "Program: Error opening font" );
 
 	error = TRUE;
 
 bailout:
 
-	return( error );
+	return ( error );
 }
 
 // --
 
-static void RAGUI_CloseFont( struct Config *cfg UNUSED )
+static void
+RAGUI_CloseFont ( struct Config * cfg UNUSED )
 {
 	if ( DefaultFontAdr )
 	{
-		CloseFont( DefaultFontAdr );
+		CloseFont ( DefaultFontAdr );
 		DefaultFontAdr = NULL;
 	}
 }

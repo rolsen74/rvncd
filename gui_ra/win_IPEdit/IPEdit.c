@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -10,63 +10,55 @@
 
 // --
 
-Object *IPEdit_GUIObjects[GID_LAST];
+Object * IPEdit_GUIObjects[GID_LAST];
 
-static struct TextFont *	DefaultFontAdr		= NULL;
-static struct TextAttr		DefaultFontTextAttr;
-static char					IPEdit_StrBuffer1[8];
-static char					IPEdit_StrBuffer2[8];
-static char					IPEdit_StrBuffer3[8];
-static char					IPEdit_StrBuffer4[8];
-static U32					IPEdit_Type;
-static S32					StringData[4];
-static S32					StringIDs[4] = { GID_Str1, GID_Str2, GID_Str3, GID_Str4 };
+static struct TextFont * DefaultFontAdr = NULL;
+static struct TextAttr	 DefaultFontTextAttr;
+static char				 IPEdit_StrBuffer1[8];
+static char				 IPEdit_StrBuffer2[8];
+static char				 IPEdit_StrBuffer3[8];
+static char				 IPEdit_StrBuffer4[8];
+static U32				 IPEdit_Type;
+static S32				 StringData[4];
+static S32				 StringIDs[4] = { GID_Str1, GID_Str2, GID_Str3, GID_Str4 };
 
 // --
 
-static const STR IPTypes[] =
+static const STR IPTypes[] = { "Allow", "Block", NULL };
+
+// --
+
+static S32	RAGUI_OpenFont ( struct Config * cfg );
+static void RAGUI_CloseFont ( struct Config * cfg );
+static S32	myIPisValid ( struct Config * cfg );
+
+// --
+
+void VARARGS68K
+IPEdit_SetTags ( struct Config * cfg, PTR object, ... )
 {
-	"Allow",
-	"Block",
-	NULL
-};
+	va_list ap;
 
-// --
-
-static S32 RAGUI_OpenFont( struct Config *cfg );
-static void RAGUI_CloseFont( struct Config *cfg );
-static S32 myIPisValid( struct Config *cfg );
-
-// --
-
-void VARARGS68K IPEdit_SetTags( struct Config *cfg, PTR object, ... )
-{
-va_list ap;
-
-	va_start( ap, object );
+	va_start ( ap, object );
 
 	// Not sure the WinAdr check is needed
 	if ( cfg->cfg_WinData[WIN_IPEdit].WindowAdr )
 	{
-		SetPageGadgetAttrsA( 
-			object,
-			GUIObjects[ GID_Root ],
-			cfg->cfg_WinData[WIN_IPEdit].WindowAdr,
-			NULL,
-			va_getlinearva( ap, PTR )
-		);
+		SetPageGadgetAttrsA ( object, GUIObjects[GID_Root], cfg->cfg_WinData[WIN_IPEdit].WindowAdr, NULL,
+							  va_getlinearva ( ap, PTR ) );
 	}
 	else
 	{
-		SetAttrsA( object, va_getlinearva( ap, PTR ));
+		SetAttrsA ( object, va_getlinearva ( ap, PTR ) );
 	}
 
-	va_end( ap );
+	va_end ( ap );
 }
 
 // --
 
-void RAGUI_BusyIPEditWindow( struct Config *cfg, S32 val )
+void
+RAGUI_BusyIPEditWindow ( struct Config * cfg, S32 val )
 {
 	if ( val )
 	{
@@ -74,24 +66,18 @@ void RAGUI_BusyIPEditWindow( struct Config *cfg, S32 val )
 
 		if ( cfg->cfg_WinData[WIN_IPEdit].Busy == 1 )
 		{
-			mySetTags( cfg, GUIObjects[ GID_Window ],
-				WA_BusyPointer, TRUE,
-				TAG_END
-			);
+			mySetTags ( cfg, GUIObjects[GID_Window], WA_BusyPointer, TRUE, TAG_END );
 		}
 	}
 	else
 	{
 		if ( cfg->cfg_WinData[WIN_IPEdit].Busy > 0 )
 		{
-			 cfg->cfg_WinData[WIN_IPEdit].Busy--;
+			cfg->cfg_WinData[WIN_IPEdit].Busy--;
 
 			if ( cfg->cfg_WinData[WIN_IPEdit].Busy == 0 )
 			{
-				mySetTags( cfg, GUIObjects[ GID_Window ],
-					WA_BusyPointer, FALSE,
-					TAG_END
-				);
+				mySetTags ( cfg, GUIObjects[GID_Window], WA_BusyPointer, FALSE, TAG_END );
 			}
 		}
 	}
@@ -99,10 +85,11 @@ void RAGUI_BusyIPEditWindow( struct Config *cfg, S32 val )
 
 // --
 
-S32 RAGUI_OpenIPEditWindow( struct Config *cfg UNUSED )
+S32
+RAGUI_OpenIPEditWindow ( struct Config * cfg UNUSED )
 {
-struct IPNode *node;
-S32 error;
+	struct IPNode * node;
+	S32				error;
 
 	// --
 
@@ -110,23 +97,23 @@ S32 error;
 
 	if ( cfg->cfg_Program_DisableGUI )
 	{
-		Log_PrintF( cfg, LOGTYPE_Warning, "Program: GUI Disabled can't open" );
+		Log_PrintF ( cfg, LOGTYPE_Warning, "Program: GUI Disabled can't open" );
 		goto bailout;
 	}
 
-	if ( GUIObjects[ GID_Window ] )
+	if ( GUIObjects[GID_Window] )
 	{
 		if ( cfg->cfg_WinData[WIN_IPEdit].WindowAdr == NULL )
 		{
 			if ( cfg->cfg_WinData[WIN_IPEdit].Status == WINSTAT_Open )
 			{
-				cfg->cfg_WinData[WIN_IPEdit].WindowAdr = (PTR) IDoMethod( GUIObjects[ GID_Window ], WM_OPEN, NULL );
+				cfg->cfg_WinData[WIN_IPEdit].WindowAdr = (PTR)IDoMethod ( GUIObjects[GID_Window], WM_OPEN, NULL );
 			}
 		}
 		else
 		{
-			WindowToFront( cfg->cfg_WinData[WIN_IPEdit].WindowAdr );
-			ActivateWindow( cfg->cfg_WinData[WIN_IPEdit].WindowAdr );
+			WindowToFront ( cfg->cfg_WinData[WIN_IPEdit].WindowAdr );
+			ActivateWindow ( cfg->cfg_WinData[WIN_IPEdit].WindowAdr );
 		}
 		goto bailout;
 	}
@@ -135,7 +122,7 @@ S32 error;
 
 	// --
 
-	if ( RAGUI_OpenFont( cfg ))
+	if ( RAGUI_OpenFont ( cfg ) )
 	{
 		goto bailout;
 	}
@@ -144,7 +131,7 @@ S32 error;
 
 	if ( cfg->cfg_IPEditNode )
 	{
-		node = (PTR) cfg->cfg_IPEditNode->ln_Name;
+		node = (PTR)cfg->cfg_IPEditNode->ln_Name;
 	}
 	else
 	{
@@ -157,43 +144,43 @@ S32 error;
 
 		if ( node->ipn_A == -1 )
 		{
-			sprintf( IPEdit_StrBuffer1, "*" );
+			sprintf ( IPEdit_StrBuffer1, "*" );
 		}
 		else
 		{
-			sprintf( IPEdit_StrBuffer1, "%d", node->ipn_A );
+			sprintf ( IPEdit_StrBuffer1, "%d", node->ipn_A );
 		}
 
 		if ( node->ipn_B == -1 )
 		{
-			sprintf( IPEdit_StrBuffer2, "*" );
+			sprintf ( IPEdit_StrBuffer2, "*" );
 		}
 		else
 		{
-			sprintf( IPEdit_StrBuffer2, "%d", node->ipn_B );
+			sprintf ( IPEdit_StrBuffer2, "%d", node->ipn_B );
 		}
 
 		if ( node->ipn_C == -1 )
 		{
-			sprintf( IPEdit_StrBuffer3, "*" );
+			sprintf ( IPEdit_StrBuffer3, "*" );
 		}
 		else
 		{
-			sprintf( IPEdit_StrBuffer3, "%d", node->ipn_C );
+			sprintf ( IPEdit_StrBuffer3, "%d", node->ipn_C );
 		}
 
 		if ( node->ipn_D == -1 )
 		{
-			sprintf( IPEdit_StrBuffer4, "*" );
+			sprintf ( IPEdit_StrBuffer4, "*" );
 		}
 		else
 		{
-			sprintf( IPEdit_StrBuffer4, "%d", node->ipn_D );
+			sprintf ( IPEdit_StrBuffer4, "%d", node->ipn_D );
 		}
 	}
 	else
 	{
-		IPEdit_Type = 0;	// Include
+		IPEdit_Type			 = 0; // Include
 		IPEdit_StrBuffer1[0] = 0;
 		IPEdit_StrBuffer2[0] = 0;
 		IPEdit_StrBuffer3[0] = 0;
@@ -384,7 +371,7 @@ S32 error;
 
 	if ( ! GUIObjects[ GID_Window ] )
 	{
-		Log_PrintF( cfg, LOGTYPE_Error, "Program: Error creating IPEditLogger GUI Object" );
+		Log_PrintF ( cfg, LOGTYPE_Error, "Program: Error creating IPEditLogger GUI Object" );
 		goto bailout;
 	}
 
@@ -392,23 +379,23 @@ S32 error;
 
 	if ( cfg->cfg_WinData[WIN_IPEdit].Status == WINSTAT_Open )
 	{
-		cfg->cfg_WinData[WIN_IPEdit].WindowAdr = (PTR) IDoMethod( GUIObjects[ GID_Window ], WM_OPEN, NULL );
+		cfg->cfg_WinData[WIN_IPEdit].WindowAdr = (PTR)IDoMethod ( GUIObjects[GID_Window], WM_OPEN, NULL );
 
 		if ( cfg->cfg_WinData[WIN_IPEdit].WindowAdr == NULL )
 		{
 			goto bailout;
 		}
 
-//		cfg->cfg_WinData[WIN_IPEdit].WindowAdr->UserData = (PTR) RAGUI_HandleMainWindow;
+		//		cfg->cfg_WinData[WIN_IPEdit].WindowAdr->UserData = (PTR) RAGUI_HandleMainWindow;
 
-//		GetAttrs( GUIObjects[ GID_Window ], 
-//			WINDOW_SigMask, & IPEditWindowBits,
-//			TAG_END
-//		);
+		//		GetAttrs( GUIObjects[ GID_Window ],
+		//			WINDOW_SigMask, & IPEditWindowBits,
+		//			TAG_END
+		//		);
 	}
 	else
 	{
-		if ( IDoMethod( GUIObjects[ GID_Window ], WM_ICONIFY, NULL ) == 0 )
+		if ( IDoMethod ( GUIObjects[GID_Window], WM_ICONIFY, NULL ) == 0 )
 		{
 			goto bailout;
 		}
@@ -423,11 +410,12 @@ bailout:
 
 // --
 
-void RAGUI_CloseIPEditWindow( struct Config *cfg )
+void
+RAGUI_CloseIPEditWindow ( struct Config * cfg )
 {
-struct Window *win;
+	struct Window * win;
 
-	if ( ! GUIObjects[ GID_Window ] )
+	if ( ! GUIObjects[GID_Window] )
 	{
 		goto bailout;
 	}
@@ -436,17 +424,17 @@ struct Window *win;
 
 	if ( win )
 	{
-		cfg->cfg_WinData[WIN_IPEdit].XPos = win->LeftEdge;
-		cfg->cfg_WinData[WIN_IPEdit].YPos = win->TopEdge;
-		cfg->cfg_WinData[WIN_IPEdit].Width = win->Width - win->BorderLeft - win->BorderRight;
+		cfg->cfg_WinData[WIN_IPEdit].XPos	= win->LeftEdge;
+		cfg->cfg_WinData[WIN_IPEdit].YPos	= win->TopEdge;
+		cfg->cfg_WinData[WIN_IPEdit].Width	= win->Width - win->BorderLeft - win->BorderRight;
 		cfg->cfg_WinData[WIN_IPEdit].Height = win->Height - win->BorderTop - win->BorderBottom;
 	}
 
-	DisposeObject( GUIObjects[ GID_Window ] );
-	GUIObjects[ GID_Window ] = NULL;
+	DisposeObject ( GUIObjects[GID_Window] );
+	GUIObjects[GID_Window]				   = NULL;
 	cfg->cfg_WinData[WIN_IPEdit].WindowAdr = NULL;
 
-	RAGUI_CloseFont( cfg );
+	RAGUI_CloseFont ( cfg );
 
 bailout:
 
@@ -455,65 +443,67 @@ bailout:
 
 // --
 
-static void myAdd( struct Config *cfg )
+static void
+myAdd ( struct Config * cfg )
 {
-struct IPNode *node;
-U32 type;
+	struct IPNode * node;
+	U32				type;
 
-	if ( ! myIPisValid( cfg ))
+	if ( ! myIPisValid ( cfg ) )
 	{
-//		SHELLBUF_PRINTF( "%s:%04d: Error 1\n", __FILE__, __LINE__ );
+		//		SHELLBUF_PRINTF( "%s:%04d: Error 1\n", __FILE__, __LINE__ );
 		return;
 	}
 
-	node = mem_AllocClr( sizeof( struct IPNode ));
+	node = mem_AllocClr ( sizeof ( struct IPNode ) );
 
 	if ( ! node )
 	{
-//		SHELLBUF_PRINTF( "%s:%04d: Error 2\n", __FILE__, __LINE__ );
+		//		SHELLBUF_PRINTF( "%s:%04d: Error 2\n", __FILE__, __LINE__ );
 		return;
 	}
 
 	type = 0;
 
-	GetAttrs( GUIObjects[ GID_Type ],
-		CHOOSER_Selected, & type,
-		TAG_END
-	);
+	GetAttrs ( GUIObjects[GID_Type], CHOOSER_Selected, &type, TAG_END );
 
-	/**/ if ( type == 0 )	node->ipn_Type = IPT_Allow;
-	else if ( type == 1 )	node->ipn_Type = IPT_Block;
-	else					node->ipn_Type = IPT_Unknown;
+	/**/ if ( type == 0 )
+		node->ipn_Type = IPT_Allow;
+	else if ( type == 1 )
+		node->ipn_Type = IPT_Block;
+	else
+		node->ipn_Type = IPT_Unknown;
 
 	node->ipn_A = StringData[0];
 	node->ipn_B = StringData[1];
 	node->ipn_C = StringData[2];
 	node->ipn_D = StringData[3];
 
-	ObtainSemaphore( & cfg->IPSema );
-	List_AddTail( & cfg->IPList, (PTR) node );
-	ReleaseSemaphore( & cfg->IPSema );
+	ObtainSemaphore ( &cfg->IPSema );
+	List_AddTail ( &cfg->IPList, (PTR)node );
+	ReleaseSemaphore ( &cfg->IPSema );
 
-	myGUI_Main_UpdateIPList( cfg );
-	Page_Refresh_IP( cfg );
+	myGUI_Main_UpdateIPList ( cfg );
+	Page_Refresh_IP ( cfg );
 }
 
 // --
 
-static void myEdit( struct Config *cfg )
+static void
+myEdit ( struct Config * cfg )
 {
-struct IPNode *node;
-U32 type;
+	struct IPNode * node;
+	U32				type;
 
-	if ( ! myIPisValid( cfg ))
+	if ( ! myIPisValid ( cfg ) )
 	{
-//		SHELLBUF_PRINTF( "%s:%04d: Error 1\n", __FILE__, __LINE__ );
+		//		SHELLBUF_PRINTF( "%s:%04d: Error 1\n", __FILE__, __LINE__ );
 		return;
 	}
 
 	if ( cfg->cfg_IPEditNode )
 	{
-		node = (PTR) cfg->cfg_IPEditNode->ln_Name;
+		node = (PTR)cfg->cfg_IPEditNode->ln_Name;
 	}
 	else
 	{
@@ -522,45 +512,46 @@ U32 type;
 
 	if ( ! node )
 	{
-//		SHELLBUF_PRINTF( "%s:%04d: Error 2\n", __FILE__, __LINE__ );
+		//		SHELLBUF_PRINTF( "%s:%04d: Error 2\n", __FILE__, __LINE__ );
 		return;
 	}
 
 	type = 0;
 
-	GetAttrs( GUIObjects[ GID_Type ],
-		CHOOSER_Selected, & type,
-		TAG_END
-	);
+	GetAttrs ( GUIObjects[GID_Type], CHOOSER_Selected, &type, TAG_END );
 
-	/**/ if ( type == 0 )	node->ipn_Type = IPT_Allow;
-	else if ( type == 1 )	node->ipn_Type = IPT_Block;
-	else					node->ipn_Type = IPT_Unknown;
+	/**/ if ( type == 0 )
+		node->ipn_Type = IPT_Allow;
+	else if ( type == 1 )
+		node->ipn_Type = IPT_Block;
+	else
+		node->ipn_Type = IPT_Unknown;
 
 	node->ipn_A = StringData[0];
 	node->ipn_B = StringData[1];
 	node->ipn_C = StringData[2];
 	node->ipn_D = StringData[3];
 
-	myGUI_Main_UpdateIPList( cfg );
-	Page_Refresh_IP( cfg );
+	myGUI_Main_UpdateIPList ( cfg );
+	Page_Refresh_IP ( cfg );
 }
 
 // --
 
-void RAGUI_HandleIPEditWindow( struct Config *cfg )
+void
+RAGUI_HandleIPEditWindow ( struct Config * cfg )
 {
-U32 result;
-U16 code;
-S32 theend;
-S32 update;
+	U32 result;
+	U16 code;
+	S32 theend;
+	S32 update;
 
 	theend = FALSE;
 	update = FALSE;
 
-	while(( result = IDoMethod( GUIObjects[ GID_Window ], WM_HANDLEINPUT, &code )) != WMHI_LASTMSG )
+	while ( ( result = IDoMethod ( GUIObjects[GID_Window], WM_HANDLEINPUT, &code ) ) != WMHI_LASTMSG )
 	{
-		switch( result & WMHI_CLASSMASK )
+		switch ( result & WMHI_CLASSMASK )
 		{
 			case WMHI_CLOSEWINDOW:
 			{
@@ -571,7 +562,7 @@ S32 update;
 			case WMHI_ICONIFY:
 			{
 				cfg->cfg_WinData[WIN_IPEdit].Status = WINSTAT_Iconifyed;
-				if ( IDoMethod( GUIObjects[ GID_Window ], WM_ICONIFY, NULL ))
+				if ( IDoMethod ( GUIObjects[GID_Window], WM_ICONIFY, NULL ) )
 				{
 					cfg->cfg_WinData[WIN_IPEdit].WindowAdr = NULL;
 				}
@@ -580,14 +571,14 @@ S32 update;
 
 			case WMHI_UNICONIFY:
 			{
-				cfg->cfg_WinData[WIN_IPEdit].Status = WINSTAT_Open;
-				cfg->cfg_WinData[WIN_IPEdit].WindowAdr = (PTR) IDoMethod( GUIObjects[ GID_Window ], WM_OPEN, NULL );
+				cfg->cfg_WinData[WIN_IPEdit].Status	   = WINSTAT_Open;
+				cfg->cfg_WinData[WIN_IPEdit].WindowAdr = (PTR)IDoMethod ( GUIObjects[GID_Window], WM_OPEN, NULL );
 				break;
 			}
 
 			case WMHI_RAWKEY:
 			{
-				switch( result & WMHI_KEYMASK )
+				switch ( result & WMHI_KEYMASK )
 				{
 					case 0x45: // ESC
 					{
@@ -605,11 +596,11 @@ S32 update;
 
 			case WMHI_GADGETUP:
 			{
-				switch( result & WMHI_GADGETMASK )
+				switch ( result & WMHI_GADGETMASK )
 				{
 					case GID_Update:
 					{
-						if ( myIPisValid( cfg ))
+						if ( myIPisValid ( cfg ) )
 						{
 							update = TRUE;
 							theend = TRUE;
@@ -628,10 +619,7 @@ S32 update;
 					case GID_Str3:
 					case GID_Str4:
 					{
-						mySetTags( cfg, GUIObjects[ GID_Update ],
-							GA_Disabled, myIPisValid( cfg ) ? FALSE : TRUE,
-							TAG_END
-						);
+						mySetTags ( cfg, GUIObjects[GID_Update], GA_Disabled, myIPisValid ( cfg ) ? FALSE : TRUE, TAG_END );
 						break;
 					}
 
@@ -655,12 +643,12 @@ S32 update;
 		{
 			if ( cfg->cfg_IPEditStat == IPES_Add )
 			{
-				myAdd( cfg );
+				myAdd ( cfg );
 			}
 
 			if ( cfg->cfg_IPEditStat == IPES_Edit )
 			{
-				myEdit( cfg );
+				myEdit ( cfg );
 			}
 		}
 
@@ -668,28 +656,29 @@ S32 update;
 		{
 			if ( cfg->cfg_WinData[WIN_Main].BusyWin )
 			{
-				 cfg->cfg_WinData[WIN_Main].BusyWin( cfg, FALSE );
+				cfg->cfg_WinData[WIN_Main].BusyWin ( cfg, FALSE );
 			}
 			cfg->cfg_IPEditStat = IPES_Unused;
 		}
 
 		cfg->cfg_WinData[WIN_IPEdit].Status = WINSTAT_Close;
-		RAGUI_CloseIPEditWindow( cfg );
+		RAGUI_CloseIPEditWindow ( cfg );
 	}
 }
 
 // --
 
-static S32 RAGUI_OpenFont( struct Config *cfg )
+static S32
+RAGUI_OpenFont ( struct Config * cfg )
 {
-S32 error;
+	S32 error;
 
 	error = FALSE;
 
-	DefaultFontTextAttr.ta_Name	= "DejaVu Sans Mono.font";
+	DefaultFontTextAttr.ta_Name	 = "DejaVu Sans Mono.font";
 	DefaultFontTextAttr.ta_YSize = 14;
-	
-	DefaultFontAdr = OpenDiskFont( & DefaultFontTextAttr );
+
+	DefaultFontAdr = OpenDiskFont ( &DefaultFontTextAttr );
 
 	if ( DefaultFontAdr )
 	{
@@ -697,74 +686,73 @@ S32 error;
 	}
 
 	// This is a rom font .. unlikely to ever fail
-	DefaultFontTextAttr.ta_Name	= "topaz.font";
+	DefaultFontTextAttr.ta_Name	 = "topaz.font";
 	DefaultFontTextAttr.ta_YSize = 11;
-	
-	DefaultFontAdr = OpenDiskFont( & DefaultFontTextAttr );
+
+	DefaultFontAdr = OpenDiskFont ( &DefaultFontTextAttr );
 
 	if ( DefaultFontAdr )
 	{
 		goto bailout;
 	}
 
-	Log_PrintF( cfg, LOGTYPE_Error, "Program: Error opening font" );
+	Log_PrintF ( cfg, LOGTYPE_Error, "Program: Error opening font" );
 
 	error = TRUE;
 
 bailout:
 
-	return( error );
+	return ( error );
 }
 
 // --
 
-static void RAGUI_CloseFont( struct Config *cfg UNUSED )
+static void
+RAGUI_CloseFont ( struct Config * cfg UNUSED )
 {
 	if ( DefaultFontAdr )
 	{
-		CloseFont( DefaultFontAdr );
+		CloseFont ( DefaultFontAdr );
 		DefaultFontAdr = NULL;
 	}
 }
 
 // --
 
-static S32 myIPisValid( struct Config *cfg UNUSED )
+static S32
+myIPisValid ( struct Config * cfg UNUSED )
 {
-STR str;
-S32 valid;
-S32 val;
-S32 cnt;
-S32 id;
-S32 pos;
-S32 c;
+	STR str;
+	S32 valid;
+	S32 val;
+	S32 cnt;
+	S32 id;
+	S32 pos;
+	S32 c;
 
 	valid = FALSE;
 
 	// --  --
 
-	for( cnt=0 ; cnt<4 ; cnt++ )
+	for ( cnt = 0; cnt < 4; cnt++ )
 	{
 		id = StringIDs[cnt];
 
-		str	= NULL;
+		str = NULL;
 
-		GetAttrs( GUIObjects[ id ],
-			STRINGA_TextVal, & str,
-			TAG_END
-		);
+		GetAttrs ( GUIObjects[id], STRINGA_TextVal, &str, TAG_END );
 
-		if (( ! str ) || ( ! *str ))
+		if ( ( ! str ) || ( ! *str ) )
 		{
 			goto bailout;
 		}
 
-		if (( str[0] != '*' ) || ( str[1] != 0 ))
+		if ( ( str[0] != '*' ) || ( str[1] != 0 ) )
 		{
 			pos = 0;
 			val = 0;
 
-			while( TRUE )
+			while ( TRUE )
 			{
 				c = str[pos++];
 
@@ -773,7 +761,7 @@ S32 c;
 					break;
 				}
 
-				if (( c < 0x30 ) ||( c > 0x39 ))
+				if ( ( c < 0x30 ) || ( c > 0x39 ) )
 				{
 					goto bailout;
 				}
@@ -781,7 +769,7 @@ S32 c;
 				val = ( val * 10 ) + ( c - 0x30 );
 			}
 
-			if (( val < 0 ) || ( val > 255 ))
+			if ( ( val < 0 ) || ( val > 255 ) )
 			{
 				goto bailout;
 			}
@@ -800,7 +788,7 @@ S32 c;
 
 bailout:
 
-	return( valid );
+	return ( valid );
 }
 
 // --

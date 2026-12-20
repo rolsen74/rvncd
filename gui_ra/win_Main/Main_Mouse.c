@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -10,16 +10,12 @@
 
 // --
 
-static const STR MouseType[] =
-{
-	"Built-in",
-	"Custom",
-	NULL
-};
+static const STR MouseType[] = { "Built-in", "Custom", NULL };
 
-Object *Page_Mouse( struct Config *cfg UNUSED )
+Object *
+Page_Mouse ( struct Config * cfg UNUSED )
 {
-Object *o;
+	Object * o;
 
 	o = NewObject( LayoutClass, NULL,
 		LAYOUT_Orientation,						LAYOUT_ORIENT_VERT,
@@ -27,7 +23,7 @@ Object *o;
 		LAYOUT_AddChild,						NewObject( LayoutClass, NULL,
 		End,
 
-		#if 1
+#if 1
 		LAYOUT_AddChild,						NewObject( LayoutClass, NULL,
 			LAYOUT_Orientation,					LAYOUT_ORIENT_VERT,
 
@@ -65,7 +61,7 @@ Object *o;
 			End,
 			CHILD_WeightedHeight,				0,
 		End,
-		#endif
+#endif
 
 		LAYOUT_AddChild,						NewObject( LayoutClass, NULL,
 		End,
@@ -76,83 +72,71 @@ Object *o;
 
 // --
 
-void GUIFunc_Mouse_Filename( struct Config *cfg UNUSED )
+void
+GUIFunc_Mouse_Filename ( struct Config * cfg UNUSED )
 {
-STR str;
+	STR str;
 
-	if ( gfRequestFile( GUIObjects[ GID_Mouse_Filename ], cfg->cfg_WinData[WIN_Main].WindowAdr ))
+	if ( gfRequestFile ( GUIObjects[GID_Mouse_Filename], cfg->cfg_WinData[WIN_Main].WindowAdr ) )
 	{
 		str = NULL;
 
-		GetAttrs( GUIObjects[ GID_Mouse_Filename ],
-			GETFILE_FullFile, & str,
-			TAG_END
-		);
+		GetAttrs ( GUIObjects[GID_Mouse_Filename], GETFILE_FullFile, &str, TAG_END );
 
 		if ( cfg->cfg_PointerFilename )
 		{
-			mem_Free( cfg->cfg_PointerFilename );
+			mem_Free ( cfg->cfg_PointerFilename );
 		}
 
-		cfg->cfg_PointerFilename = mem_Strdup( str );
+		cfg->cfg_PointerFilename = mem_Strdup ( str );
 	}
 
 	// --
 	if ( ActiveGUI.Check_Settings )
 	{
-		#ifdef DEBUG
-		ActiveGUI.Check_Settings( cfg, __FILE__, __LINE__ );
-		#else
-		ActiveGUI.Check_Settings( cfg );
-		#endif
+#ifdef DEBUG
+		ActiveGUI.Check_Settings ( cfg, __FILE__, __LINE__ );
+#else
+		ActiveGUI.Check_Settings ( cfg );
+#endif
 	}
 }
 
 // --
 
-void GUIFunc_Mouse_Type( struct Config *cfg )
+void
+GUIFunc_Mouse_Type ( struct Config * cfg )
 {
-U32 val;
-	
+	U32 val;
+
 	val = 0;
 
-	GetAttrs( GUIObjects[ GID_Mouse_Type ],
-		CHOOSER_Selected, & val,
-		TAG_END
-	);
+	GetAttrs ( GUIObjects[GID_Mouse_Type], CHOOSER_Selected, &val, TAG_END );
 
 	cfg->cfg_Disk_Settings.PointerType = val;
 
-	mySetTags( cfg, GUIObjects[ GID_Mouse_Filename ],
-		GA_Disabled, val == 0,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Mouse_Filename], GA_Disabled, val == 0, TAG_END );
 
 	// --
 	if ( ActiveGUI.Check_Settings )
 	{
-		#ifdef DEBUG
-		ActiveGUI.Check_Settings( cfg, __FILE__, __LINE__ );
-		#else
-		ActiveGUI.Check_Settings( cfg );
-		#endif
+#ifdef DEBUG
+		ActiveGUI.Check_Settings ( cfg, __FILE__, __LINE__ );
+#else
+		ActiveGUI.Check_Settings ( cfg );
+#endif
 	}
 }
 
 // --
 
-void Page_Refresh_Mouse( struct Config *cfg )
+void
+Page_Refresh_Mouse ( struct Config * cfg )
 {
-	mySetTags( cfg, GUIObjects[ GID_Mouse_Type ],
-		CHOOSER_Selected, cfg->cfg_Disk_Settings.PointerType,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Mouse_Type], CHOOSER_Selected, cfg->cfg_Disk_Settings.PointerType, TAG_END );
 
-	mySetTags( cfg, GUIObjects[ GID_Mouse_Filename ],
-		GETFILE_FullFile,	cfg->cfg_PointerFilename,
-		GA_Disabled,		cfg->cfg_Disk_Settings.PointerType == 0,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Mouse_Filename], GETFILE_FullFile, cfg->cfg_PointerFilename, GA_Disabled,
+				cfg->cfg_Disk_Settings.PointerType == 0, TAG_END );
 }
 
 // --

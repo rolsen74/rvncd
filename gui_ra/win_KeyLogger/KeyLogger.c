@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -10,49 +10,46 @@
 
 // --
 
-static struct VNCList			KeyListHeader;
-static S32					KeyListCount		= 0;
+static struct VNCList KeyListHeader;
+static S32			  KeyListCount = 0;
 
-Object *KeyLogger_GUIObjects[GID_LAST];
+Object * KeyLogger_GUIObjects[GID_LAST];
 
-static struct TextFont *	DefaultFontAdr		= NULL;
-static struct TextAttr		DefaultFontTextAttr;
-
-// --
-
-static S32 RAGUI_OpenFont( struct Config *cfg );
-static void RAGUI_CloseFont( struct Config *cfg );
+static struct TextFont * DefaultFontAdr = NULL;
+static struct TextAttr	 DefaultFontTextAttr;
 
 // --
 
-void VARARGS68K KeyLogger_SetTags( struct Config *cfg, PTR object, ... )
+static S32	RAGUI_OpenFont ( struct Config * cfg );
+static void RAGUI_CloseFont ( struct Config * cfg );
+
+// --
+
+void VARARGS68K
+KeyLogger_SetTags ( struct Config * cfg, PTR object, ... )
 {
-va_list ap;
+	va_list ap;
 
-	va_start( ap, object );
+	va_start ( ap, object );
 
 	// Not sure the WinAdr check is needed
 	if ( cfg->cfg_WinData[WIN_KeyLogger].WindowAdr )
 	{
-		SetPageGadgetAttrsA( 
-			object,
-			GUIObjects[ GID_Root ],
-			cfg->cfg_WinData[WIN_KeyLogger].WindowAdr,
-			NULL,
-			va_getlinearva( ap, PTR )
-		);
+		SetPageGadgetAttrsA ( object, GUIObjects[GID_Root], cfg->cfg_WinData[WIN_KeyLogger].WindowAdr, NULL,
+							  va_getlinearva ( ap, PTR ) );
 	}
 	else
 	{
-		SetAttrsA( object, va_getlinearva( ap, PTR ));
+		SetAttrsA ( object, va_getlinearva ( ap, PTR ) );
 	}
 
-	va_end( ap );
+	va_end ( ap );
 }
 
 // --
 
-void RAGUI_BusyKeyWindow( struct Config *cfg, S32 val )
+void
+RAGUI_BusyKeyWindow ( struct Config * cfg, S32 val )
 {
 	if ( val )
 	{
@@ -60,24 +57,18 @@ void RAGUI_BusyKeyWindow( struct Config *cfg, S32 val )
 
 		if ( cfg->cfg_WinData[WIN_KeyLogger].Busy == 1 )
 		{
-			mySetTags( cfg, GUIObjects[ GID_Window ],
-				WA_BusyPointer, TRUE,
-				TAG_END
-			);
+			mySetTags ( cfg, GUIObjects[GID_Window], WA_BusyPointer, TRUE, TAG_END );
 		}
 	}
 	else
 	{
 		if ( cfg->cfg_WinData[WIN_KeyLogger].Busy > 0 )
 		{
-			 cfg->cfg_WinData[WIN_KeyLogger].Busy--;
+			cfg->cfg_WinData[WIN_KeyLogger].Busy--;
 
 			if ( cfg->cfg_WinData[WIN_KeyLogger].Busy == 0 )
 			{
-				mySetTags( cfg, GUIObjects[ GID_Window ],
-					WA_BusyPointer, FALSE,
-					TAG_END
-				);
+				mySetTags ( cfg, GUIObjects[GID_Window], WA_BusyPointer, FALSE, TAG_END );
 			}
 		}
 	}
@@ -85,11 +76,12 @@ void RAGUI_BusyKeyWindow( struct Config *cfg, S32 val )
 
 // --
 
-S32 RAGUI_OpenKeyWindow( struct Config *cfg UNUSED )
+S32
+RAGUI_OpenKeyWindow ( struct Config * cfg UNUSED )
 {
-struct CommandKey *ck;
-S32 error;
-//S32 pos;
+	struct CommandKey * ck;
+	S32					error;
+	// S32 pos;
 
 	// --
 
@@ -97,34 +89,34 @@ S32 error;
 
 	if ( cfg->cfg_Program_DisableGUI )
 	{
-		Log_PrintF( cfg, LOGTYPE_Warning, "Program: GUI Disabled can't open" );
+		Log_PrintF ( cfg, LOGTYPE_Warning, "Program: GUI Disabled can't open" );
 		goto bailout;
 	}
 
-	if ( GUIObjects[ GID_Window ] )
+	if ( GUIObjects[GID_Window] )
 	{
 		if ( cfg->cfg_WinData[WIN_KeyLogger].WindowAdr == NULL )
 		{
 			if ( cfg->cfg_WinData[WIN_KeyLogger].Status == WINSTAT_Open )
 			{
-				cfg->cfg_WinData[WIN_KeyLogger].WindowAdr = (PTR) IDoMethod( GUIObjects[ GID_Window ], WM_OPEN, NULL );
+				cfg->cfg_WinData[WIN_KeyLogger].WindowAdr = (PTR)IDoMethod ( GUIObjects[GID_Window], WM_OPEN, NULL );
 			}
 		}
 		else
 		{
-			WindowToFront( cfg->cfg_WinData[WIN_KeyLogger].WindowAdr );
-			ActivateWindow( cfg->cfg_WinData[WIN_KeyLogger].WindowAdr );
+			WindowToFront ( cfg->cfg_WinData[WIN_KeyLogger].WindowAdr );
+			ActivateWindow ( cfg->cfg_WinData[WIN_KeyLogger].WindowAdr );
 		}
 		goto bailout;
 	}
 
-	List_Init( & KeyListHeader );
+	List_Init ( &KeyListHeader );
 
 	error = TRUE;
 
 	// --
 
-	if ( RAGUI_OpenFont( cfg ))
+	if ( RAGUI_OpenFont ( cfg ) )
 	{
 		goto bailout;
 	}
@@ -204,7 +196,7 @@ S32 error;
 
 	if ( ! GUIObjects[ GID_Window ] )
 	{
-		Log_PrintF( cfg, LOGTYPE_Error, "Program: Error creating KeyLogger GUI Object" );
+		Log_PrintF ( cfg, LOGTYPE_Error, "Program: Error creating KeyLogger GUI Object" );
 		goto bailout;
 	}
 
@@ -214,9 +206,9 @@ S32 error;
 
 	while( ck )
 	{
-		myGUI_AddKeyMessage( cfg, ck );
+		myGUI_AddKeyMessage ( cfg, ck );
 
-		ck = List_GetNext( ck );
+		ck = List_GetNext ( ck );
 	}
 
 	mySetTags( cfg, GUIObjects[ GID_ListView ],
@@ -228,23 +220,23 @@ S32 error;
 
 	if ( cfg->cfg_WinData[WIN_KeyLogger].Status == WINSTAT_Open )
 	{
-		cfg->cfg_WinData[WIN_KeyLogger].WindowAdr = (PTR) IDoMethod( GUIObjects[ GID_Window ], WM_OPEN, NULL );
+		cfg->cfg_WinData[WIN_KeyLogger].WindowAdr = (PTR)IDoMethod ( GUIObjects[GID_Window], WM_OPEN, NULL );
 
 		if ( cfg->cfg_WinData[WIN_KeyLogger].WindowAdr == NULL )
 		{
 			goto bailout;
 		}
 
-//		cfg->cfg_WinData[WIN_KeyLogger].WindowAdr->UserData = (PTR) RAGUI_HandleMainWindow;
+		//		cfg->cfg_WinData[WIN_KeyLogger].WindowAdr->UserData = (PTR) RAGUI_HandleMainWindow;
 
-//		GetAttrs( GUIObjects[ GID_Window ], 
-//			WINDOW_SigMask, & KeyWindowBits,
-//			TAG_END
-//		);
+		//		GetAttrs( GUIObjects[ GID_Window ],
+		//			WINDOW_SigMask, & KeyWindowBits,
+		//			TAG_END
+		//		);
 	}
 	else
 	{
-		if ( IDoMethod( GUIObjects[ GID_Window ], WM_ICONIFY, NULL ) == 0 )
+		if ( IDoMethod ( GUIObjects[GID_Window], WM_ICONIFY, NULL ) == 0 )
 		{
 			goto bailout;
 		}
@@ -259,11 +251,12 @@ bailout:
 
 // --
 
-void RAGUI_CloseKeyWindow( struct Config *cfg )
+void
+RAGUI_CloseKeyWindow ( struct Config * cfg )
 {
-struct Window *win;
+	struct Window * win;
 
-	if ( ! GUIObjects[ GID_Window ] )
+	if ( ! GUIObjects[GID_Window] )
 	{
 		goto bailout;
 	}
@@ -272,17 +265,17 @@ struct Window *win;
 
 	if ( win )
 	{
-		cfg->cfg_WinData[WIN_KeyLogger].XPos = win->LeftEdge;
-		cfg->cfg_WinData[WIN_KeyLogger].YPos = win->TopEdge;
-		cfg->cfg_WinData[WIN_KeyLogger].Width = win->Width - win->BorderLeft - win->BorderRight;
+		cfg->cfg_WinData[WIN_KeyLogger].XPos   = win->LeftEdge;
+		cfg->cfg_WinData[WIN_KeyLogger].YPos   = win->TopEdge;
+		cfg->cfg_WinData[WIN_KeyLogger].Width  = win->Width - win->BorderLeft - win->BorderRight;
 		cfg->cfg_WinData[WIN_KeyLogger].Height = win->Height - win->BorderTop - win->BorderBottom;
 	}
 
-	DisposeObject( GUIObjects[ GID_Window ] );
-	GUIObjects[ GID_Window ] = NULL;
+	DisposeObject ( GUIObjects[GID_Window] );
+	GUIObjects[GID_Window]					  = NULL;
 	cfg->cfg_WinData[WIN_KeyLogger].WindowAdr = NULL;
 
-	RAGUI_CloseFont( cfg );
+	RAGUI_CloseFont ( cfg );
 
 bailout:
 
@@ -291,42 +284,38 @@ bailout:
 
 // --
 
-void myGUI_ClearList( struct Config *cfg UNUSED )
+void
+myGUI_ClearList ( struct Config * cfg UNUSED )
 {
-PTR n;
+	PTR n;
 
-	mySetTags( cfg, GUIObjects[ GID_ListView ],
-		LISTBROWSER_Labels,	NULL,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_ListView], LISTBROWSER_Labels, NULL, TAG_END );
 
-	while(( n = List_RemHead( & KeyListHeader )))
+	while ( ( n = List_RemHead ( &KeyListHeader ) ) )
 	{
-		FreeListBrowserNode( n );
+		FreeListBrowserNode ( n );
 	}
 
 	KeyListCount = 0;
 
-	mySetTags( cfg, GUIObjects[ GID_ListView ],
-		LISTBROWSER_Labels,	& KeyListHeader.vl_List,
-		LISTBROWSER_Position, LBP_BOTTOM,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_ListView], LISTBROWSER_Labels, &KeyListHeader.vl_List, LISTBROWSER_Position, LBP_BOTTOM,
+				TAG_END );
 }
 
 // --
 
-void RAGUI_HandleKeyWindow( struct Config *cfg )
+void
+RAGUI_HandleKeyWindow ( struct Config * cfg )
 {
-U32 result;
-U16 code;
-S32 theend;
+	U32 result;
+	U16 code;
+	S32 theend;
 
-    theend = FALSE;
+	theend = FALSE;
 
-	while(( result = IDoMethod( GUIObjects[ GID_Window ], WM_HANDLEINPUT, &code )) != WMHI_LASTMSG )
+	while ( ( result = IDoMethod ( GUIObjects[GID_Window], WM_HANDLEINPUT, &code ) ) != WMHI_LASTMSG )
 	{
-		switch( result & WMHI_CLASSMASK )
+		switch ( result & WMHI_CLASSMASK )
 		{
 			case WMHI_CLOSEWINDOW:
 			{
@@ -337,7 +326,7 @@ S32 theend;
 			case WMHI_ICONIFY:
 			{
 				cfg->cfg_WinData[WIN_KeyLogger].Status = WINSTAT_Iconifyed;
-				if ( IDoMethod( GUIObjects[ GID_Window ], WM_ICONIFY, NULL ))
+				if ( IDoMethod ( GUIObjects[GID_Window], WM_ICONIFY, NULL ) )
 				{
 					cfg->cfg_WinData[WIN_KeyLogger].WindowAdr = NULL;
 				}
@@ -346,14 +335,14 @@ S32 theend;
 
 			case WMHI_UNICONIFY:
 			{
-				cfg->cfg_WinData[WIN_KeyLogger].Status = WINSTAT_Open;
-				cfg->cfg_WinData[WIN_KeyLogger].WindowAdr = (PTR) IDoMethod( GUIObjects[ GID_Window ], WM_OPEN, NULL );
+				cfg->cfg_WinData[WIN_KeyLogger].Status	  = WINSTAT_Open;
+				cfg->cfg_WinData[WIN_KeyLogger].WindowAdr = (PTR)IDoMethod ( GUIObjects[GID_Window], WM_OPEN, NULL );
 				break;
 			}
 
 			case WMHI_RAWKEY:
 			{
-				switch( result & WMHI_KEYMASK )
+				switch ( result & WMHI_KEYMASK )
 				{
 					case 0x45: // ESC
 					{
@@ -371,11 +360,11 @@ S32 theend;
 
 			case WMHI_GADGETUP:
 			{
-				switch( result & WMHI_GADGETMASK )
+				switch ( result & WMHI_GADGETMASK )
 				{
 					case GID_Clear:
 					{
-						myGUI_ClearList( cfg );
+						myGUI_ClearList ( cfg );
 						break;
 					}
 
@@ -396,60 +385,45 @@ S32 theend;
 	if ( theend )
 	{
 		cfg->cfg_WinData[WIN_KeyLogger].Status = WINSTAT_Close;
-		RAGUI_CloseKeyWindow( cfg );
+		RAGUI_CloseKeyWindow ( cfg );
 	}
 }
 
 // --
 
-void myGUI_AddKeyMessage( struct Config *cfg UNUSED, struct CommandKey *msg )
+void
+myGUI_AddKeyMessage ( struct Config * cfg UNUSED, struct CommandKey * msg )
 {
-PTR img;
-PTR n;
+	PTR img;
+	PTR n;
 
-	if ( ! GUIObjects[ GID_Window ] )
+	if ( ! GUIObjects[GID_Window] )
 	{
 		goto bailout;
 	}
 
-	mySetTags( cfg, GUIObjects[ GID_ListView ],
-		LISTBROWSER_Labels,	NULL,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_ListView], LISTBROWSER_Labels, NULL, TAG_END );
 
-	img = NewObject( LabelClass, NULL,
-		IA_Font, & DefaultFontTextAttr,
-		LABEL_Underscore, ~0,
-		LABEL_Text, msg->ck_Client,
-		LABEL_Text, "\n",
-		LABEL_Text, msg->ck_Amiga,
-		TAG_END
-	);
+	img = NewObject ( LabelClass, NULL, IA_Font, &DefaultFontTextAttr, LABEL_Underscore, ~0, LABEL_Text, msg->ck_Client,
+					  LABEL_Text, "\n", LABEL_Text, msg->ck_Amiga, TAG_END );
 
-	n = AllocListBrowserNode( 1,
-		LBNA_Column, 0,
-			LBNCA_Image, img,
-		TAG_END
-	);
+	n = AllocListBrowserNode ( 1, LBNA_Column, 0, LBNCA_Image, img, TAG_END );
 
 	if ( n )
 	{
-		List_AddTail( & KeyListHeader, n );
+		List_AddTail ( &KeyListHeader, n );
 		KeyListCount++;
 
-		while( MAX_KeyListNodes < KeyListCount )
+		while ( MAX_KeyListNodes < KeyListCount )
 		{
-			n = List_RemHead( & KeyListHeader );
-			FreeListBrowserNode( n );
+			n = List_RemHead ( &KeyListHeader );
+			FreeListBrowserNode ( n );
 			KeyListCount--;
 		}
 	}
 
-	mySetTags( cfg, GUIObjects[ GID_ListView ],
-		LISTBROWSER_Labels,	& KeyListHeader.vl_List,
-		LISTBROWSER_Position, LBP_BOTTOM,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_ListView], LISTBROWSER_Labels, &KeyListHeader.vl_List, LISTBROWSER_Position, LBP_BOTTOM,
+				TAG_END );
 
 bailout:
 
@@ -458,16 +432,17 @@ bailout:
 
 // --
 
-static S32 RAGUI_OpenFont( struct Config *cfg )
+static S32
+RAGUI_OpenFont ( struct Config * cfg )
 {
-S32 error;
+	S32 error;
 
 	error = FALSE;
 
-	DefaultFontTextAttr.ta_Name	= "DejaVu Sans Mono.font";
+	DefaultFontTextAttr.ta_Name	 = "DejaVu Sans Mono.font";
 	DefaultFontTextAttr.ta_YSize = 14;
-	
-	DefaultFontAdr = OpenDiskFont( & DefaultFontTextAttr );
+
+	DefaultFontAdr = OpenDiskFont ( &DefaultFontTextAttr );
 
 	if ( DefaultFontAdr )
 	{
@@ -475,32 +450,33 @@ S32 error;
 	}
 
 	// This is a rom font .. unlikely to ever fail
-	DefaultFontTextAttr.ta_Name	= "topaz.font";
+	DefaultFontTextAttr.ta_Name	 = "topaz.font";
 	DefaultFontTextAttr.ta_YSize = 11;
-	
-	DefaultFontAdr = OpenDiskFont( & DefaultFontTextAttr );
+
+	DefaultFontAdr = OpenDiskFont ( &DefaultFontTextAttr );
 
 	if ( DefaultFontAdr )
 	{
 		goto bailout;
 	}
 
-	Log_PrintF( cfg, LOGTYPE_Error, "Program: Error opening font" );
+	Log_PrintF ( cfg, LOGTYPE_Error, "Program: Error opening font" );
 
 	error = TRUE;
 
 bailout:
 
-	return( error );
+	return ( error );
 }
 
 // --
 
-static void RAGUI_CloseFont( struct Config *cfg UNUSED )
+static void
+RAGUI_CloseFont ( struct Config * cfg UNUSED )
 {
 	if ( DefaultFontAdr )
 	{
-		CloseFont( DefaultFontAdr );
+		CloseFont ( DefaultFontAdr );
 		DefaultFontAdr = NULL;
 	}
 }

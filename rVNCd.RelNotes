@@ -720,3 +720,20 @@ rVNCd v1.47 ( 20-Dec-2026 )  ## Beta version
 
 - Documented the remaining differences between the AmigaOS 3 and AmigaOS 4
   feature sets.
+
+rVNCd v1.48 ( 20-Dec-2026 )  ## Beta version
+
+- Added optional multicore screen capture on AmigaOS 4. Enable
+  Multicore Enabled on the Server page or set MulticoreEnabled = 1
+  under [SERVER], then restart the server. Single-task capture remains
+  the default.
+
+- Fixed strip comparison so changes in every byte of a pixel row mark
+  the tile dirty. Optimized pixel conversion and the packing of Raw and
+  Zlib rectangles.
+
+- Added experimental Warp3D Nova dirty-region detection for AmigaOS 4
+  Graphics v54 builds. Build with NOVA=1 and the Warp3D Nova SDK, then
+  enable Shader Region Detection or set ShaderRegionDetect = 1 under
+  [SERVER]. The default archives use CPU capture. Nova capture still
+  needs validation on supported hardware.

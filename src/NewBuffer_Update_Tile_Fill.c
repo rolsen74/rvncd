@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -10,18 +10,18 @@
 
 // --
 
-static S32 CopyPreviousTile( struct Config *cfg, const struct TileInfo *tile )
+static S32
+CopyPreviousTile ( struct Config * cfg, const struct TileInfo * tile )
 {
-U16 rect[8];
+	U16 rect[8];
 
 	// Only copy from an earlier update, using exactly the pixels sent to the client.
-	if (( cfg->NetSend_CopyLength != cfg->NetSend_EncBufferUsed )
-	||  ( cfg->NetSend_CopyFrame == cfg->NetSend_Frame )
-	||  ( tile->W != cfg->NetSend_CopyW ) || ( tile->H != cfg->NetSend_CopyH )
-	||  (( tile->X == cfg->NetSend_CopyX ) && ( tile->Y == cfg->NetSend_CopyY ))
-	||  ( memcmp( cfg->NetSend_CopyPixels, cfg->NetSend_EncBuffer, cfg->NetSend_CopyLength )))
+	if ( ( cfg->NetSend_CopyLength != cfg->NetSend_EncBufferUsed ) || ( cfg->NetSend_CopyFrame == cfg->NetSend_Frame )
+		 || ( tile->W != cfg->NetSend_CopyW ) || ( tile->H != cfg->NetSend_CopyH )
+		 || ( ( tile->X == cfg->NetSend_CopyX ) && ( tile->Y == cfg->NetSend_CopyY ) )
+		 || ( memcmp ( cfg->NetSend_CopyPixels, cfg->NetSend_EncBuffer, cfg->NetSend_CopyLength ) ) )
 	{
-		return( 0 );
+		return ( 0 );
 	}
 
 	rect[0] = tile->X;
@@ -32,40 +32,42 @@ U16 rect[8];
 	rect[5] = 1;
 	rect[6] = cfg->NetSend_CopyX;
 	rect[7] = cfg->NetSend_CopyY;
-	memcpy( cfg->NetSend_SendBuffer, rect, sizeof( rect ));
+	memcpy ( cfg->NetSend_SendBuffer, rect, sizeof ( rect ) );
 	cfg->SessionStatus.si_Pixels_Send += tile->W * tile->H;
 	cfg->SessionStatus.si_Tiles_Total++;
 	cfg->SessionStatus.si_Tiles[ENCODE_CopyRect]++;
-	return( sizeof( rect ));
+	return ( sizeof ( rect ) );
 }
 
-static void RememberTile( struct Config *cfg, const struct TileInfo *tile )
+static void
+RememberTile ( struct Config * cfg, const struct TileInfo * tile )
 {
 	if ( ! cfg->NetSend_CopyPixels )
 	{
-		cfg->NetSend_CopyPixels = mem_Alloc( cfg->NetSend_EncBufferSize );
+		cfg->NetSend_CopyPixels = mem_Alloc ( cfg->NetSend_EncBufferSize );
 		if ( ! cfg->NetSend_CopyPixels )
 		{
 			return;
 		}
 	}
 
-	memcpy( cfg->NetSend_CopyPixels, cfg->NetSend_EncBuffer, cfg->NetSend_EncBufferUsed );
+	memcpy ( cfg->NetSend_CopyPixels, cfg->NetSend_EncBuffer, cfg->NetSend_EncBufferUsed );
 	cfg->NetSend_CopyLength = cfg->NetSend_EncBufferUsed;
-	cfg->NetSend_CopyX = tile->X;
-	cfg->NetSend_CopyY = tile->Y;
-	cfg->NetSend_CopyW = tile->W;
-	cfg->NetSend_CopyH = tile->H;
-	cfg->NetSend_CopyFrame = cfg->NetSend_Frame;
+	cfg->NetSend_CopyX		= tile->X;
+	cfg->NetSend_CopyY		= tile->Y;
+	cfg->NetSend_CopyW		= tile->W;
+	cfg->NetSend_CopyH		= tile->H;
+	cfg->NetSend_CopyFrame	= cfg->NetSend_Frame;
 }
 
-S32 NewBuffer_Update_Tile_Fill( struct Config *cfg, struct UpdateNode *un, U32 tilenr, S32 hardcursor )
+S32
+NewBuffer_Update_Tile_Fill ( struct Config * cfg, struct UpdateNode * un, U32 tilenr, S32 hardcursor )
 {
-enum VNCEncoding t;
-const struct TileInfo *tile;
-S32 wholeTile;
-S32 datalen;
-S32 cnt;
+	enum VNCEncoding		t;
+	const struct TileInfo * tile;
+	S32						wholeTile;
+	S32						datalen;
+	S32						cnt;
 
 	/*
 	** Handle 1 Tile
@@ -80,15 +82,15 @@ S32 cnt;
 	// --
 	// Get Tile Buffer (in correct Pixel format)
 
-	ObtainSemaphore( & cfg->GfxRead_Screen_Sema );
+	ObtainSemaphore ( &cfg->GfxRead_Screen_Sema );
 
-	datalen = cfg->GfxRead_Encode_RenderTile( cfg, cfg->NetSend_EncBuffer, tilenr );
+	datalen = cfg->GfxRead_Encode_RenderTile ( cfg, cfg->NetSend_EncBuffer, tilenr );
 
-	ReleaseSemaphore( & cfg->GfxRead_Screen_Sema );
+	ReleaseSemaphore ( &cfg->GfxRead_Screen_Sema );
 
 	if ( datalen <= 0 )
 	{
-		SHELLBUF_PRINTF( "myNewFill: GfxRead_Encode_RenderTile error\n" );
+		SHELLBUF_PRINTF ( "myNewFill: GfxRead_Encode_RenderTile error\n" );
 		goto bailout;
 	}
 
@@ -99,34 +101,33 @@ S32 cnt;
 	if ( ! hardcursor )
 	{
 		// Draw Soft Cursor on top of Tile, if we overlap
-		NewBuffer_Cursor_Soft( cfg, cfg->NetSend_EncBuffer, tilenr );
+		NewBuffer_Cursor_Soft ( cfg, cfg->NetSend_EncBuffer, tilenr );
 	}
 
 	// --
 
-	tile = & cfg->GfxRead_Screen_TileInfoBuffer[tilenr];
-	wholeTile = ( un->un_Data.update.urm_XPos <= tile->X )
-		&& ( un->un_Data.update.urm_YPos <= tile->Y )
-		&& ( un->un_Data.update.urm_XPos + un->un_Data.update.urm_Width >= tile->X + tile->W )
-		&& ( un->un_Data.update.urm_YPos + un->un_Data.update.urm_Height >= tile->Y + tile->H );
+	tile	  = &cfg->GfxRead_Screen_TileInfoBuffer[tilenr];
+	wholeTile = ( un->un_Data.update.urm_XPos <= tile->X ) && ( un->un_Data.update.urm_YPos <= tile->Y )
+				&& ( un->un_Data.update.urm_XPos + un->un_Data.update.urm_Width >= tile->X + tile->W )
+				&& ( un->un_Data.update.urm_YPos + un->un_Data.update.urm_Height >= tile->Y + tile->H );
 
 	if ( cfg->NetSend_Encodings1[ENCODE_CopyRect] && wholeTile && un->un_Data.update.urm_Incremental )
 	{
-		datalen = CopyPreviousTile( cfg, tile );
+		datalen = CopyPreviousTile ( cfg, tile );
 		if ( datalen )
 		{
-			RememberTile( cfg, tile );
+			RememberTile ( cfg, tile );
 			goto bailout;
 		}
 	}
 
 	// An update to part of a previously remembered tile invalidates it.
 	cfg->NetSend_CopyLength = 0;
-	datalen = -1;
+	datalen					= -1;
 
-	for( cnt=0 ; cnt<ENCODE_LAST ; cnt++ )
+	for ( cnt = 0; cnt < ENCODE_LAST; cnt++ )
 	{
-		// We will loop untell datalen is positive.. 
+		// We will loop untell datalen is positive..
 		// as Raw is always enabled, this
 		// should never fail.. (if done right)
 		//
@@ -134,18 +135,18 @@ S32 cnt;
 		// negative and we just try the next one
 		//
 
-		if ( ! cfg->NetSend_Encodings2[ cnt ].Enabled )
+		if ( ! cfg->NetSend_Encodings2[cnt].Enabled )
 		{
 			continue;
 		}
 
-		t = cfg->NetSend_Encodings2[ cnt ].Type;
+		t = cfg->NetSend_Encodings2[cnt].Type;
 
-		switch( t )
+		switch ( t )
 		{
 			case ENCODE_Raw:
 			{
-				datalen = myEnc_Raw( cfg, un, tilenr );
+				datalen = myEnc_Raw ( cfg, un, tilenr );
 
 				if ( datalen <= 0 )
 				{
@@ -160,7 +161,7 @@ S32 cnt;
 			{
 				if ( cfg->cfg_Active_Settings.RRE )
 				{
-					datalen = myEnc_RRE( cfg, un, tilenr, t );
+					datalen = myEnc_RRE ( cfg, un, tilenr, t );
 				}
 				break;
 			}
@@ -171,7 +172,7 @@ S32 cnt;
 			case ENCODE_Tight:
 			case ENCODE_TightPNG:
 			{
-				datalen = myEnc_Tiled( cfg, un, tilenr, t );
+				datalen = myEnc_Tiled ( cfg, un, tilenr, t );
 				if ( datalen == -2 )
 				{
 					goto bailout;
@@ -179,12 +180,12 @@ S32 cnt;
 				break;
 			}
 
-			#ifdef HAVE_ZLIB
+#ifdef HAVE_ZLIB
 			case ENCODE_ZLib:
 			{
 				if ( cfg->cfg_Active_Settings.ZLib )
 				{
-					datalen = myEnc_ZLib( cfg, un, tilenr );
+					datalen = myEnc_ZLib ( cfg, un, tilenr );
 					if ( datalen == -2 )
 					{
 						goto bailout;
@@ -192,11 +193,11 @@ S32 cnt;
 				}
 				break;
 			}
-			#endif // HAVE_ZLIB
+#endif // HAVE_ZLIB
 
 			default:
 			{
-				SHELLBUF_PRINTF1( "Unknown Encoding : (%ld) :\n", t );
+				SHELLBUF_PRINTF1 ( "Unknown Encoding : (%ld) :\n", t );
 				break;
 			}
 		}
@@ -211,27 +212,27 @@ S32 cnt;
 	if ( datalen < 0 )
 	{
 		// One last try
-		datalen = myEnc_Raw( cfg, un, tilenr );
+		datalen = myEnc_Raw ( cfg, un, tilenr );
 	}
-	if (( datalen > 0 ) && ( wholeTile ) && ( cfg->NetSend_Encodings1[ENCODE_CopyRect] ))
+	if ( ( datalen > 0 ) && ( wholeTile ) && ( cfg->NetSend_Encodings1[ENCODE_CopyRect] ) )
 	{
-		const U8 *wire = cfg->NetSend_SendBuffer;
-		if (( wire[11] != 7 ) || ( (wire[12] >> 4) != 9 ))
+		const U8 * wire = cfg->NetSend_SendBuffer;
+		if ( ( wire[11] != 7 ) || ( ( wire[12] >> 4 ) != 9 ) )
 		{
-			RememberTile( cfg, tile );
+			RememberTile ( cfg, tile );
 		}
 	}
 
 bailout:
 
-	#ifdef DEBUG
+#ifdef DEBUG
 	if ( datalen <= 0 )
 	{
-		SHELLBUF_PRINTF( "myNewFill: error datalen %ld\n", datalen );
+		SHELLBUF_PRINTF ( "myNewFill: error datalen %ld\n", datalen );
 	}
-	#endif
+#endif
 
-	return( datalen );
+	return ( datalen );
 }
 
 // --

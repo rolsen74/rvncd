@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -10,36 +10,38 @@
 
 // --
 
-S32 List_Init( struct VNCList *l )
+S32
+List_Init ( struct VNCList * l )
 {
-S32 retval;
+	S32 retval;
 
 	retval = FALSE;
 
-	while( l )
+	while ( l )
 	{
-		memset( l, 0, sizeof( struct VNCList ));
+		memset ( l, 0, sizeof ( struct VNCList ) );
 
-		l->vl_StructID			= ID_VNCLIST;
-		l->vl_List.lh_Head		= (PTR) & l->vl_List.lh_Tail;
-		l->vl_List.lh_Tail		= (PTR) NULL;
-		l->vl_List.lh_TailPred	= (PTR) & l->vl_List.lh_Head;
+		l->vl_StructID		   = ID_VNCLIST;
+		l->vl_List.lh_Head	   = (PTR)&l->vl_List.lh_Tail;
+		l->vl_List.lh_Tail	   = (PTR)NULL;
+		l->vl_List.lh_TailPred = (PTR)&l->vl_List.lh_Head;
 
 		if ( DoVerbose > 2 )
 		{
-			SHELLBUF_PRINTF1( "Setup List %p\n", (PTR) l );
+			SHELLBUF_PRINTF1 ( "Setup List %p\n", (PTR)l );
 		}
 
 		retval = TRUE;
 		break;
 	}
 
-	return(	retval );
+	return ( retval );
 }
 
 // --
 
-void List_Free( struct VNCList *l )
+void
+List_Free ( struct VNCList * l )
 {
 	if ( ! l )
 	{
@@ -53,7 +55,7 @@ void List_Free( struct VNCList *l )
 
 	if ( l->vl_StructID != ID_VNCLIST )
 	{
-		SHELLBUF_PRINTF1( "Invalid VNC List (%p)\n", l );
+		SHELLBUF_PRINTF1 ( "Invalid VNC List (%p)\n", l );
 		return;
 	}
 
@@ -61,37 +63,37 @@ void List_Free( struct VNCList *l )
 
 	if ( DoVerbose > 2 )
 	{
-		SHELLBUF_PRINTF1( "Clear List %p\n", (PTR) l );
+		SHELLBUF_PRINTF1 ( "Clear List %p\n", (PTR)l );
 	}
 }
 
 // --
 
-PTR List_GetHead( struct VNCList *l )
+PTR
+List_GetHead ( struct VNCList * l )
 {
-PTR node = NULL;
+	PTR node = NULL;
 
 	if ( l )
 	{
-		if ( ! IsListEmpty( & l->vl_List ))
+		if ( ! IsListEmpty ( &l->vl_List ) )
 		{
 			node = l->vl_List.lh_Head;
 		}
 	}
 
-	return( node );
+	return ( node );
 }
 
 // --
 
-PTR List_GetNext( PTR nodeptr )
+PTR
+List_GetNext ( PTR nodeptr )
 {
-struct Node *np = nodeptr;
-PTR n;
+	struct Node * np = nodeptr;
+	PTR			  n;
 
-	if (( np )
-	&&	( np->ln_Succ )
-	&&	( np->ln_Succ->ln_Succ ))
+	if ( ( np ) && ( np->ln_Succ ) && ( np->ln_Succ->ln_Succ ) )
 	{
 		n = np->ln_Succ;
 	}
@@ -100,19 +102,18 @@ PTR n;
 		n = NULL;
 	}
 
-	return( n );
+	return ( n );
 }
 
 // --
 
-PTR List_GetPrev( PTR nodeptr )
+PTR
+List_GetPrev ( PTR nodeptr )
 {
-struct Node *np = nodeptr;
-PTR n;
+	struct Node * np = nodeptr;
+	PTR			  n;
 
-	if (( np )
-	&&	( np->ln_Pred )
-	&&	( np->ln_Pred->ln_Pred ))
+	if ( ( np ) && ( np->ln_Pred ) && ( np->ln_Pred->ln_Pred ) )
 	{
 		n = np->ln_Pred;
 	}
@@ -121,34 +122,36 @@ PTR n;
 		n = NULL;
 	}
 
-	return( n );
+	return ( n );
 }
 
 // --
 
-void List_AddTail( struct VNCList *l, PTR node )
+void
+List_AddTail ( struct VNCList * l, PTR node )
 {
-	if (( ! l ) || ( ! node ))
+	if ( ( ! l ) || ( ! node ) )
 	{
 		return;
 	}
 
 	if ( l->vl_StructID != ID_VNCLIST )
 	{
-		SHELLBUF_PRINTF1( "Invalid VNC List (%p)\n", l );
+		SHELLBUF_PRINTF1 ( "Invalid VNC List (%p)\n", l );
 		return;
 	}
 
-	AddTail( & l->vl_List, node );
+	AddTail ( &l->vl_List, node );
 
 	l->vl_Entries++;
 }
 
 // --
 
-PTR List_RemHead( struct VNCList *l )
+PTR
+List_RemHead ( struct VNCList * l )
 {
-PTR node;
+	PTR node;
 
 	node = NULL;
 
@@ -159,11 +162,11 @@ PTR node;
 
 	if ( l->vl_StructID != ID_VNCLIST )
 	{
-		SHELLBUF_PRINTF1( "Invalid VNC List (%p)\n", l );
+		SHELLBUF_PRINTF1 ( "Invalid VNC List (%p)\n", l );
 		goto bailout;
 	}
 
-	node = RemHead( & l->vl_List );
+	node = RemHead ( &l->vl_List );
 
 	if ( node )
 	{
@@ -174,27 +177,28 @@ PTR node;
 		l->vl_Entries = 0;
 	}
 
-	bailout:
+bailout:
 
-	return( node );
+	return ( node );
 }
 
 // --
 
-void List_Insert( struct VNCList *l, PTR n1, PTR n2 )
+void
+List_Insert ( struct VNCList * l, PTR n1, PTR n2 )
 {
-	if (( ! l ) || ( ! n1 ) || ( ! n2 ))
+	if ( ( ! l ) || ( ! n1 ) || ( ! n2 ) )
 	{
 		return;
 	}
 
 	if ( l->vl_StructID != ID_VNCLIST )
 	{
-		SHELLBUF_PRINTF1( "Invalid VNC List (%p)\n", l );
+		SHELLBUF_PRINTF1 ( "Invalid VNC List (%p)\n", l );
 		return;
 	}
 
-	Insert( & l->vl_List, n1, n2 );
+	Insert ( &l->vl_List, n1, n2 );
 
 	l->vl_Entries++;
 }

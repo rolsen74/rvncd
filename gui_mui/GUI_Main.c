@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -10,61 +10,46 @@
 
 // --
 
-Object *Main_Win;
-static Object *StatusList;
-static Object *PageList;
-static Object *PagePage;
-static Object *StatList;
-Object *btn_Server_Off;
-Object *btn_Server_On;
+Object *		Main_Win;
+static Object * StatusList;
+static Object * PageList;
+static Object * PagePage;
+static Object * StatList;
+Object *		btn_Server_Off;
+Object *		btn_Server_On;
 
 // --
 
-static const STR NeededLibs[] =
-{
-	"NList.mcc",
-	NULL
-};
+static const STR NeededLibs[] = { "NList.mcc", NULL };
 
-static const STR PageTitles[] =
-{
-	"Main",
-	"Program",
-	"Actions",
-	"Screen",
-	"Server",
-	"Server Stats",
-	"Log",
-	"Mouse",
-	"Protocols",
-	"IP List",
-	NULL
-};
+static const STR PageTitles[]
+	= { "Main", "Program", "Actions", "Screen", "Server", "Server Stats", "Log", "Mouse", "Protocols", "IP List", NULL };
 
 // --
 
-Object *GUI_Main_01_Main_Page( struct Config *cfg );
-Object *GUI_Main_02_Program_Page( struct Config *cfg );
-Object *GUI_Main_03_Action_Page( struct Config *cfg );
-Object *GUI_Main_04_Screen_Page( struct Config *cfg );
-Object *GUI_Main_05_Server_Page( struct Config *cfg );
-Object *GUI_Main_06_ServerStat_Page( struct Config *cfg );
-Object *GUI_Main_07_Log_Page( struct Config *cfg );
-Object *GUI_Main_08_Mouse_Page( struct Config *cfg );
-Object *GUI_Main_09_Protocol_Page( struct Config *cfg );
-Object *GUI_Main_10_IPs_Page( struct Config *cfg );
+Object * GUI_Main_01_Main_Page ( struct Config * cfg );
+Object * GUI_Main_02_Program_Page ( struct Config * cfg );
+Object * GUI_Main_03_Action_Page ( struct Config * cfg );
+Object * GUI_Main_04_Screen_Page ( struct Config * cfg );
+Object * GUI_Main_05_Server_Page ( struct Config * cfg );
+Object * GUI_Main_06_ServerStat_Page ( struct Config * cfg );
+Object * GUI_Main_07_Log_Page ( struct Config * cfg );
+Object * GUI_Main_08_Mouse_Page ( struct Config * cfg );
+Object * GUI_Main_09_Protocol_Page ( struct Config * cfg );
+Object * GUI_Main_10_IPs_Page ( struct Config * cfg );
 
 // --
 
-S32 MUIGUI_OpenMainWindow( struct Config *cfg )
+S32
+MUIGUI_OpenMainWindow ( struct Config * cfg )
 {
-S32 error;
+	S32 error;
 
 	// --
 
 	if ( DoVerbose > 2 )
 	{
-		SHELLBUF_PRINTF( "MUIGUI_OpenMainWindow\n" );
+		SHELLBUF_PRINTF ( "MUIGUI_OpenMainWindow\n" );
 	}
 
 	// --
@@ -73,7 +58,7 @@ S32 error;
 
 	if ( Main_Win )
 	{
-		set( Main_Win, MUIA_Window_Open, TRUE );
+		set ( Main_Win, MUIA_Window_Open, TRUE );
 		error = TRUE;
 		goto bailout;
 	}
@@ -158,19 +143,19 @@ S32 error;
 
 	if ( ! Main_Win )
 	{
-		SHELLBUF_PRINTF( "Error creating Main_Win object\n" );
+		SHELLBUF_PRINTF ( "Error creating Main_Win object\n" );
 		PTR base;
 
 		// -- Check for library, and tell user if missing
-		for( U32 cnt=0 ; NeededLibs[cnt] ; cnt++ )
+		for ( U32 cnt = 0; NeededLibs[cnt]; cnt++ )
 		{
-			if (( base = OpenLibrary( NeededLibs[cnt], 0 )))
+			if ( ( base = OpenLibrary ( NeededLibs[cnt], 0 ) ) )
 			{
-				CloseLibrary( base );
+				CloseLibrary ( base );
 			}
 			else
 			{
-				SHELLBUF_PRINTF1( "Missing '%s'\n", NeededLibs[cnt] );
+				SHELLBUF_PRINTF1 ( "Missing '%s'\n", NeededLibs[cnt] );
 			}
 		}
 
@@ -205,13 +190,14 @@ bailout:
 
 // --
 
-void MUIGUI_CloseMainWindow( struct Config *cfg UNUSED )
+void
+MUIGUI_CloseMainWindow ( struct Config * cfg UNUSED )
 {
 	// --
 
 	if ( DoVerbose > 2 )
 	{
-		SHELLBUF_PRINTF( "MUIGUI_CloseMainWindow\n" );
+		SHELLBUF_PRINTF ( "MUIGUI_CloseMainWindow\n" );
 	}
 
 	// --

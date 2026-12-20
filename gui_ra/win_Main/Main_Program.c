@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -10,9 +10,10 @@
 
 // --
 
-Object *Page_Program( struct Config *cfg UNUSED )
+Object *
+Page_Program ( struct Config * cfg UNUSED )
 {
-Object *o;
+	Object * o;
 
 	o = NewObject( LayoutClass, NULL,
 		LAYOUT_Orientation,					LAYOUT_ORIENT_VERT,
@@ -73,9 +74,9 @@ Object *o;
 				GA_ID,						GID_Program_Disable_ARexx,
 				GA_RelVerify,				TRUE,
 				GA_Selected,				( cfg->cfg_Program_DisableARexx ) ? 1 : 0,
-				#ifndef HAVE_AREXX
+#ifndef HAVE_AREXX
 				GA_Disabled,				TRUE,
-				#endif
+#endif
 			End,
 			CHILD_Label,					NewObject( LabelClass, NULL,
 				LABEL_Text,					"Disable ARexx",
@@ -85,9 +86,9 @@ Object *o;
 				GA_ID,						GID_Program_Disable_CxBroker,
 				GA_RelVerify,				TRUE,
 				GA_Selected,				( cfg->cfg_Program_DisableCxBroker ) ? 1 : 0,
-				#ifndef HAVE_CXBROKER
+#ifndef HAVE_CXBROKER
 				GA_Disabled,				TRUE,
-				#endif
+#endif
 			End,
 			CHILD_Label,					NewObject( LabelClass, NULL,
 				LABEL_Text,					"Disable CxBroker",
@@ -112,39 +113,38 @@ Object *o;
 
 // --
 
-void GUIFunc_AutoStart( struct Config *cfg )
+void
+GUIFunc_AutoStart ( struct Config * cfg )
 {
-U32 val;
-	
+	U32 val;
+
 	val = 0;
 
-	GetAttrs( GUIObjects[ GID_Program_AutoStart ],
-		GA_Selected, & val,
-		TAG_END
-	);
+	GetAttrs ( GUIObjects[GID_Program_AutoStart], GA_Selected, &val, TAG_END );
 
-	cfg->AutoStart = ( val ) ? 1 : 0 ;
+	cfg->AutoStart = ( val ) ? 1 : 0;
 
 	// --
 	if ( ActiveGUI.Check_Settings )
 	{
-		#ifdef DEBUG
-		ActiveGUI.Check_Settings( cfg, __FILE__, __LINE__ );
-		#else
-		ActiveGUI.Check_Settings( cfg );
-		#endif
+#ifdef DEBUG
+		ActiveGUI.Check_Settings ( cfg, __FILE__, __LINE__ );
+#else
+		ActiveGUI.Check_Settings ( cfg );
+#endif
 	}
 }
 
 // --
 
-void GUIFunc_Verbose( struct Config *cfg UNUSED )
+void
+GUIFunc_Verbose ( struct Config * cfg UNUSED )
 {
-U32 val;
-	
+	U32 val;
+
 	val = 0;
 
-	#if 0
+#if 0
 
 	GetAttrs( GUIObjects[ GID_Program_Verbose ],
 		GA_Selected, & val,
@@ -153,81 +153,70 @@ U32 val;
 
 	DoVerbose = ( val ) ? 1 : 0 ;
 
-	#else
+#else
 
-	GetAttrs( GUIObjects[ GID_Program_Verbose ],
-		CHOOSER_Selected, & val,
-		TAG_END
-	);
+	GetAttrs ( GUIObjects[GID_Program_Verbose], CHOOSER_Selected, &val, TAG_END );
 
-	if (( DoVerbose >= 0 ) && ( DoVerbose <= 3 ))
+	if ( ( DoVerbose >= 0 ) && ( DoVerbose <= 3 ) )
 	{
 		DoVerbose = val;
 	}
 
-	#endif
+#endif
 }
 
 // --
 
-void GUIFunc_ARexx( struct Config *cfg )
+void
+GUIFunc_ARexx ( struct Config * cfg )
 {
-U32 val;
-	
+	U32 val;
+
 	val = 0;
 
-	GetAttrs( GUIObjects[ GID_Program_Disable_ARexx ],
-		GA_Selected, & val,
-		TAG_END
-	);
+	GetAttrs ( GUIObjects[GID_Program_Disable_ARexx], GA_Selected, &val, TAG_END );
 
-	cfg->cfg_Program_DisableARexx = ( val ) ? 1 : 0 ;
+	cfg->cfg_Program_DisableARexx = ( val ) ? 1 : 0;
 }
 
 // --
 
-void GUIFunc_Broker( struct Config *cfg )
+void
+GUIFunc_Broker ( struct Config * cfg )
 {
-U32 val;
-	
+	U32 val;
+
 	val = 0;
 
-	GetAttrs( GUIObjects[ GID_Program_Disable_CxBroker ],
-		GA_Selected, & val,
-		TAG_END
-	);
+	GetAttrs ( GUIObjects[GID_Program_Disable_CxBroker], GA_Selected, &val, TAG_END );
 
-	cfg->cfg_Program_DisableCxBroker = ( val ) ? 1 : 0 ;
+	cfg->cfg_Program_DisableCxBroker = ( val ) ? 1 : 0;
 }
 
 // --
 
-void GUIFunc_GUI( struct Config *cfg )
+void
+GUIFunc_GUI ( struct Config * cfg )
 {
-U32 val;
-	
+	U32 val;
+
 	val = 0;
 
-	GetAttrs( GUIObjects[ GID_Program_Disable_GUI ],
-		GA_Selected, & val,
-		TAG_END
-	);
+	GetAttrs ( GUIObjects[GID_Program_Disable_GUI], GA_Selected, &val, TAG_END );
 
-	cfg->cfg_Program_DisableGUI = ( val ) ? 1 : 0 ;
+	cfg->cfg_Program_DisableGUI = ( val ) ? 1 : 0;
 }
 
 // --
 
-void GUIFunc_ProgramWinStat( struct Config *cfg )
+void
+GUIFunc_ProgramWinStat ( struct Config * cfg )
 {
-U32 val;
-	
+	U32 val;
+
 	val = 0;
 
-	GetAttrs( GUIObjects[ GID_Program_WinStat ],
-		CHOOSER_Selected, & val,
-		TAG_END
-	);
+	GetAttrs ( GUIObjects[GID_Program_WinStat], CHOOSER_Selected, &val, TAG_END );
 
 	cfg->MainWinState = val;
 }

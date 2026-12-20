@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -10,60 +10,52 @@
 
 // --
 
-static struct VNCList		EncodingsListHeader;
-static struct VNCList		EncodingListHeader;
+static struct VNCList EncodingsListHeader;
+static struct VNCList EncodingListHeader;
 
-Object *Encodings_GUIObjects[GID_LAST];
+Object * Encodings_GUIObjects[GID_LAST];
 
-static struct TextFont *	DefaultFontAdr		= NULL;
-static struct TextAttr		DefaultFontTextAttr;
+static struct TextFont * DefaultFontAdr = NULL;
+static struct TextAttr	 DefaultFontTextAttr;
 
 // --
 
-static struct ColumnInfo EncodingColumnInfo[] =
+static struct ColumnInfo EncodingColumnInfo[] = { { 80, "Code", 0 }, { 80, "Description", 0 }, { -1, (PTR)-1, -1 } };
+
+// --
+
+static S32	RAGUI_OpenFont ( struct Config * cfg );
+static void RAGUI_CloseFont ( struct Config * cfg );
+
+// --
+
+void VARARGS68K
+Encodings_SetTags ( struct Config * cfg, PTR object, ... )
 {
-	{ 80, "Code", 0 },
-	{ 80, "Description", 0 },
-	{ -1, (PTR) -1, -1 }
-};
+	va_list ap;
 
-// --
-
-static S32 RAGUI_OpenFont( struct Config *cfg );
-static void RAGUI_CloseFont( struct Config *cfg );
-
-// --
-
-void VARARGS68K Encodings_SetTags( struct Config *cfg, PTR object, ... )
-{
-va_list ap;
-
-	va_start( ap, object );
+	va_start ( ap, object );
 
 	// Not sure the WinAdr check is needed
 	if ( cfg->cfg_WinData[WIN_Encodings].WindowAdr )
 	{
-		SetPageGadgetAttrsA( 
-			object,
-			GUIObjects[ GID_Root ],
-			cfg->cfg_WinData[WIN_Encodings].WindowAdr,
-			NULL,
-			va_getlinearva( ap, PTR )
-		);
+		SetPageGadgetAttrsA ( object, GUIObjects[GID_Root], cfg->cfg_WinData[WIN_Encodings].WindowAdr, NULL,
+							  va_getlinearva ( ap, PTR ) );
 	}
 	else
 	{
-		SetAttrsA( object, va_getlinearva( ap, PTR ));
+		SetAttrsA ( object, va_getlinearva ( ap, PTR ) );
 	}
 
-	va_end( ap );
+	va_end ( ap );
 }
 
 // --
 
-Object *Page_Encodings( struct Config *cfg UNUSED )
+Object *
+Page_Encodings ( struct Config * cfg UNUSED )
 {
-Object *o;
+	Object * o;
 
 	o = NewObject( LayoutClass, NULL,
 
@@ -83,11 +75,10 @@ Object *o;
 
 	if ( o )
 	{
-
-//		RefreshSetGadgetAttrs( (PTR) o, cfg_WinData[WIN_Encodings].WindowAdr, NULL,
-//			LISTBROWSER_Position, LBP_TOP,
-//			TAG_END
-//		);
+		//		RefreshSetGadgetAttrs( (PTR) o, cfg_WinData[WIN_Encodings].WindowAdr, NULL,
+		//			LISTBROWSER_Position, LBP_TOP,
+		//			TAG_END
+		//		);
 
 	}
 
@@ -96,7 +87,8 @@ Object *o;
 
 // --
 
-void RAGUI_BusyEncodingsWindow( struct Config *cfg, S32 val )
+void
+RAGUI_BusyEncodingsWindow ( struct Config * cfg, S32 val )
 {
 	if ( val )
 	{
@@ -104,24 +96,18 @@ void RAGUI_BusyEncodingsWindow( struct Config *cfg, S32 val )
 
 		if ( cfg->cfg_WinData[WIN_Encodings].Busy == 1 )
 		{
-			mySetTags( cfg, GUIObjects[ GID_Window ],
-				WA_BusyPointer, TRUE,
-				TAG_END
-			);
+			mySetTags ( cfg, GUIObjects[GID_Window], WA_BusyPointer, TRUE, TAG_END );
 		}
 	}
 	else
 	{
 		if ( cfg->cfg_WinData[WIN_Encodings].Busy > 0 )
 		{
-			 cfg->cfg_WinData[WIN_Encodings].Busy--;
+			cfg->cfg_WinData[WIN_Encodings].Busy--;
 
 			if ( cfg->cfg_WinData[WIN_Encodings].Busy == 0 )
 			{
-				mySetTags( cfg, GUIObjects[ GID_Window ],
-					WA_BusyPointer, FALSE,
-					TAG_END
-				);
+				mySetTags ( cfg, GUIObjects[GID_Window], WA_BusyPointer, FALSE, TAG_END );
 			}
 		}
 	}
@@ -129,12 +115,13 @@ void RAGUI_BusyEncodingsWindow( struct Config *cfg, S32 val )
 
 // --
 
-S32 RAGUI_OpenEncodingsWindow( struct Config *cfg UNUSED )
+S32
+RAGUI_OpenEncodingsWindow ( struct Config * cfg UNUSED )
 {
-//struct ColumnInfo *ci;
-//struct CommandEncodings *ck;
-S32 error;
-//S32 pos;
+	// struct ColumnInfo *ci;
+	// struct CommandEncodings *ck;
+	S32 error;
+	// S32 pos;
 
 	// --
 
@@ -142,40 +129,40 @@ S32 error;
 
 	if ( cfg->cfg_Program_DisableGUI )
 	{
-		Log_PrintF( cfg, LOGTYPE_Warning, "Program: GUI Disabled can't open" );
+		Log_PrintF ( cfg, LOGTYPE_Warning, "Program: GUI Disabled can't open" );
 		goto bailout;
 	}
 
-	if ( GUIObjects[ GID_Window ] )
+	if ( GUIObjects[GID_Window] )
 	{
 		if ( cfg->cfg_WinData[WIN_Encodings].WindowAdr == NULL )
 		{
 			if ( cfg->cfg_WinData[WIN_Encodings].Status == WINSTAT_Open )
 			{
-				cfg->cfg_WinData[WIN_Encodings].WindowAdr = (PTR) IDoMethod( GUIObjects[ GID_Window ], WM_OPEN, NULL );
+				cfg->cfg_WinData[WIN_Encodings].WindowAdr = (PTR)IDoMethod ( GUIObjects[GID_Window], WM_OPEN, NULL );
 
 				if ( cfg->cfg_WinData[WIN_Encodings].WindowAdr )
 				{
-					myGUI_EncodingMessage( cfg, ActiveEncoding );
+					myGUI_EncodingMessage ( cfg, ActiveEncoding );
 				}
 			}
 		}
 		else
 		{
-			WindowToFront( cfg->cfg_WinData[WIN_Encodings].WindowAdr );
-			ActivateWindow( cfg->cfg_WinData[WIN_Encodings].WindowAdr );
+			WindowToFront ( cfg->cfg_WinData[WIN_Encodings].WindowAdr );
+			ActivateWindow ( cfg->cfg_WinData[WIN_Encodings].WindowAdr );
 		}
 		goto bailout;
 	}
 
-	List_Init( & EncodingsListHeader );
-	List_Init( & EncodingListHeader );
+	List_Init ( &EncodingsListHeader );
+	List_Init ( &EncodingListHeader );
 
 	error = TRUE;
 
 	// --
 
-	if ( RAGUI_OpenFont( cfg ))
+	if ( RAGUI_OpenFont ( cfg ) )
 	{
 		goto bailout;
 	}
@@ -226,7 +213,7 @@ S32 error;
 
 	if ( ! GUIObjects[ GID_Window ] )
 	{
-		Log_PrintF( cfg, LOGTYPE_Error, "Program: Error creating Encodings GUI Object" );
+		Log_PrintF ( cfg, LOGTYPE_Error, "Program: Error creating Encodings GUI Object" );
 		goto bailout;
 	}
 
@@ -234,18 +221,18 @@ S32 error;
 
 	if ( cfg->cfg_WinData[WIN_Encodings].Status == WINSTAT_Open )
 	{
-		cfg->cfg_WinData[WIN_Encodings].WindowAdr = (PTR) IDoMethod( GUIObjects[ GID_Window ], WM_OPEN, NULL );
+		cfg->cfg_WinData[WIN_Encodings].WindowAdr = (PTR)IDoMethod ( GUIObjects[GID_Window], WM_OPEN, NULL );
 
 		if ( cfg->cfg_WinData[WIN_Encodings].WindowAdr == NULL )
 		{
 			goto bailout;
 		}
 
-		myGUI_EncodingMessage( cfg, ActiveEncoding );
+		myGUI_EncodingMessage ( cfg, ActiveEncoding );
 	}
 	else
 	{
-		if ( IDoMethod( GUIObjects[ GID_Window ], WM_ICONIFY, NULL ) == 0 )
+		if ( IDoMethod ( GUIObjects[GID_Window], WM_ICONIFY, NULL ) == 0 )
 		{
 			goto bailout;
 		}
@@ -260,11 +247,12 @@ bailout:
 
 // --
 
-void RAGUI_CloseEncodingsWindow( struct Config *cfg )
+void
+RAGUI_CloseEncodingsWindow ( struct Config * cfg )
 {
-struct Window *win;
+	struct Window * win;
 
-	if ( ! GUIObjects[ GID_Window ] )
+	if ( ! GUIObjects[GID_Window] )
 	{
 		goto bailout;
 	}
@@ -273,17 +261,17 @@ struct Window *win;
 
 	if ( win )
 	{
-		cfg->cfg_WinData[WIN_Encodings].XPos = win->LeftEdge;
-		cfg->cfg_WinData[WIN_Encodings].YPos = win->TopEdge;
-		cfg->cfg_WinData[WIN_Encodings].Width = win->Width - win->BorderLeft - win->BorderRight;
+		cfg->cfg_WinData[WIN_Encodings].XPos   = win->LeftEdge;
+		cfg->cfg_WinData[WIN_Encodings].YPos   = win->TopEdge;
+		cfg->cfg_WinData[WIN_Encodings].Width  = win->Width - win->BorderLeft - win->BorderRight;
 		cfg->cfg_WinData[WIN_Encodings].Height = win->Height - win->BorderTop - win->BorderBottom;
 	}
 
-	DisposeObject( GUIObjects[ GID_Window ] );
-	GUIObjects[ GID_Window ] = NULL;
+	DisposeObject ( GUIObjects[GID_Window] );
+	GUIObjects[GID_Window]					  = NULL;
 	cfg->cfg_WinData[WIN_Encodings].WindowAdr = NULL;
 
-	RAGUI_CloseFont( cfg );
+	RAGUI_CloseFont ( cfg );
 
 bailout:
 
@@ -292,18 +280,18 @@ bailout:
 
 // --
 
-
-void RAGUI_HandleEncodingsWindow( struct Config *cfg )
+void
+RAGUI_HandleEncodingsWindow ( struct Config * cfg )
 {
-U32 result;
-U16 code;
-S32 theend;
+	U32 result;
+	U16 code;
+	S32 theend;
 
-    theend = FALSE;
+	theend = FALSE;
 
-	while(( result = IDoMethod( GUIObjects[ GID_Window ], WM_HANDLEINPUT, &code )) != WMHI_LASTMSG )
+	while ( ( result = IDoMethod ( GUIObjects[GID_Window], WM_HANDLEINPUT, &code ) ) != WMHI_LASTMSG )
 	{
-		switch( result & WMHI_CLASSMASK )
+		switch ( result & WMHI_CLASSMASK )
 		{
 			case WMHI_CLOSEWINDOW:
 			{
@@ -314,7 +302,7 @@ S32 theend;
 			case WMHI_ICONIFY:
 			{
 				cfg->cfg_WinData[WIN_Encodings].Status = WINSTAT_Iconifyed;
-				if ( IDoMethod( GUIObjects[ GID_Window ], WM_ICONIFY, NULL ))
+				if ( IDoMethod ( GUIObjects[GID_Window], WM_ICONIFY, NULL ) )
 				{
 					cfg->cfg_WinData[WIN_Encodings].WindowAdr = NULL;
 				}
@@ -323,14 +311,14 @@ S32 theend;
 
 			case WMHI_UNICONIFY:
 			{
-				cfg->cfg_WinData[WIN_Encodings].Status = WINSTAT_Open;
-				cfg->cfg_WinData[WIN_Encodings].WindowAdr = (PTR) IDoMethod( GUIObjects[ GID_Window ], WM_OPEN, NULL );
+				cfg->cfg_WinData[WIN_Encodings].Status	  = WINSTAT_Open;
+				cfg->cfg_WinData[WIN_Encodings].WindowAdr = (PTR)IDoMethod ( GUIObjects[GID_Window], WM_OPEN, NULL );
 				break;
 			}
 
 			case WMHI_RAWKEY:
 			{
-				switch( result & WMHI_KEYMASK )
+				switch ( result & WMHI_KEYMASK )
 				{
 					case 0x45: // ESC
 					{
@@ -348,7 +336,7 @@ S32 theend;
 
 			case WMHI_GADGETUP:
 			{
-				switch( result & WMHI_GADGETMASK )
+				switch ( result & WMHI_GADGETMASK )
 				{
 					default:
 					{
@@ -367,99 +355,124 @@ S32 theend;
 	if ( theend )
 	{
 		cfg->cfg_WinData[WIN_Encodings].Status = WINSTAT_Close;
-		RAGUI_CloseEncodingsWindow( cfg );
+		RAGUI_CloseEncodingsWindow ( cfg );
 	}
 }
 
 // --
 
-void myGUI_EncodingMessage( struct Config *cfg UNUSED, struct CommandEncoding *msg )
+void
+myGUI_EncodingMessage ( struct Config * cfg UNUSED, struct CommandEncoding * msg )
 {
-STR str;
-char buffer[64];
-S32 cnt;
-PTR n;
+	STR	 str;
+	char buffer[64];
+	S32	 cnt;
+	PTR	 n;
 
 	if ( ! msg )
 	{
 		return;
 	}
 
-	if ( ! GUIObjects[ GID_Window ] )
+	if ( ! GUIObjects[GID_Window] )
 	{
 		return;
 	}
 
-	mySetTags( cfg, GUIObjects[ GID_Encoding_Listview ],
-		LISTBROWSER_Labels,	NULL,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Encoding_Listview], LISTBROWSER_Labels, NULL, TAG_END );
 
-	while(( n = List_RemHead( & EncodingListHeader )))
+	while ( ( n = List_RemHead ( &EncodingListHeader ) ) )
 	{
-		FreeListBrowserNode( n );
+		FreeListBrowserNode ( n );
 	}
 
-	for( cnt=0 ; cnt<msg->ce_Encodings ; cnt++ )
+	for ( cnt = 0; cnt < msg->ce_Encodings; cnt++ )
 	{
-		sprintf( buffer, "%08" PRIX32, msg->ce_Data[cnt] );
+		sprintf ( buffer, "%08" PRIX32, msg->ce_Data[cnt] );
 
-		switch( msg->ce_Data[cnt] )
+		switch ( msg->ce_Data[cnt] )
 		{
-			case 0:				str = "Raw"; break;
-			case 1:				str = "CopyRect"; break;
-			case 2:				str = "RRE"; break;
-			case 4:				str = "CoRRE"; break;
-			case 5:				str = "Hextile"; break;
-			case 6:				str = "ZLib"; break;
-			case RFB_Tight:			str = "Tight"; break;
-			case RFB_TightPNG:		str = "Tight PNG"; break;
-			case RFB_TightNoZlib:	str = "Tight Without Zlib"; break;
-			case 8:				str = "Ultra"; break;
-			case 9:				str = "ZLibHex"; break;
-			case 15:			str = "TRLE"; break;
-			case 16:			str = "ZRLE"; break;
-			case 17:			str = "ZYWRLE"; break;
-			case 0xFFFFFF11:	str = "RichCursor"; break;
-			case 0xFFFFFF18:	str = "MousePos"; break;
-			case 0xFFFFFF21:	str = "NewFBSize"; break;
-			default:			str = ""; break;
+			case 0:
+				str = "Raw";
+				break;
+			case 1:
+				str = "CopyRect";
+				break;
+			case 2:
+				str = "RRE";
+				break;
+			case 4:
+				str = "CoRRE";
+				break;
+			case 5:
+				str = "Hextile";
+				break;
+			case 6:
+				str = "ZLib";
+				break;
+			case RFB_Tight:
+				str = "Tight";
+				break;
+			case RFB_TightPNG:
+				str = "Tight PNG";
+				break;
+			case RFB_TightNoZlib:
+				str = "Tight Without Zlib";
+				break;
+			case 8:
+				str = "Ultra";
+				break;
+			case 9:
+				str = "ZLibHex";
+				break;
+			case 15:
+				str = "TRLE";
+				break;
+			case 16:
+				str = "ZRLE";
+				break;
+			case 17:
+				str = "ZYWRLE";
+				break;
+			case 0xFFFFFF11:
+				str = "RichCursor";
+				break;
+			case 0xFFFFFF18:
+				str = "MousePos";
+				break;
+			case 0xFFFFFF21:
+				str = "NewFBSize";
+				break;
+			default:
+				str = "";
+				break;
 		}
 
-		if (( n = AllocListBrowserNode( 2,
-			LBNA_Column, 0,
-				LBNCA_CopyText, TRUE,
-				LBNCA_Text, buffer,
-			LBNA_Column, 1,
-				LBNCA_CopyText, FALSE,
-				LBNCA_Text, str,
-			TAG_END )))
+		if ( ( n = AllocListBrowserNode ( 2, LBNA_Column, 0, LBNCA_CopyText, TRUE, LBNCA_Text, buffer, LBNA_Column, 1,
+										  LBNCA_CopyText, FALSE, LBNCA_Text, str, TAG_END ) ) )
 		{
-			List_AddTail( & EncodingListHeader, n );
+			List_AddTail ( &EncodingListHeader, n );
 		}
 	}
 
-	mySetTags( cfg, GUIObjects[ GID_Encoding_Listview ],
-		LISTBROWSER_Labels,	& EncodingListHeader.vl_List,
-//		LISTBROWSER_Position, LBP_BOTTOM,
-		LISTBROWSER_AutoFit, TRUE,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Encoding_Listview], LISTBROWSER_Labels, &EncodingListHeader.vl_List,
+				//		LISTBROWSER_Position, LBP_BOTTOM,
+				LISTBROWSER_AutoFit, TRUE, TAG_END );
 }
 
 // --
 
-
-static S32 RAGUI_OpenFont( struct Config *cfg )
+static S32
+RAGUI_OpenFont ( struct Config * cfg )
 {
-S32 error;
+	S32 error;
 
 	error = FALSE;
 
-	DefaultFontTextAttr.ta_Name	= "DejaVu Sans Mono.font";
+	DefaultFontTextAttr.ta_Name	 = "DejaVu Sans Mono.font";
 	DefaultFontTextAttr.ta_YSize = 16;
 
-	DefaultFontAdr = OpenDiskFont( & DefaultFontTextAttr );
+	DefaultFontAdr = OpenDiskFont ( &DefaultFontTextAttr );
 
 	if ( DefaultFontAdr )
 	{
@@ -467,32 +480,33 @@ S32 error;
 	}
 
 	// This is a rom font .. unlikely to ever fail
-	DefaultFontTextAttr.ta_Name	= "topaz.font";
+	DefaultFontTextAttr.ta_Name	 = "topaz.font";
 	DefaultFontTextAttr.ta_YSize = 11;
-	
-	DefaultFontAdr = OpenDiskFont( & DefaultFontTextAttr );
+
+	DefaultFontAdr = OpenDiskFont ( &DefaultFontTextAttr );
 
 	if ( DefaultFontAdr )
 	{
 		goto bailout;
 	}
 
-	Log_PrintF( cfg, LOGTYPE_Error, "Program: Error opening font" );
+	Log_PrintF ( cfg, LOGTYPE_Error, "Program: Error opening font" );
 
 	error = TRUE;
 
 bailout:
 
-	return( error );
+	return ( error );
 }
 
 // --
 
-static void RAGUI_CloseFont( struct Config *cfg UNUSED )
+static void
+RAGUI_CloseFont ( struct Config * cfg UNUSED )
 {
 	if ( DefaultFontAdr )
 	{
-		CloseFont( DefaultFontAdr );
+		CloseFont ( DefaultFontAdr );
 		DefaultFontAdr = NULL;
 	}
 }

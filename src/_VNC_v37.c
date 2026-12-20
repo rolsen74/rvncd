@@ -1,6 +1,6 @@
 
 /*
- * Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+ * Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
  *
  * This software is released under the GNU General Public License, version 3.
  * For the full text of the license, please visit:
@@ -140,7 +140,7 @@ VNC_HandleCmds_37 ( struct Config * cfg )
 
 #ifdef _AOS4_
 		case RFB_ULTRA_FILE_TRANSFER:
-			stat = RVNCUltraFileRead(cfg);
+			stat = RVNCUltraFileRead ( cfg );
 			break;
 #endif
 

@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -10,54 +10,48 @@
 
 // --
 
-void myGUI_SessionRefresh( struct Config *cfg );
+void myGUI_SessionRefresh ( struct Config * cfg );
 
 // --
 
-Object *Session_GUIObjects[GID_LAST];
+Object * Session_GUIObjects[GID_LAST];
 
 // --
 
-void VARARGS68K Session_SetTags( struct Config *cfg, PTR object, ... )
+void VARARGS68K
+Session_SetTags ( struct Config * cfg, PTR object, ... )
 {
-va_list ap;
+	va_list ap;
 
-	va_start( ap, object );
+	va_start ( ap, object );
 
 	// Not sure the WinAdr check is needed
 	if ( cfg->cfg_WinData[WIN_Session].WindowAdr )
 	{
-		SetPageGadgetAttrsA( 
-			object,
-			GUIObjects[ GID_Root ],
-			cfg->cfg_WinData[WIN_Session].WindowAdr,
-			NULL,
-			va_getlinearva( ap, PTR )
-		);
+		SetPageGadgetAttrsA ( object, GUIObjects[GID_Root], cfg->cfg_WinData[WIN_Session].WindowAdr, NULL,
+							  va_getlinearva ( ap, PTR ) );
 	}
 	else
 	{
-		SetAttrsA( object, va_getlinearva( ap, PTR ));
+		SetAttrsA ( object, va_getlinearva ( ap, PTR ) );
 	}
 
-	va_end( ap );
+	va_end ( ap );
 }
 
 // --
 
-
-
-#define TILE_STAT_FIELD(id, label) \
+#define TILE_STAT_FIELD( id, label )                                                                                            \
 	LAYOUT_AddChild, GUIObjects[id] = NewObject( ButtonClass, NULL, \
 		GA_ReadOnly, TRUE, BUTTON_BevelStyle, BVS_THIN, End, \
 	CHILD_Label, NewObject( LabelClass, NULL, LABEL_Text, label, End
 
-#define TILE_ENCODING_FIELD(encoding) \
-	TILE_STAT_FIELD(GID_Session_Encoding + (encoding), Session_TileNames[encoding])
+#define TILE_ENCODING_FIELD( encoding ) TILE_STAT_FIELD ( GID_Session_Encoding + ( encoding ), Session_TileNames[encoding] )
 
-Object *Session_Page_User( struct Config *cfg UNUSED )
+Object *
+Session_Page_User ( struct Config * cfg UNUSED )
 {
-Object *o;
+	Object * o;
 
 	o = NewObject( LayoutClass, NULL,
 		LAYOUT_Orientation,							LAYOUT_ORIENT_VERT,
@@ -167,7 +161,7 @@ Object *o;
 							LABEL_Text,				"Load",
 						End,
 
-						#if 0
+#if 0
 						LAYOUT_AddChild,			GUIObjects[ GID_Session_Pxl_Avr ] = NewObject( ButtonClass, NULL,
 							GA_ReadOnly,			TRUE,
 							BUTTON_BevelStyle,		BVS_THIN,
@@ -183,7 +177,7 @@ Object *o;
 						CHILD_Label,				NewObject( LabelClass, NULL,
 							LABEL_Text,				"Max",
 						End,
-						#endif
+#endif
 					End,
 				End,
 				CHILD_WeightedHeight,				0,
@@ -230,7 +224,8 @@ Object *o;
 
 // --
 
-void RAGUI_BusySessionWindow( struct Config *cfg, S32 val )
+void
+RAGUI_BusySessionWindow ( struct Config * cfg, S32 val )
 {
 	if ( val )
 	{
@@ -238,24 +233,18 @@ void RAGUI_BusySessionWindow( struct Config *cfg, S32 val )
 
 		if ( cfg->cfg_WinData[WIN_Session].Busy == 1 )
 		{
-			mySetTags( cfg, GUIObjects[ GID_Window ],
-				WA_BusyPointer, TRUE,
-				TAG_END
-			);
+			mySetTags ( cfg, GUIObjects[GID_Window], WA_BusyPointer, TRUE, TAG_END );
 		}
 	}
 	else
 	{
 		if ( cfg->cfg_WinData[WIN_Session].Busy > 0 )
 		{
-			 cfg->cfg_WinData[WIN_Session].Busy--;
+			cfg->cfg_WinData[WIN_Session].Busy--;
 
 			if ( cfg->cfg_WinData[WIN_Session].Busy == 0 )
 			{
-				mySetTags( cfg, GUIObjects[ GID_Window ],
-					WA_BusyPointer, FALSE,
-					TAG_END
-				);
+				mySetTags ( cfg, GUIObjects[GID_Window], WA_BusyPointer, FALSE, TAG_END );
 			}
 		}
 	}
@@ -263,12 +252,13 @@ void RAGUI_BusySessionWindow( struct Config *cfg, S32 val )
 
 // --
 
-S32 RAGUI_OpenSessionWindow( struct Config *cfg UNUSED )
+S32
+RAGUI_OpenSessionWindow ( struct Config * cfg UNUSED )
 {
-//struct ColumnInfo *ci;
-//struct CommandSession *ck;
-S32 error;
-//S32 pos;
+	// struct ColumnInfo *ci;
+	// struct CommandSession *ck;
+	S32 error;
+	// S32 pos;
 
 	// --
 
@@ -276,28 +266,28 @@ S32 error;
 
 	if ( cfg->cfg_Program_DisableGUI )
 	{
-		Log_PrintF( cfg, LOGTYPE_Warning, "Program: GUI Disabled can't open" );
+		Log_PrintF ( cfg, LOGTYPE_Warning, "Program: GUI Disabled can't open" );
 		goto bailout;
 	}
 
-	if ( GUIObjects[ GID_Window ] )
+	if ( GUIObjects[GID_Window] )
 	{
 		if ( cfg->cfg_WinData[WIN_Session].WindowAdr == NULL )
 		{
 			if ( cfg->cfg_WinData[WIN_Session].Status == WINSTAT_Open )
 			{
-				cfg->cfg_WinData[WIN_Session].WindowAdr = (PTR) IDoMethod( GUIObjects[ GID_Window ], WM_OPEN, NULL );
+				cfg->cfg_WinData[WIN_Session].WindowAdr = (PTR)IDoMethod ( GUIObjects[GID_Window], WM_OPEN, NULL );
 
 				if ( cfg->cfg_WinData[WIN_Session].WindowAdr )
 				{
-					myGUI_SessionRefresh( cfg );
+					myGUI_SessionRefresh ( cfg );
 				}
 			}
 		}
 		else
 		{
-			WindowToFront( cfg->cfg_WinData[WIN_Session].WindowAdr );
-			ActivateWindow( cfg->cfg_WinData[WIN_Session].WindowAdr );
+			WindowToFront ( cfg->cfg_WinData[WIN_Session].WindowAdr );
+			ActivateWindow ( cfg->cfg_WinData[WIN_Session].WindowAdr );
 		}
 		goto bailout;
 	}
@@ -350,7 +340,7 @@ S32 error;
 
 	if ( ! GUIObjects[ GID_Window ] )
 	{
-		Log_PrintF( cfg, LOGTYPE_Error, "Program: Error creating Session GUI Object" );
+		Log_PrintF ( cfg, LOGTYPE_Error, "Program: Error creating Session GUI Object" );
 		goto bailout;
 	}
 
@@ -358,18 +348,18 @@ S32 error;
 
 	if ( cfg->cfg_WinData[WIN_Session].Status == WINSTAT_Open )
 	{
-		cfg->cfg_WinData[WIN_Session].WindowAdr = (PTR) IDoMethod( GUIObjects[ GID_Window ], WM_OPEN, NULL );
+		cfg->cfg_WinData[WIN_Session].WindowAdr = (PTR)IDoMethod ( GUIObjects[GID_Window], WM_OPEN, NULL );
 
 		if ( cfg->cfg_WinData[WIN_Session].WindowAdr == NULL )
 		{
 			goto bailout;
 		}
 
-		myGUI_SessionRefresh( cfg );
+		myGUI_SessionRefresh ( cfg );
 	}
 	else
 	{
-		if ( IDoMethod( GUIObjects[ GID_Window ], WM_ICONIFY, NULL ) == 0 )
+		if ( IDoMethod ( GUIObjects[GID_Window], WM_ICONIFY, NULL ) == 0 )
 		{
 			goto bailout;
 		}
@@ -384,11 +374,12 @@ bailout:
 
 // --
 
-void RAGUI_CloseSessionWindow( struct Config *cfg )
+void
+RAGUI_CloseSessionWindow ( struct Config * cfg )
 {
-struct Window *win;
+	struct Window * win;
 
-	if ( ! GUIObjects[ GID_Window ] )
+	if ( ! GUIObjects[GID_Window] )
 	{
 		goto bailout;
 	}
@@ -397,14 +388,14 @@ struct Window *win;
 
 	if ( win )
 	{
-		cfg->cfg_WinData[WIN_Session].XPos = win->LeftEdge;
-		cfg->cfg_WinData[WIN_Session].YPos = win->TopEdge;
-		cfg->cfg_WinData[WIN_Session].Width = win->Width - win->BorderLeft - win->BorderRight;
+		cfg->cfg_WinData[WIN_Session].XPos	 = win->LeftEdge;
+		cfg->cfg_WinData[WIN_Session].YPos	 = win->TopEdge;
+		cfg->cfg_WinData[WIN_Session].Width	 = win->Width - win->BorderLeft - win->BorderRight;
 		cfg->cfg_WinData[WIN_Session].Height = win->Height - win->BorderTop - win->BorderBottom;
 	}
 
-	DisposeObject( GUIObjects[ GID_Window ] );
-	GUIObjects[ GID_Window ] = NULL;
+	DisposeObject ( GUIObjects[GID_Window] );
+	GUIObjects[GID_Window]					= NULL;
 	cfg->cfg_WinData[WIN_Session].WindowAdr = NULL;
 
 bailout:
@@ -414,17 +405,18 @@ bailout:
 
 // --
 
-void RAGUI_HandleSessionWindow( struct Config *cfg )
+void
+RAGUI_HandleSessionWindow ( struct Config * cfg )
 {
-U32 result;
-U16 code;
-S32 theend;
+	U32 result;
+	U16 code;
+	S32 theend;
 
 	theend = FALSE;
 
-	while(( result = IDoMethod( GUIObjects[ GID_Window ], WM_HANDLEINPUT, &code )) != WMHI_LASTMSG )
+	while ( ( result = IDoMethod ( GUIObjects[GID_Window], WM_HANDLEINPUT, &code ) ) != WMHI_LASTMSG )
 	{
-		switch( result & WMHI_CLASSMASK )
+		switch ( result & WMHI_CLASSMASK )
 		{
 			case WMHI_CLOSEWINDOW:
 			{
@@ -435,7 +427,7 @@ S32 theend;
 			case WMHI_ICONIFY:
 			{
 				cfg->cfg_WinData[WIN_Session].Status = WINSTAT_Iconifyed;
-				if ( IDoMethod( GUIObjects[ GID_Window ], WM_ICONIFY, NULL ))
+				if ( IDoMethod ( GUIObjects[GID_Window], WM_ICONIFY, NULL ) )
 				{
 					cfg->cfg_WinData[WIN_Session].WindowAdr = NULL;
 				}
@@ -444,14 +436,14 @@ S32 theend;
 
 			case WMHI_UNICONIFY:
 			{
-				cfg->cfg_WinData[WIN_Session].Status = WINSTAT_Open;
-				cfg->cfg_WinData[WIN_Session].WindowAdr = (PTR) IDoMethod( GUIObjects[ GID_Window ], WM_OPEN, NULL );
+				cfg->cfg_WinData[WIN_Session].Status	= WINSTAT_Open;
+				cfg->cfg_WinData[WIN_Session].WindowAdr = (PTR)IDoMethod ( GUIObjects[GID_Window], WM_OPEN, NULL );
 				break;
 			}
 
 			case WMHI_RAWKEY:
 			{
-				switch( code & WMHI_KEYMASK )
+				switch ( code & WMHI_KEYMASK )
 				{
 					case 0x45: // ESC
 					{
@@ -469,13 +461,13 @@ S32 theend;
 
 			case WMHI_GADGETUP:
 			{
-				switch( result & WMHI_GADGETMASK )
+				switch ( result & WMHI_GADGETMASK )
 				{
-//					case GID_Session_Refresh:
-//					{
-//						myGUI_SessionRefresh( cfg );
-//						break;
-//					}
+						//					case GID_Session_Refresh:
+						//					{
+						//						myGUI_SessionRefresh( cfg );
+						//						break;
+						//					}
 
 					default:
 					{
@@ -494,48 +486,50 @@ S32 theend;
 	if ( theend )
 	{
 		cfg->cfg_WinData[WIN_Session].Status = WINSTAT_Close;
-		RAGUI_CloseSessionWindow( cfg );
+		RAGUI_CloseSessionWindow ( cfg );
 	}
 }
 
 // --
 
-void Session_GetPixels( STR buf, S32 len, U64 val )
+void
+Session_GetPixels ( STR buf, S32 len, U64 val )
 {
-//	snprintf( buf, len, "%llu pxl/s", val );
-	snprintf( buf, len, "%llu", val );
+	//	snprintf( buf, len, "%llu pxl/s", val );
+	snprintf ( buf, len, "%llu", val );
 }
 
 // --
 
-void myGUI_SessionRefresh( struct Config *cfg )
+void
+myGUI_SessionRefresh ( struct Config * cfg )
 {
 	if ( cfg->cfg_SessionUsed )
 	{
-		static char Buf_Tiles_Total[32];
-		static char Buf_Duration[64];
-		static char Buf_Connect[64];
-		static char Buf_Pxl_Min[64];
-		static char Buf_Pxl_Avr[64];
-		static char Buf_Pxl_Max[64];
-		static char Buf_Pixels[64];
-		static char Buf_Read[32];
-		static char Buf_Send[32];
-		static char Buf_Load[32];
-		static char Buf_IP[64];
-		struct VNCTimeVal time_slice;		// Time passes since last
-		struct VNCTimeVal time_wait;		// Time used for waiting
-		struct VNCTimeVal time_cur;			// Current time
-		U64 val_pixels;
-		U64 pxl_last;
-		U64 pxl_send;
-		U32 cnt2;
-		U32 cnt1;
-		U64 val;
-		U64 tile_send;
-		S64 val_scaled;
-		S64 val_slice;
-		S64 val_wait;
+		static char		  Buf_Tiles_Total[32];
+		static char		  Buf_Duration[64];
+		static char		  Buf_Connect[64];
+		static char		  Buf_Pxl_Min[64];
+		static char		  Buf_Pxl_Avr[64];
+		static char		  Buf_Pxl_Max[64];
+		static char		  Buf_Pixels[64];
+		static char		  Buf_Read[32];
+		static char		  Buf_Send[32];
+		static char		  Buf_Load[32];
+		static char		  Buf_IP[64];
+		struct VNCTimeVal time_slice; // Time passes since last
+		struct VNCTimeVal time_wait;  // Time used for waiting
+		struct VNCTimeVal time_cur;	  // Current time
+		U64				  val_pixels;
+		U64				  pxl_last;
+		U64				  pxl_send;
+		U32				  cnt2;
+		U32				  cnt1;
+		U64				  val;
+		U64				  tile_send;
+		S64				  val_scaled;
+		S64				  val_slice;
+		S64				  val_wait;
 
 		if ( cfg->cfg_ClientRunning )
 		{
@@ -547,9 +541,9 @@ void myGUI_SessionRefresh( struct Config *cfg )
 
 				// --
 
-				GetSysTime( (PTR) & time_slice );
-				time_cur		  = time_slice;
-				SubTime(	(PTR) & time_slice, (PTR) & cfg->SessionStatus.si_Pixel_Time_Last );
+				GetSysTime ( (PTR)&time_slice );
+				time_cur = time_slice;
+				SubTime ( (PTR)&time_slice, (PTR)&cfg->SessionStatus.si_Pixel_Time_Last );
 
 				cfg->SessionStatus.si_Pixel_Time_Last = time_cur;
 
@@ -559,30 +553,30 @@ void myGUI_SessionRefresh( struct Config *cfg )
 				}
 				else
 				{
-					Disable();
-					time_wait = cfg->SessionStatus.si_Pixel_Time_Wait;
+					Disable ();
+					time_wait										   = cfg->SessionStatus.si_Pixel_Time_Wait;
 					cfg->SessionStatus.si_Pixel_Time_Wait.Microseconds = 0;
-					cfg->SessionStatus.si_Pixel_Time_Wait.Seconds = 0;
-					Enable();
+					cfg->SessionStatus.si_Pixel_Time_Wait.Seconds	   = 0;
+					Enable ();
 
-					if ( CmpTime( (PTR) & time_slice, (PTR) & time_wait ) > 0 )
+					if ( CmpTime ( (PTR)&time_slice, (PTR)&time_wait ) > 0 )
 					{
 						time_slice = time_wait;
 					}
 
-					val_slice	= ( time_slice.Seconds	* 1000000ULL ) + ( time_slice.Microseconds );
-					val_wait	= ( time_wait.Seconds	* 1000000ULL ) + ( time_wait.Microseconds );
+					val_slice = ( time_slice.Seconds * 1000000ULL ) + ( time_slice.Microseconds );
+					val_wait  = ( time_wait.Seconds * 1000000ULL ) + ( time_wait.Microseconds );
 
-					tile_send	= cfg->SessionStatus.si_Tiles_Total;
+					tile_send						 = cfg->SessionStatus.si_Tiles_Total;
 					cfg->SessionStatus.si_Tiles_Last = tile_send;
 
-					pxl_last 	= cfg->SessionStatus.si_Pixels_Last;
-					pxl_send 	= cfg->SessionStatus.si_Pixels_Send;
+					pxl_last						  = cfg->SessionStatus.si_Pixels_Last;
+					pxl_send						  = cfg->SessionStatus.si_Pixels_Send;
 					cfg->SessionStatus.si_Pixels_Last = pxl_send;
 
 					// --
-					val_pixels	= ( pxl_send - pxl_last );
-					val_scaled	= ( val_pixels * 1000000ULL ) / ( val_slice );
+					val_pixels = ( pxl_send - pxl_last );
+					val_scaled = ( val_pixels * 1000000ULL ) / ( val_slice );
 
 					cfg->SessionStatus.si_Load = ( val_slice - val_wait ) * 1000 / val_slice;
 
@@ -592,7 +586,7 @@ void myGUI_SessionRefresh( struct Config *cfg )
 					{
 						cfg->SessionStatus.si_Pixel_Pos = 0;
 					}
-					cfg->SessionStatus.si_Pixel_Data[cfg->SessionStatus.si_Pixel_Pos].Valid = TRUE;
+					cfg->SessionStatus.si_Pixel_Data[cfg->SessionStatus.si_Pixel_Pos].Valid	 = TRUE;
 					cfg->SessionStatus.si_Pixel_Data[cfg->SessionStatus.si_Pixel_Pos].Normal = val_scaled;
 					// --
 
@@ -600,7 +594,7 @@ void myGUI_SessionRefresh( struct Config *cfg )
 					cfg->SessionStatus.si_Pixel_Avr = 0;
 					cfg->SessionStatus.si_Pixel_Min = UINT64_MAX;
 
-					for( cnt1=cnt2=0 ; cnt2<PIXEL_Entries ; cnt2++ )
+					for ( cnt1 = cnt2 = 0; cnt2 < PIXEL_Entries; cnt2++ )
 					{
 						if ( cfg->SessionStatus.si_Pixel_Data[cnt2].Valid )
 						{
@@ -610,8 +604,10 @@ void myGUI_SessionRefresh( struct Config *cfg )
 
 							cfg->SessionStatus.si_Pixel_Avr += val;
 
-							if ( cfg->SessionStatus.si_Pixel_Min > val )	cfg->SessionStatus.si_Pixel_Min = val;
-							if ( cfg->SessionStatus.si_Pixel_Max < val )	cfg->SessionStatus.si_Pixel_Max = val;
+							if ( cfg->SessionStatus.si_Pixel_Min > val )
+								cfg->SessionStatus.si_Pixel_Min = val;
+							if ( cfg->SessionStatus.si_Pixel_Max < val )
+								cfg->SessionStatus.si_Pixel_Max = val;
 						}
 					}
 
@@ -621,176 +617,106 @@ void myGUI_SessionRefresh( struct Config *cfg )
 			}
 		}
 
-		LogTime_GetConnectTime(  & cfg->SessionStatus.si_LogTime, Buf_Connect,  sizeof( Buf_Connect  ));
-		LogTime_GetDurationTime( & cfg->SessionStatus.si_LogTime, Buf_Duration, sizeof( Buf_Duration ));
-		Session_GetProcent(	Buf_Tiles_Total,	sizeof( Buf_Tiles_Total ),	cfg->SessionStatus.si_Tiles_Total, cfg->SessionStatus.si_Tiles_Total );
-		Session_GetBytes(	Buf_Read,			sizeof( Buf_Read ),			cfg->SessionStatus.si_Read_Bytes );
-		Session_GetBytes(	Buf_Send,			sizeof( Buf_Send ),			cfg->SessionStatus.si_Send_Bytes );
-		Session_GetBytes(	Buf_Pixels,			sizeof( Buf_Pixels ),		cfg->SessionStatus.si_Pixels_Send );
-		Session_GetPixels(	Buf_Pxl_Min,		sizeof( Buf_Pxl_Min ),		cfg->SessionStatus.si_Pixel_Min );
-		Session_GetPixels(	Buf_Pxl_Avr,		sizeof( Buf_Pxl_Avr ),		cfg->SessionStatus.si_Pixel_Avr );
-		Session_GetPixels(	Buf_Pxl_Max,		sizeof( Buf_Pxl_Max ),		cfg->SessionStatus.si_Pixel_Max );
+		LogTime_GetConnectTime ( &cfg->SessionStatus.si_LogTime, Buf_Connect, sizeof ( Buf_Connect ) );
+		LogTime_GetDurationTime ( &cfg->SessionStatus.si_LogTime, Buf_Duration, sizeof ( Buf_Duration ) );
+		Session_GetProcent ( Buf_Tiles_Total, sizeof ( Buf_Tiles_Total ), cfg->SessionStatus.si_Tiles_Total,
+							 cfg->SessionStatus.si_Tiles_Total );
+		Session_GetBytes ( Buf_Read, sizeof ( Buf_Read ), cfg->SessionStatus.si_Read_Bytes );
+		Session_GetBytes ( Buf_Send, sizeof ( Buf_Send ), cfg->SessionStatus.si_Send_Bytes );
+		Session_GetBytes ( Buf_Pixels, sizeof ( Buf_Pixels ), cfg->SessionStatus.si_Pixels_Send );
+		Session_GetPixels ( Buf_Pxl_Min, sizeof ( Buf_Pxl_Min ), cfg->SessionStatus.si_Pixel_Min );
+		Session_GetPixels ( Buf_Pxl_Avr, sizeof ( Buf_Pxl_Avr ), cfg->SessionStatus.si_Pixel_Avr );
+		Session_GetPixels ( Buf_Pxl_Max, sizeof ( Buf_Pxl_Max ), cfg->SessionStatus.si_Pixel_Max );
 
-		snprintf( Buf_Load, sizeof( Buf_Load ), "%d.%d%%", 
-			cfg->SessionStatus.si_Load / 10 ,
-			cfg->SessionStatus.si_Load % 10 );
+		snprintf ( Buf_Load, sizeof ( Buf_Load ), "%d.%d%%", cfg->SessionStatus.si_Load / 10, cfg->SessionStatus.si_Load % 10 );
 
-		snprintf( Buf_IP, sizeof( Buf_IP ), "%d.%d.%d.%d", 
-			cfg->SessionStatus.si_IPAddr[0] ,
-			cfg->SessionStatus.si_IPAddr[1] ,
-			cfg->SessionStatus.si_IPAddr[2] ,
-			cfg->SessionStatus.si_IPAddr[3] );
+		snprintf ( Buf_IP, sizeof ( Buf_IP ), "%d.%d.%d.%d", cfg->SessionStatus.si_IPAddr[0], cfg->SessionStatus.si_IPAddr[1],
+				   cfg->SessionStatus.si_IPAddr[2], cfg->SessionStatus.si_IPAddr[3] );
 
-		mySetTags( cfg, GUIObjects[ GID_Session_IP ],
-			GA_Text, Buf_IP,
-			TAG_END
-		);
+		mySetTags ( cfg, GUIObjects[GID_Session_IP], GA_Text, Buf_IP, TAG_END );
 
-		mySetTags( cfg, GUIObjects[ GID_Session_Pixels ],
-			GA_Text, Buf_Pixels,
-			TAG_END
-		);
+		mySetTags ( cfg, GUIObjects[GID_Session_Pixels], GA_Text, Buf_Pixels, TAG_END );
 
-		mySetTags( cfg, GUIObjects[ GID_Session_Read ],
-			GA_Text, Buf_Read,
-			TAG_END
-		);
+		mySetTags ( cfg, GUIObjects[GID_Session_Read], GA_Text, Buf_Read, TAG_END );
 
-		mySetTags( cfg, GUIObjects[ GID_Session_Send ],
-			GA_Text, Buf_Send,
-			TAG_END
-		);
+		mySetTags ( cfg, GUIObjects[GID_Session_Send], GA_Text, Buf_Send, TAG_END );
 
-		mySetTags( cfg, GUIObjects[ GID_Session_Pxl_Min ],
-			GA_Text, Buf_Pxl_Min,
-			TAG_END
-		);
+		mySetTags ( cfg, GUIObjects[GID_Session_Pxl_Min], GA_Text, Buf_Pxl_Min, TAG_END );
 
-		mySetTags( cfg, GUIObjects[ GID_Session_Pxl_Avr ],
-			GA_Text, Buf_Pxl_Avr,
-			TAG_END
-		);
+		mySetTags ( cfg, GUIObjects[GID_Session_Pxl_Avr], GA_Text, Buf_Pxl_Avr, TAG_END );
 
-		mySetTags( cfg, GUIObjects[ GID_Session_Pxl_Max ],
-			GA_Text, Buf_Pxl_Max,
-			TAG_END
-		);
+		mySetTags ( cfg, GUIObjects[GID_Session_Pxl_Max], GA_Text, Buf_Pxl_Max, TAG_END );
 
-		mySetTags( cfg, GUIObjects[ GID_Session_Load ],
-			GA_Text, Buf_Load,
-			TAG_END
-		);
+		mySetTags ( cfg, GUIObjects[GID_Session_Load], GA_Text, Buf_Load, TAG_END );
 
-		mySetTags( cfg, GUIObjects[ GID_Session_Tiles ],
-			GA_Text, Buf_Tiles_Total,
-			TAG_END
-		);
+		mySetTags ( cfg, GUIObjects[GID_Session_Tiles], GA_Text, Buf_Tiles_Total, TAG_END );
 
-		mySetTags( cfg, GUIObjects[ GID_Session_Connect ],
-			GA_Text, Buf_Connect,
-			TAG_END
-		);
+		mySetTags ( cfg, GUIObjects[GID_Session_Connect], GA_Text, Buf_Connect, TAG_END );
 
-		mySetTags( cfg, GUIObjects[ GID_Session_Duration ],
-			GA_Text, Buf_Duration,
-			TAG_END
-		);
+		mySetTags ( cfg, GUIObjects[GID_Session_Duration], GA_Text, Buf_Duration, TAG_END );
 	}
 	else
 	{
-		mySetTags( cfg, GUIObjects[ GID_Session_IP ],
-			GA_Text, "--",
-			TAG_END
-		);
+		mySetTags ( cfg, GUIObjects[GID_Session_IP], GA_Text, "--", TAG_END );
 
-		mySetTags( cfg, GUIObjects[ GID_Session_Pixels ],
-			GA_Text, "--",
-			TAG_END
-		);
+		mySetTags ( cfg, GUIObjects[GID_Session_Pixels], GA_Text, "--", TAG_END );
 
-		mySetTags( cfg, GUIObjects[ GID_Session_Read ],
-			GA_Text, "--",
-			TAG_END
-		);
+		mySetTags ( cfg, GUIObjects[GID_Session_Read], GA_Text, "--", TAG_END );
 
-		mySetTags( cfg, GUIObjects[ GID_Session_Send ],
-			GA_Text, "--",
-			TAG_END
-		);
+		mySetTags ( cfg, GUIObjects[GID_Session_Send], GA_Text, "--", TAG_END );
 
-		mySetTags( cfg, GUIObjects[ GID_Session_Pxl_Min ],
-			GA_Text, "--",
-			TAG_END
-		);
+		mySetTags ( cfg, GUIObjects[GID_Session_Pxl_Min], GA_Text, "--", TAG_END );
 
-		mySetTags( cfg, GUIObjects[ GID_Session_Pxl_Avr ],
-			GA_Text, "--",
-			TAG_END
-		);
+		mySetTags ( cfg, GUIObjects[GID_Session_Pxl_Avr], GA_Text, "--", TAG_END );
 
-		mySetTags( cfg, GUIObjects[ GID_Session_Pxl_Max ],
-			GA_Text, "--",
-			TAG_END
-		);
+		mySetTags ( cfg, GUIObjects[GID_Session_Pxl_Max], GA_Text, "--", TAG_END );
 
-		mySetTags( cfg, GUIObjects[ GID_Session_Load ],
-			GA_Text, "--",
-			TAG_END
-		);
+		mySetTags ( cfg, GUIObjects[GID_Session_Load], GA_Text, "--", TAG_END );
 
-		mySetTags( cfg, GUIObjects[ GID_Session_Tiles ],
-			GA_Text, "--",
-			TAG_END
-		);
+		mySetTags ( cfg, GUIObjects[GID_Session_Tiles], GA_Text, "--", TAG_END );
 
-		mySetTags( cfg, GUIObjects[ GID_Session_Connect ],
-			GA_Text, "--",
-			TAG_END
-		);
+		mySetTags ( cfg, GUIObjects[GID_Session_Connect], GA_Text, "--", TAG_END );
 
-		mySetTags( cfg, GUIObjects[ GID_Session_Duration ],
-			GA_Text, "--",
-			TAG_END
-		);
+		mySetTags ( cfg, GUIObjects[GID_Session_Duration], GA_Text, "--", TAG_END );
 	}
 
 	static char tileCounts[SESSION_TILE_COUNT][32];
-	for ( U32 i = 0 ; i < SESSION_TILE_COUNT ; i++ )
+	for ( U32 i = 0; i < SESSION_TILE_COUNT; i++ )
 	{
-		const char *text = "--";
+		const char * text = "--";
 		if ( cfg->cfg_SessionUsed )
 		{
-			Session_GetProcent( tileCounts[i], sizeof( tileCounts[i] ),
-				cfg->SessionStatus.si_Tiles_Total, cfg->SessionStatus.si_Tiles[i] );
+			Session_GetProcent ( tileCounts[i], sizeof ( tileCounts[i] ), cfg->SessionStatus.si_Tiles_Total,
+								 cfg->SessionStatus.si_Tiles[i] );
 			text = tileCounts[i];
 		}
-		mySetTags( cfg, GUIObjects[ GID_Session_Encoding + i ], GA_Text, text, TAG_END );
+		mySetTags ( cfg, GUIObjects[GID_Session_Encoding + i], GA_Text, text, TAG_END );
 	}
 }
 
 // --
 
-void GUIFunc_SessionMessage( struct Config *cfg, struct CommandSession *msg UNUSED )
+void
+GUIFunc_SessionMessage ( struct Config * cfg, struct CommandSession * msg UNUSED )
 {
-	if ( ! GUIObjects[ GID_Window ] )
+	if ( ! GUIObjects[GID_Window] )
 	{
 		return;
 	}
 
-	myGUI_SessionRefresh( cfg );
+	myGUI_SessionRefresh ( cfg );
 }
 
 // --
 // Note this is running in Main Task
 // Called once pr. second
 
-void RAGUI_TimerTick_Session( struct Config *cfg )
+void
+RAGUI_TimerTick_Session ( struct Config * cfg )
 {
-	if (( GUIObjects[ GID_Window ] ) 
-	&&	( cfg->cfg_WinData[WIN_Session].WindowAdr )
-	&&	( cfg->UserCount ))
+	if ( ( GUIObjects[GID_Window] ) && ( cfg->cfg_WinData[WIN_Session].WindowAdr ) && ( cfg->UserCount ) )
 	{
-		myGUI_SessionRefresh( cfg );
+		myGUI_SessionRefresh ( cfg );
 	}
 }
 

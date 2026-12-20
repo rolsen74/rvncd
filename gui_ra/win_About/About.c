@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -12,40 +12,37 @@
 
 // --
 
-Object *About_GUIObjects[GID_LAST];
+Object * About_GUIObjects[GID_LAST];
 
 // --
 
-void VARARGS68K About_SetTags( struct Config *cfg, PTR object, ... )
+void VARARGS68K
+About_SetTags ( struct Config * cfg, PTR object, ... )
 {
-va_list ap;
+	va_list ap;
 
-	va_start( ap, object );
+	va_start ( ap, object );
 
 	// Not sure the WinAdr check is needed
 	if ( cfg->cfg_WinData[WIN_About].WindowAdr )
 	{
-		SetPageGadgetAttrsA( 
-			object,
-			GUIObjects[ GID_Root ],
-			cfg->cfg_WinData[WIN_About].WindowAdr,
-			NULL,
-			va_getlinearva( ap, PTR )
-		);
+		SetPageGadgetAttrsA ( object, GUIObjects[GID_Root], cfg->cfg_WinData[WIN_About].WindowAdr, NULL,
+							  va_getlinearva ( ap, PTR ) );
 	}
 	else
 	{
-		SetAttrsA( object, va_getlinearva( ap, PTR ));
+		SetAttrsA ( object, va_getlinearva ( ap, PTR ) );
 	}
 
-	va_end( ap );
+	va_end ( ap );
 }
 
 // --
 
-static PTR myLink( S32 id, STR txt )
+static PTR
+myLink ( S32 id, STR txt )
 {
-Object *o;
+	Object * o;
 
 	o = NewObject( ButtonClass, NULL,
 		GA_ID,					id,
@@ -60,9 +57,10 @@ Object *o;
 	return( o );
 }
 
-static PTR myText( STR txt )
+static PTR
+myText ( STR txt )
 {
-Object *o;
+	Object * o;
 
 	o = NewObject( ButtonClass, NULL,
 		GA_Text,				txt,
@@ -75,12 +73,13 @@ Object *o;
 	return( o );
 }
 
-Object *About_Page_User( struct Config *cfg UNUSED )
+Object *
+About_Page_User ( struct Config * cfg UNUSED )
 {
-char verbuf[256];
-Object *o;
+	char	 verbuf[256];
+	Object * o;
 
-	sprintf( verbuf, "Version %d.%d (%s)", VERSION, REVISION, DATE );
+	sprintf ( verbuf, "Version %d.%d (%s)", VERSION, REVISION, DATE );
 
 	o = NewObject( LayoutClass, NULL,
 		LAYOUT_Orientation,								LAYOUT_ORIENT_VERT,
@@ -167,7 +166,8 @@ Object *o;
 
 // --
 
-void RAGUI_BusyAboutWindow( struct Config *cfg, S32 val )
+void
+RAGUI_BusyAboutWindow ( struct Config * cfg, S32 val )
 {
 	if ( val )
 	{
@@ -175,24 +175,18 @@ void RAGUI_BusyAboutWindow( struct Config *cfg, S32 val )
 
 		if ( cfg->cfg_WinData[WIN_About].Busy == 1 )
 		{
-			mySetTags( cfg, GUIObjects[ GID_Window ],
-				WA_BusyPointer, TRUE,
-				TAG_END
-			);
+			mySetTags ( cfg, GUIObjects[GID_Window], WA_BusyPointer, TRUE, TAG_END );
 		}
 	}
 	else
 	{
 		if ( cfg->cfg_WinData[WIN_About].Busy > 0 )
 		{
-			 cfg->cfg_WinData[WIN_About].Busy--;
+			cfg->cfg_WinData[WIN_About].Busy--;
 
 			if ( cfg->cfg_WinData[WIN_About].Busy == 0 )
 			{
-				mySetTags( cfg, GUIObjects[ GID_Window ],
-					WA_BusyPointer, FALSE,
-					TAG_END
-				);
+				mySetTags ( cfg, GUIObjects[GID_Window], WA_BusyPointer, FALSE, TAG_END );
 			}
 		}
 	}
@@ -200,12 +194,13 @@ void RAGUI_BusyAboutWindow( struct Config *cfg, S32 val )
 
 // --
 
-S32 RAGUI_OpenAboutWindow( struct Config *cfg UNUSED )
+S32
+RAGUI_OpenAboutWindow ( struct Config * cfg UNUSED )
 {
-//struct ColumnInfo *ci;
-//struct CommandAbout *ck;
-S32 error;
-//S32 pos;
+	// struct ColumnInfo *ci;
+	// struct CommandAbout *ck;
+	S32 error;
+	// S32 pos;
 
 	// --
 
@@ -213,23 +208,23 @@ S32 error;
 
 	if ( cfg->cfg_Program_DisableGUI )
 	{
-		Log_PrintF( cfg, LOGTYPE_Warning, "Program: GUI Disabled can't open" );
+		Log_PrintF ( cfg, LOGTYPE_Warning, "Program: GUI Disabled can't open" );
 		goto bailout;
 	}
 
-	if ( GUIObjects[ GID_Window ] )
+	if ( GUIObjects[GID_Window] )
 	{
 		if ( cfg->cfg_WinData[WIN_About].WindowAdr == NULL )
 		{
 			if ( cfg->cfg_WinData[WIN_About].Status == WINSTAT_Open )
 			{
-				cfg->cfg_WinData[WIN_About].WindowAdr = (PTR) IDoMethod( GUIObjects[ GID_Window ], WM_OPEN, NULL );
+				cfg->cfg_WinData[WIN_About].WindowAdr = (PTR)IDoMethod ( GUIObjects[GID_Window], WM_OPEN, NULL );
 			}
 		}
 		else
 		{
-			WindowToFront( cfg->cfg_WinData[WIN_About].WindowAdr );
-			ActivateWindow( cfg->cfg_WinData[WIN_About].WindowAdr );
+			WindowToFront ( cfg->cfg_WinData[WIN_About].WindowAdr );
+			ActivateWindow ( cfg->cfg_WinData[WIN_About].WindowAdr );
 		}
 		goto bailout;
 	}
@@ -281,7 +276,7 @@ S32 error;
 
 	if ( ! GUIObjects[ GID_Window ] )
 	{
-		Log_PrintF( cfg, LOGTYPE_Error, "Program: Error creating About GUI Object" );
+		Log_PrintF ( cfg, LOGTYPE_Error, "Program: Error creating About GUI Object" );
 		goto bailout;
 	}
 
@@ -289,7 +284,7 @@ S32 error;
 
 	if ( cfg->cfg_WinData[WIN_About].Status == WINSTAT_Open )
 	{
-		cfg->cfg_WinData[WIN_About].WindowAdr = (PTR) IDoMethod( GUIObjects[ GID_Window ], WM_OPEN, NULL );
+		cfg->cfg_WinData[WIN_About].WindowAdr = (PTR)IDoMethod ( GUIObjects[GID_Window], WM_OPEN, NULL );
 
 		if ( cfg->cfg_WinData[WIN_About].WindowAdr == NULL )
 		{
@@ -298,7 +293,7 @@ S32 error;
 	}
 	else
 	{
-		if ( IDoMethod( GUIObjects[ GID_Window ], WM_ICONIFY, NULL ) == 0 )
+		if ( IDoMethod ( GUIObjects[GID_Window], WM_ICONIFY, NULL ) == 0 )
 		{
 			goto bailout;
 		}
@@ -313,11 +308,12 @@ bailout:
 
 // --
 
-void RAGUI_CloseAboutWindow( struct Config *cfg )
+void
+RAGUI_CloseAboutWindow ( struct Config * cfg )
 {
-struct Window *win;
+	struct Window * win;
 
-	if ( ! GUIObjects[ GID_Window ] )
+	if ( ! GUIObjects[GID_Window] )
 	{
 		goto bailout;
 	}
@@ -326,14 +322,14 @@ struct Window *win;
 
 	if ( win )
 	{
-		cfg->cfg_WinData[WIN_About].XPos = win->LeftEdge;
-		cfg->cfg_WinData[WIN_About].YPos = win->TopEdge;
-		cfg->cfg_WinData[WIN_About].Width = win->Width - win->BorderLeft - win->BorderRight;
+		cfg->cfg_WinData[WIN_About].XPos   = win->LeftEdge;
+		cfg->cfg_WinData[WIN_About].YPos   = win->TopEdge;
+		cfg->cfg_WinData[WIN_About].Width  = win->Width - win->BorderLeft - win->BorderRight;
 		cfg->cfg_WinData[WIN_About].Height = win->Height - win->BorderTop - win->BorderBottom;
 	}
 
-	DisposeObject( GUIObjects[ GID_Window ] );
-	GUIObjects[ GID_Window ] = NULL;
+	DisposeObject ( GUIObjects[GID_Window] );
+	GUIObjects[GID_Window]				  = NULL;
 	cfg->cfg_WinData[WIN_About].WindowAdr = NULL;
 
 bailout:
@@ -343,18 +339,19 @@ bailout:
 
 // --
 
-void RAGUI_HandleAboutWindow( struct Config *cfg )
+void
+RAGUI_HandleAboutWindow ( struct Config * cfg )
 {
-U32 result;
-U16 code;
-BPTR h;
-S32 theend;
+	U32	 result;
+	U16	 code;
+	BPTR h;
+	S32	 theend;
 
-    theend = FALSE;
+	theend = FALSE;
 
-	while(( result = IDoMethod( GUIObjects[ GID_Window ], WM_HANDLEINPUT, &code )) != WMHI_LASTMSG )
+	while ( ( result = IDoMethod ( GUIObjects[GID_Window], WM_HANDLEINPUT, &code ) ) != WMHI_LASTMSG )
 	{
-		switch( result & WMHI_CLASSMASK )
+		switch ( result & WMHI_CLASSMASK )
 		{
 			case WMHI_CLOSEWINDOW:
 			{
@@ -365,7 +362,7 @@ S32 theend;
 			case WMHI_ICONIFY:
 			{
 				cfg->cfg_WinData[WIN_About].Status = WINSTAT_Iconifyed;
-				if ( IDoMethod( GUIObjects[ GID_Window ], WM_ICONIFY, NULL ))
+				if ( IDoMethod ( GUIObjects[GID_Window], WM_ICONIFY, NULL ) )
 				{
 					cfg->cfg_WinData[WIN_About].WindowAdr = NULL;
 				}
@@ -374,14 +371,14 @@ S32 theend;
 
 			case WMHI_UNICONIFY:
 			{
-				cfg->cfg_WinData[WIN_About].Status = WINSTAT_Open;
-				cfg->cfg_WinData[WIN_About].WindowAdr = (PTR) IDoMethod( GUIObjects[ GID_Window ], WM_OPEN, NULL );
+				cfg->cfg_WinData[WIN_About].Status	  = WINSTAT_Open;
+				cfg->cfg_WinData[WIN_About].WindowAdr = (PTR)IDoMethod ( GUIObjects[GID_Window], WM_OPEN, NULL );
 				break;
 			}
 
 			case WMHI_RAWKEY:
 			{
-				switch( result & WMHI_KEYMASK )
+				switch ( result & WMHI_KEYMASK )
 				{
 					case 0x45: // ESC
 					{
@@ -399,35 +396,35 @@ S32 theend;
 
 			case WMHI_GADGETUP:
 			{
-				switch( result & WMHI_GADGETMASK )
+				switch ( result & WMHI_GADGETMASK )
 				{
 					case GID_BMC:
 					{
-						h = Open( "URL:https://www.buymeacoffee.com/rolsen74", MODE_OLDFILE );
+						h = Open ( "URL:https://www.buymeacoffee.com/rolsen74", MODE_OLDFILE );
 
 						if ( h )
 						{
-							Close( h );
+							Close ( h );
 						}
 						break;
 					}
 
 					case GID_SRC:
 					{
-						h = Open( "URL:https://github.com/rolsen74", MODE_OLDFILE );
+						h = Open ( "URL:https://github.com/rolsen74", MODE_OLDFILE );
 
 						if ( h )
 						{
-							Close( h );
+							Close ( h );
 						}
 						break;
 					}
 
-//					case GID_Session_Refresh:
-//					{
-//						myGUI_SessionRefresh( cfg );
-//						break;
-//					}
+						//					case GID_Session_Refresh:
+						//					{
+						//						myGUI_SessionRefresh( cfg );
+						//						break;
+						//					}
 
 					default:
 					{
@@ -446,7 +443,7 @@ S32 theend;
 	if ( theend )
 	{
 		cfg->cfg_WinData[WIN_About].Status = WINSTAT_Close;
-		RAGUI_CloseAboutWindow( cfg );
+		RAGUI_CloseAboutWindow ( cfg );
 	}
 }
 

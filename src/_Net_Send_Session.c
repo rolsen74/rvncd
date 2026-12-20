@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -10,32 +10,32 @@
 
 // --
 
-const char *const Session_TileNames[SESSION_TILE_COUNT] =
-{
-	[ENCODE_Raw]             = "Raw",
-	[ENCODE_RRE]             = "RRE",
-	[ENCODE_CoRRE]           = "CoRRE",
-	[ENCODE_ZLib]            = "Zlib",
-	[ENCODE_RichCursor]      = "Rich Cursor",
-	[ENCODE_Hextile]         = "Hextile",
-	[ENCODE_TRLE]            = "TRLE",
-	[ENCODE_ZRLE]            = "ZRLE",
-	[ENCODE_Tight]           = "Tight",
-	[ENCODE_TightPNG]        = "Tight PNG",
-	[ENCODE_CopyRect]        = "CopyRect",
+const char * const Session_TileNames[SESSION_TILE_COUNT] = {
+	[ENCODE_Raw]			  = "Raw",
+	[ENCODE_RRE]			  = "RRE",
+	[ENCODE_CoRRE]			  = "CoRRE",
+	[ENCODE_ZLib]			  = "Zlib",
+	[ENCODE_RichCursor]		  = "Rich Cursor",
+	[ENCODE_Hextile]		  = "Hextile",
+	[ENCODE_TRLE]			  = "TRLE",
+	[ENCODE_ZRLE]			  = "ZRLE",
+	[ENCODE_Tight]			  = "Tight",
+	[ENCODE_TightPNG]		  = "Tight PNG",
+	[ENCODE_CopyRect]		  = "CopyRect",
 	[SESSION_TILE_TIGHT_JPEG] = "Tight JPEG",
 };
 
-void myInitSessionInfo( struct Config *cfg, S32 a, S32 b, S32 c, S32 d )
+void
+myInitSessionInfo ( struct Config * cfg, S32 a, S32 b, S32 c, S32 d )
 {
-//struct CommandSession *msg;
+	// struct CommandSession *msg;
 
-	memset( & cfg->SessionStatus, 0, sizeof( cfg->SessionStatus ));
+	memset ( &cfg->SessionStatus, 0, sizeof ( cfg->SessionStatus ) );
 
-	LogTime_Init( & cfg->SessionStatus.si_LogTime );
+	LogTime_Init ( &cfg->SessionStatus.si_LogTime );
 
-	cfg->SessionStatus.si_Pixels_Delay	= 5;	// Start delay
-	cfg->SessionStatus.si_Pixels_Freq	= 0;	// Update freq .. 1+x sec
+	cfg->SessionStatus.si_Pixels_Delay = 5; // Start delay
+	cfg->SessionStatus.si_Pixels_Freq  = 0; // Update freq .. 1+x sec
 
 	cfg->SessionStatus.si_IPAddr[0] = a;
 	cfg->SessionStatus.si_IPAddr[1] = b;
@@ -43,49 +43,50 @@ void myInitSessionInfo( struct Config *cfg, S32 a, S32 b, S32 c, S32 d )
 	cfg->SessionStatus.si_IPAddr[3] = d;
 
 	cfg->cfg_ServerPrintSession = TRUE;
-	cfg->cfg_SessionUsed = TRUE;
+	cfg->cfg_SessionUsed		= TRUE;
 
 	// --
 
-//	msg = mem_AllocClr( sizeof( struct CommandSession ) );
-//
-//	if ( msg )
-//	{
-//		msg->cs_Command = CMD_Session;
-//		msg->cs_Starting = 1;
-//	
-//		MsgPort_PutMsg( CmdMsgPort, & msg->cs_Message );
-//	}
+	//	msg = mem_AllocClr( sizeof( struct CommandSession ) );
+	//
+	//	if ( msg )
+	//	{
+	//		msg->cs_Command = CMD_Session;
+	//		msg->cs_Starting = 1;
+	//
+	//		MsgPort_PutMsg( CmdMsgPort, & msg->cs_Message );
+	//	}
 }
 
 // --
 
-void myPrintSessionInfo( struct Config *cfg )
+void
+myPrintSessionInfo ( struct Config * cfg )
 {
-//struct CommandSession *msg;
+	// struct CommandSession *msg;
 
 	// --
 
-	LogTime_Stop( & cfg->SessionStatus.si_LogTime );
+	LogTime_Stop ( &cfg->SessionStatus.si_LogTime );
 
 	// --
 
-//	msg = mem_AllocClr( sizeof( struct CommandSession ));
-//
-//	if ( msg )
-//	{
-//		msg->cs_Command = CMD_Session;
-//		msg->cs_Starting = 0;
-//
-//		MsgPort_PutMsg( CmdMsgPort, & msg->cs_Message );
-//	}
+	//	msg = mem_AllocClr( sizeof( struct CommandSession ));
+	//
+	//	if ( msg )
+	//	{
+	//		msg->cs_Command = CMD_Session;
+	//		msg->cs_Starting = 0;
+	//
+	//		MsgPort_PutMsg( CmdMsgPort, & msg->cs_Message );
+	//	}
 
 	// --
 
 	if ( ! cfg->cfg_ServerPrintSession )
 	{
 		goto bailout;
-	}	
+	}
 
 	cfg->cfg_ServerPrintSession = FALSE;
 
@@ -100,49 +101,52 @@ void myPrintSessionInfo( struct Config *cfg )
 	static char Buf_Read[32];
 	static char Buf_Send[32];
 
-	LogTime_GetConnectTime(  & cfg->SessionStatus.si_LogTime, Buf_Connect,  sizeof( Buf_Connect  ));
-	LogTime_GetDurationTime( & cfg->SessionStatus.si_LogTime, Buf_Duration, sizeof( Buf_Duration ));
-	Session_GetProcent(	Buf_Tiles_Total,	sizeof( Buf_Tiles_Total ),	cfg->SessionStatus.si_Tiles_Total, cfg->SessionStatus.si_Tiles_Total );
-	Session_GetBytes(	Buf_Read,			sizeof( Buf_Read ),			cfg->SessionStatus.si_Read_Bytes );
-	Session_GetBytes(	Buf_Send,			sizeof( Buf_Send ),			cfg->SessionStatus.si_Send_Bytes );
+	LogTime_GetConnectTime ( &cfg->SessionStatus.si_LogTime, Buf_Connect, sizeof ( Buf_Connect ) );
+	LogTime_GetDurationTime ( &cfg->SessionStatus.si_LogTime, Buf_Duration, sizeof ( Buf_Duration ) );
+	Session_GetProcent ( Buf_Tiles_Total, sizeof ( Buf_Tiles_Total ), cfg->SessionStatus.si_Tiles_Total,
+						 cfg->SessionStatus.si_Tiles_Total );
+	Session_GetBytes ( Buf_Read, sizeof ( Buf_Read ), cfg->SessionStatus.si_Read_Bytes );
+	Session_GetBytes ( Buf_Send, sizeof ( Buf_Send ), cfg->SessionStatus.si_Send_Bytes );
 
-	SHELLBUF_PRINTF( "\n" );
-	SHELLBUF_PRINTF( "Session Information\n" );
-	SHELLBUF_PRINTF( "\n" );
-	SHELLBUF_PRINTF4( "IP Address ..... : %d.%d.%d.%d\n", cfg->SessionStatus.si_IPAddr[0], cfg->SessionStatus.si_IPAddr[1], cfg->SessionStatus.si_IPAddr[2], cfg->SessionStatus.si_IPAddr[3] );
-	SHELLBUF_PRINTF1( "Connected at ... : %s\n", Buf_Connect );
-	SHELLBUF_PRINTF1( "Duration ....... : %s\n", Buf_Duration );
-	SHELLBUF_PRINTF( "\n" );
-	SHELLBUF_PRINTF1( "Pixel Send ..... : %llu\n", cfg->SessionStatus.si_Pixels_Send );
-	SHELLBUF_PRINTF1( "Bytes Read ..... : %s\n", Buf_Read );
-	SHELLBUF_PRINTF1( "Bytes Send ..... : %s\n", Buf_Send );
-	SHELLBUF_PRINTF( "\n" );
-	SHELLBUF_PRINTF1( "Tiles .......... : %s\n", Buf_Tiles_Total );
-	for ( U32 i = 0 ; i < SESSION_TILE_COUNT ; i++ )
+	SHELLBUF_PRINTF ( "\n" );
+	SHELLBUF_PRINTF ( "Session Information\n" );
+	SHELLBUF_PRINTF ( "\n" );
+	SHELLBUF_PRINTF4 ( "IP Address ..... : %d.%d.%d.%d\n", cfg->SessionStatus.si_IPAddr[0], cfg->SessionStatus.si_IPAddr[1],
+					   cfg->SessionStatus.si_IPAddr[2], cfg->SessionStatus.si_IPAddr[3] );
+	SHELLBUF_PRINTF1 ( "Connected at ... : %s\n", Buf_Connect );
+	SHELLBUF_PRINTF1 ( "Duration ....... : %s\n", Buf_Duration );
+	SHELLBUF_PRINTF ( "\n" );
+	SHELLBUF_PRINTF1 ( "Pixel Send ..... : %llu\n", cfg->SessionStatus.si_Pixels_Send );
+	SHELLBUF_PRINTF1 ( "Bytes Read ..... : %s\n", Buf_Read );
+	SHELLBUF_PRINTF1 ( "Bytes Send ..... : %s\n", Buf_Send );
+	SHELLBUF_PRINTF ( "\n" );
+	SHELLBUF_PRINTF1 ( "Tiles .......... : %s\n", Buf_Tiles_Total );
+	for ( U32 i = 0; i < SESSION_TILE_COUNT; i++ )
 	{
 		char value[32];
-		Session_GetProcent( value, sizeof( value ), cfg->SessionStatus.si_Tiles_Total, cfg->SessionStatus.si_Tiles[i] );
-		SHELLBUF_PRINTF2( "%-16s : %s\n", Session_TileNames[i], value );
+		Session_GetProcent ( value, sizeof ( value ), cfg->SessionStatus.si_Tiles_Total, cfg->SessionStatus.si_Tiles[i] );
+		SHELLBUF_PRINTF2 ( "%-16s : %s\n", Session_TileNames[i], value );
 	}
-	SHELLBUF_PRINTF( "\n" );
+	SHELLBUF_PRINTF ( "\n" );
 
 bailout:
 
 	return;
-}	
+}
 
 // --
 
-void Session_GetBytes( STR buf, S32 len, U64 val )
+void
+Session_GetBytes ( STR buf, S32 len, U64 val )
 {
-U64 v4;
-U64 v2;
-U64 v3;
-U64 tmp;
+	U64 v4;
+	U64 v2;
+	U64 v3;
+	U64 tmp;
 
 	if ( val < 1024LL )
 	{
-		snprintf( buf, len, "%" PRIu64 " B", val );
+		snprintf ( buf, len, "%" PRIu64 " B", val );
 		return;
 	}
 
@@ -152,7 +156,7 @@ U64 tmp;
 
 	if ( val < v4 )
 	{
-		snprintf( buf, len, "%" PRIu64 " KB", ( val + v2 ) / ( v3 ));
+		snprintf ( buf, len, "%" PRIu64 " KB", ( val + v2 ) / ( v3 ) );
 		return;
 	}
 
@@ -163,7 +167,7 @@ U64 tmp;
 	if ( val < v4 )
 	{
 		tmp = ( val + v2 ) * 10 / v3;
-		snprintf( buf, len, "%" PRIu64 ".%" PRIu64 " MB", tmp / 10, tmp % 10 );
+		snprintf ( buf, len, "%" PRIu64 ".%" PRIu64 " MB", tmp / 10, tmp % 10 );
 		return;
 	}
 
@@ -174,33 +178,34 @@ U64 tmp;
 	if ( val < v4 )
 	{
 		tmp = ( val + v2 ) * 10 / v3;
-		snprintf( buf, len, "%" PRIu64 ".%" PRIu64 " GB", tmp / 10, tmp % 10 );
+		snprintf ( buf, len, "%" PRIu64 ".%" PRIu64 " GB", tmp / 10, tmp % 10 );
 		return;
 	}
 
 	v2 *= 1024LL;
 	v3 *= 1024LL;
-//	v4 *= 1024LL;
+	//	v4 *= 1024LL;
 
 	tmp = ( val + v2 ) * 10 / v3;
-	snprintf( buf, len, "%" PRIu64 ".%" PRIu64 " TB", tmp / 10, tmp % 10 );
+	snprintf ( buf, len, "%" PRIu64 ".%" PRIu64 " TB", tmp / 10, tmp % 10 );
 }
 
 // --
 
-void Session_GetProcent( STR buf, S32 len, U64 total, U64 val )
+void
+Session_GetProcent ( STR buf, S32 len, U64 total, U64 val )
 {
-U64 v;
+	U64 v;
 
 	if ( total )
 	{
-		v = (( val * 100LL ) / total );
+		v = ( ( val * 100LL ) / total );
 
-		snprintf( buf, len, "%" PRIu64 " (%" PRIu64 "%%)", val, v );
+		snprintf ( buf, len, "%" PRIu64 " (%" PRIu64 "%%)", val, v );
 	}
 	else
 	{
-		snprintf( buf, len, "0 (--%%)" );
+		snprintf ( buf, len, "0 (--%%)" );
 	}
 }
 

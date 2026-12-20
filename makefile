@@ -28,7 +28,7 @@
 #
 
 VERSION		:= 1
-REVISION	:= 47
+REVISION	:= 48
 TARGET		:= rVNCd
 
 # Default
@@ -52,6 +52,8 @@ AREXX		?= 0
 CX			?= $(if $(filter NONE,$(GUI)),0,1)
 ZLIB		?= $(if $(filter AOS4,$(SYS)),1,$(if $(ZLIB_SRC),1,0))
 TLS			?= 0
+NOVA		?= 0
+NOVA_CFLAGS	?=
 
 ifeq ($(SYS),AOS3)
   ifeq ($(AREXX),1)
@@ -60,6 +62,12 @@ ifeq ($(SYS),AOS3)
 endif
 ifeq ($(GUI):$(CX),NONE:1)
   $(error GUI=NONE requires CX=0)
+endif
+
+ifeq ($(NOVA),1)
+  ifneq ($(SYS):$(GFX),AOS4:GFX54)
+    $(error NOVA=1 requires SYS=AOS4 and GFX=GFX54)
+  endif
 endif
 
 # Object Dir
@@ -260,6 +268,16 @@ else
 
   $(error Unknown Graphics system type: $(GFX). Please set SYS to 'CGFX', 'P96' or 'GFX54')
 
+endif
+
+###########################################################################
+# Set Graphic System
+# -- Experimental Warp3D Nova
+ifeq ($(NOVA),1)
+  CFLAGS	+= -DHAVE_NOVADIFF -Igfx_nova $(NOVA_CFLAGS)
+  SRCS		+= gfx_nova/NovaDiff.c
+  TARGET	:= $(TARGET)_nova
+  OBJDIR	:= $(OBJDIR)_nova
 endif
 
 ###########################################################################
@@ -464,6 +482,7 @@ SRCS		+= src/_Net_Send_Pointer.c
 SRCS		+= src/_Net_Send_Session.c
 SRCS		+= src/_Net_Send_Socket.c
 SRCS		+= src/_WatchDog.c
+SRCS		+= src/WorkerPool.c
 
 SRCS		+= src/_VNC_v33.c
 SRCS		+= src/_VNC_v37.c

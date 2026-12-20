@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -10,9 +10,10 @@
 
 // --
 
-S32 MUIGUI_OpenIPEditWindow( struct Config *cfg UNUSED )
+S32
+MUIGUI_OpenIPEditWindow ( struct Config * cfg UNUSED )
 {
-S32 error;
+	S32 error;
 
 	// --
 
@@ -20,14 +21,15 @@ S32 error;
 
 	error = FALSE;
 
-//bailout:
+	// bailout:
 
-	return( error );
+	return ( error );
 }
 
 // --
 
-void MUIGUI_CloseIPEditWindow( struct Config *cfg UNUSED )
+void
+MUIGUI_CloseIPEditWindow ( struct Config * cfg UNUSED )
 {
 }
 

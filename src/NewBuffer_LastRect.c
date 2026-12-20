@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -10,40 +10,41 @@
 
 // --
 
-#pragma pack(1)
+#pragma pack( 1 )
 
 struct LastRectHeader
 {
 	// -- Rect Header
-	U16	br_XPos;
-	U16	br_YPos;
-	U16	br_Width;
-	U16	br_Height;
-	U32	br_Encoding;
+	U16 br_XPos;
+	U16 br_YPos;
+	U16 br_Width;
+	U16 br_Height;
+	U32 br_Encoding;
 };
 
-#pragma pack(0)
+#pragma pack( 0 )
 
 // --
 
-S32 NewBuffer_LastRect( struct Config *cfg )
+S32
+NewBuffer_LastRect ( struct Config * cfg )
 {
-struct LastRectHeader *header;
-S32 stat;
+	struct LastRectHeader * header;
+	S32						stat;
 
 	stat = US_Error;
 
 	// -- Rect
-	header = (PTR) cfg->NetSend_SendBuffer;
+	header				= (PTR)cfg->NetSend_SendBuffer;
 	header->br_XPos		= 0;
 	header->br_YPos		= 0;
 	header->br_Width	= 0;
 	header->br_Height	= 0;
-	header->br_Encoding	= -224; // Last Rect
+	header->br_Encoding = -224; // Last Rect
 
 	// --
 
-	if ( Tile_SendBuffer_Send( cfg, cfg->NetSend_SendBuffer, sizeof( struct LastRectHeader )))
+	if ( Tile_SendBuffer_Send ( cfg, cfg->NetSend_SendBuffer, sizeof ( struct LastRectHeader ) ) )
 	{
 		stat = US_Error;
 		goto bailout;
@@ -53,7 +54,7 @@ S32 stat;
 
 bailout:
 
-	return( stat );
+	return ( stat );
 }
 
 // --

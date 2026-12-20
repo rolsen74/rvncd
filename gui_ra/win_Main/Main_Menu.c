@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -10,25 +10,27 @@
 
 // --
 
-static void myMenu_Reset( struct Config *cfg )
+static void
+myMenu_Reset ( struct Config * cfg )
 {
-	Config_Reset( cfg );
+	Config_Reset ( cfg );
 
 	if ( ActiveGUI.Refresh_Settings )
 	{
-		ActiveGUI.Refresh_Settings( cfg );
+		ActiveGUI.Refresh_Settings ( cfg );
 	}
 }
 
 // --
 
-static void myMenu_User1_Kick( struct Config *cfg )
+static void
+myMenu_User1_Kick ( struct Config * cfg )
 {
 	if ( cfg->UserCount )
 	{
 		if ( ! cfg->cfg_NetReason )
 		{
-			cfg->cfg_NetReason = mem_ASPrintF( "Kicking User 1" );
+			cfg->cfg_NetReason = mem_ASPrintF ( "Kicking User 1" );
 		}
 
 		cfg->cfg_KickUser = 1;
@@ -37,27 +39,24 @@ static void myMenu_User1_Kick( struct Config *cfg )
 
 // --
 
-static void myMenu_SaveAS( struct Config *cfg UNUSED )
+static void
+myMenu_SaveAS ( struct Config * cfg UNUSED )
 {
-STR Filename;
-S32 stat;
-S32 len;
-//S32 err;
+	STR Filename;
+	S32 stat;
+	S32 len;
+	// S32 err;
 
 	Filename = NULL;
 
 	if ( cfg->cfg_WinData[WIN_Main].BusyWin )
 	{
-		 cfg->cfg_WinData[WIN_Main].BusyWin( cfg, TRUE );
+		cfg->cfg_WinData[WIN_Main].BusyWin ( cfg, TRUE );
 	}
 
 	if ( ! AslHandle )
 	{
-		AslHandle = AllocAslRequestTags( ASL_FileRequest,
-			ASLFR_InitialPattern, "#?.config",
-			ASLFR_DoPatterns, TRUE,
-			TAG_END
-		);
+		AslHandle = AllocAslRequestTags ( ASL_FileRequest, ASLFR_InitialPattern, "#?.config", ASLFR_DoPatterns, TRUE, TAG_END );
 
 		if ( ! AslHandle )
 		{
@@ -65,64 +64,56 @@ S32 len;
 		}
 	}
 
-	stat = AslRequestTags( AslHandle,
-		ASLFR_Window, cfg->cfg_WinData[WIN_Main].WindowAdr,
-		TAG_END
-	);
+	stat = AslRequestTags ( AslHandle, ASLFR_Window, cfg->cfg_WinData[WIN_Main].WindowAdr, TAG_END );
 
 	if ( stat )
 	{
-		if (( AslHandle->fr_File == NULL ) || ( AslHandle->fr_File[0] == 0 ))
+		if ( ( AslHandle->fr_File == NULL ) || ( AslHandle->fr_File[0] == 0 ) )
 		{
-			TimedDosRequesterTags(
-				TDR_Window, cfg->cfg_WinData[WIN_Main].WindowAdr,
-				TDR_ImageType, TDRIMAGE_ERROR,
-				TDR_TitleString, "rVNCd",
-				TDR_FormatString, "Filename is missing",
-				TDR_GadgetString, "Okay",
-				TAG_END
-			);
+			TimedDosRequesterTags ( TDR_Window, cfg->cfg_WinData[WIN_Main].WindowAdr, TDR_ImageType, TDRIMAGE_ERROR,
+									TDR_TitleString, "rVNCd", TDR_FormatString, "Filename is missing", TDR_GadgetString, "Okay",
+									TAG_END );
 			goto bailout;
 		}
 
-		if (( AslHandle->fr_Drawer ) && ( AslHandle->fr_Drawer[0] ))
+		if ( ( AslHandle->fr_Drawer ) && ( AslHandle->fr_Drawer[0] ) )
 		{
-			len = strlen( AslHandle->fr_Drawer );
+			len = strlen ( AslHandle->fr_Drawer );
 
-			if (( AslHandle->fr_Drawer[len-1] == ':' ) || ( AslHandle->fr_Drawer[len-1] == '/' ))
+			if ( ( AslHandle->fr_Drawer[len - 1] == ':' ) || ( AslHandle->fr_Drawer[len - 1] == '/' ) )
 			{
-				Filename = mem_ASPrintF( "%s%s", AslHandle->fr_Drawer, AslHandle->fr_File );
+				Filename = mem_ASPrintF ( "%s%s", AslHandle->fr_Drawer, AslHandle->fr_File );
 			}
 			else
 			{
-				Filename = mem_ASPrintF( "%s/%s", AslHandle->fr_Drawer, AslHandle->fr_File );
+				Filename = mem_ASPrintF ( "%s/%s", AslHandle->fr_Drawer, AslHandle->fr_File );
 			}
 		}
 		else
 		{
-			Filename = mem_ASPrintF( "%s", AslHandle->fr_File );
+			Filename = mem_ASPrintF ( "%s", AslHandle->fr_File );
 		}
 
 		if ( Filename == NULL )
 		{
-			Log_PrintF( cfg, LOGTYPE_Error, "Error allocating memory" );
+			Log_PrintF ( cfg, LOGTYPE_Error, "Error allocating memory" );
 			goto bailout;
 		}
 
-		Page_Commit_FeaturePaths(cfg);
-		Config_Save( cfg, Filename );
+		Page_Commit_FeaturePaths ( cfg );
+		Config_Save ( cfg, Filename );
 	}
 
 bailout:
 
 	if ( cfg->cfg_WinData[WIN_Main].BusyWin )
 	{
-		 cfg->cfg_WinData[WIN_Main].BusyWin( cfg, FALSE );
+		cfg->cfg_WinData[WIN_Main].BusyWin ( cfg, FALSE );
 	}
 
 	if ( Filename )
 	{
-		mem_Free( Filename );
+		mem_Free ( Filename );
 	}
 
 	return;
@@ -130,27 +121,24 @@ bailout:
 
 // --
 
-static void myMenu_Load( struct Config *cfg )
+static void
+myMenu_Load ( struct Config * cfg )
 {
-STR Filename;
-S32 stat;
-S32 len;
-S32 err;
+	STR Filename;
+	S32 stat;
+	S32 len;
+	S32 err;
 
 	Filename = NULL;
 
 	if ( cfg->cfg_WinData[WIN_Main].BusyWin )
 	{
-		 cfg->cfg_WinData[WIN_Main].BusyWin( cfg, TRUE );
+		cfg->cfg_WinData[WIN_Main].BusyWin ( cfg, TRUE );
 	}
 
 	if ( ! AslHandle )
 	{
-		AslHandle = AllocAslRequestTags( ASL_FileRequest,
-			ASLFR_InitialPattern, "#?.config",
-			ASLFR_DoPatterns, TRUE,
-			TAG_END
-		);
+		AslHandle = AllocAslRequestTags ( ASL_FileRequest, ASLFR_InitialPattern, "#?.config", ASLFR_DoPatterns, TRUE, TAG_END );
 
 		if ( ! AslHandle )
 		{
@@ -158,73 +146,65 @@ S32 err;
 		}
 	}
 
-	stat = AslRequestTags( AslHandle,
-		ASLFR_Window, cfg->cfg_WinData[WIN_Main].WindowAdr,
-		TAG_END
-	);
+	stat = AslRequestTags ( AslHandle, ASLFR_Window, cfg->cfg_WinData[WIN_Main].WindowAdr, TAG_END );
 
 	if ( stat )
 	{
-		if (( AslHandle->fr_File == NULL ) || ( AslHandle->fr_File[0] == 0 ))
+		if ( ( AslHandle->fr_File == NULL ) || ( AslHandle->fr_File[0] == 0 ) )
 		{
-			TimedDosRequesterTags(
-				TDR_Window, cfg->cfg_WinData[WIN_Main].WindowAdr,
-				TDR_ImageType, TDRIMAGE_ERROR,
-				TDR_TitleString, "rVNCd",
-				TDR_FormatString, "Filename is missing",
-				TDR_GadgetString, "Okay",
-				TAG_END
-			);
+			TimedDosRequesterTags ( TDR_Window, cfg->cfg_WinData[WIN_Main].WindowAdr, TDR_ImageType, TDRIMAGE_ERROR,
+									TDR_TitleString, "rVNCd", TDR_FormatString, "Filename is missing", TDR_GadgetString, "Okay",
+									TAG_END );
 			goto bailout;
 		}
 
-		if (( AslHandle->fr_Drawer ) && ( AslHandle->fr_Drawer[0] ))
+		if ( ( AslHandle->fr_Drawer ) && ( AslHandle->fr_Drawer[0] ) )
 		{
-			len = strlen( AslHandle->fr_Drawer );
+			len = strlen ( AslHandle->fr_Drawer );
 
-			if (( AslHandle->fr_Drawer[len-1] == ':' ) || ( AslHandle->fr_Drawer[len-1] == '/' ))
+			if ( ( AslHandle->fr_Drawer[len - 1] == ':' ) || ( AslHandle->fr_Drawer[len - 1] == '/' ) )
 			{
-				Filename = mem_ASPrintF( "%s%s", AslHandle->fr_Drawer, AslHandle->fr_File );
+				Filename = mem_ASPrintF ( "%s%s", AslHandle->fr_Drawer, AslHandle->fr_File );
 			}
 			else
 			{
-				Filename = mem_ASPrintF( "%s/%s", AslHandle->fr_Drawer, AslHandle->fr_File );
+				Filename = mem_ASPrintF ( "%s/%s", AslHandle->fr_Drawer, AslHandle->fr_File );
 			}
 		}
 		else
 		{
-			Filename = mem_ASPrintF( "%s", AslHandle->fr_File );
+			Filename = mem_ASPrintF ( "%s", AslHandle->fr_File );
 		}
 
 		if ( Filename == NULL )
 		{
-			Log_PrintF( cfg, LOGTYPE_Error, "Error allocating memory" );
+			Log_PrintF ( cfg, LOGTYPE_Error, "Error allocating memory" );
 			goto bailout;
 		}
 
-		err = Config_Reload(cfg, Filename);
+		err = Config_Reload ( cfg, Filename );
 
 		if ( err )
 		{
-			Log_PrintF( cfg, LOGTYPE_Error, "Failed to load '%s' Config file", FilePart( Filename ));
+			Log_PrintF ( cfg, LOGTYPE_Error, "Failed to load '%s' Config file", FilePart ( Filename ) );
 		}
 		else
 		{
 			if ( ActiveGUI.Refresh_Settings )
 			{
-				ActiveGUI.Refresh_Settings( cfg );
+				ActiveGUI.Refresh_Settings ( cfg );
 			}
 
 			if ( ActiveGUI.Check_Settings )
 			{
-				#ifdef DEBUG
-				ActiveGUI.Check_Settings( cfg, __FILE__, __LINE__ );
-				#else
-				ActiveGUI.Check_Settings( cfg );
-				#endif
+#ifdef DEBUG
+				ActiveGUI.Check_Settings ( cfg, __FILE__, __LINE__ );
+#else
+				ActiveGUI.Check_Settings ( cfg );
+#endif
 			}
 
-			Log_PrintF( cfg, LOGTYPE_Info, "Config file '%s' loaded", FilePart( Filename ) );
+			Log_PrintF ( cfg, LOGTYPE_Info, "Config file '%s' loaded", FilePart ( Filename ) );
 		}
 	}
 
@@ -232,12 +212,12 @@ bailout:
 
 	if ( cfg->cfg_WinData[WIN_Main].BusyWin )
 	{
-		 cfg->cfg_WinData[WIN_Main].BusyWin( cfg, FALSE );
+		cfg->cfg_WinData[WIN_Main].BusyWin ( cfg, FALSE );
 	}
 
 	if ( Filename )
 	{
-		mem_Free( Filename );
+		mem_Free ( Filename );
 	}
 
 	return;
@@ -245,13 +225,14 @@ bailout:
 
 // --
 
-S32 myGUI_MenuID( struct Config *cfg, U32 id )
+S32
+myGUI_MenuID ( struct Config * cfg, U32 id )
 {
-S32 retval;
+	S32 retval;
 
 	retval = FALSE;
 
-	switch( id )
+	switch ( id )
 	{
 		case MENUID_KeyLogger:
 		{
@@ -259,7 +240,7 @@ S32 retval;
 
 			if ( cfg->cfg_WinData[WIN_KeyLogger].OpenWin )
 			{
-				 cfg->cfg_WinData[WIN_KeyLogger].OpenWin( cfg );
+				cfg->cfg_WinData[WIN_KeyLogger].OpenWin ( cfg );
 			}
 			break;
 		}
@@ -270,7 +251,7 @@ S32 retval;
 
 			if ( cfg->cfg_WinData[WIN_Encodings].OpenWin )
 			{
-				 cfg->cfg_WinData[WIN_Encodings].OpenWin( cfg );
+				cfg->cfg_WinData[WIN_Encodings].OpenWin ( cfg );
 			}
 			break;
 		}
@@ -281,7 +262,7 @@ S32 retval;
 
 			if ( cfg->cfg_WinData[WIN_PixelFormat].OpenWin )
 			{
-				 cfg->cfg_WinData[WIN_PixelFormat].OpenWin( cfg );
+				cfg->cfg_WinData[WIN_PixelFormat].OpenWin ( cfg );
 			}
 			break;
 		}
@@ -292,7 +273,7 @@ S32 retval;
 
 			if ( cfg->cfg_WinData[WIN_Session].OpenWin )
 			{
-				 cfg->cfg_WinData[WIN_Session].OpenWin( cfg );
+				cfg->cfg_WinData[WIN_Session].OpenWin ( cfg );
 			}
 			break;
 		}
@@ -303,52 +284,52 @@ S32 retval;
 
 			if ( cfg->cfg_WinData[WIN_About].OpenWin )
 			{
-				 cfg->cfg_WinData[WIN_About].OpenWin( cfg );
+				cfg->cfg_WinData[WIN_About].OpenWin ( cfg );
 			}
 			break;
 		}
 
 		case MENUID_Quit:
 		{
-			Func_Quit( cfg );
+			Func_Quit ( cfg );
 			break;
 		}
 
 		case MENUID_Load:
 		{
-			myMenu_Load( cfg );
+			myMenu_Load ( cfg );
 			break;
 		}
 
 		case MENUID_Save:
 		{
-			Page_Commit_FeaturePaths(cfg);
-			Config_Save( cfg, cfg->cfg_Config_Filename );
+			Page_Commit_FeaturePaths ( cfg );
+			Config_Save ( cfg, cfg->cfg_Config_Filename );
 			break;
 		}
 
 		case MENUID_SaveAS:
 		{
-			myMenu_SaveAS( cfg );
+			myMenu_SaveAS ( cfg );
 			break;
 		}
 
 		case MENUID_SaveDefault:
 		{
-			Page_Commit_FeaturePaths(cfg);
-			Config_Save( cfg, NULL );
+			Page_Commit_FeaturePaths ( cfg );
+			Config_Save ( cfg, NULL );
 			break;
 		}
 
 		case MENUID_Reset:
 		{
-			myMenu_Reset( cfg );
+			myMenu_Reset ( cfg );
 			break;
 		}
 
 		case MENUID_User1_Kick:
 		{
-			myMenu_User1_Kick( cfg );
+			myMenu_User1_Kick ( cfg );
 			break;
 		}
 
@@ -358,42 +339,44 @@ S32 retval;
 		}
 	}
 
-	return( retval );
+	return ( retval );
 }
 
 // --
 
-S32 myGUI_MenuPick( struct Config *cfg )
+S32
+myGUI_MenuPick ( struct Config * cfg )
 {
-//Object *m;
-U32 id;
-S32 retval;
+	// Object *m;
+	U32 id;
+	S32 retval;
 
 	id = NO_MENU_ID;
 
 	retval = FALSE;
 
-	while( TRUE )
+	while ( TRUE )
 	{
-		id = IDoMethod( MainMenuStrip, MM_NEXTSELECT, 0, id );
-		
+		id = IDoMethod ( MainMenuStrip, MM_NEXTSELECT, 0, id );
+
 		if ( id == NO_MENU_ID )
 		{
 			break;
 		}
 
 		// Find Menu Object .. if needed
-//		m = (PTR) IDoMethod( MainMenuStrip, MM_FINDID, 0, id );
+		//		m = (PTR) IDoMethod( MainMenuStrip, MM_FINDID, 0, id );
 
-		retval |= myGUI_MenuID( cfg, id );
+		retval |= myGUI_MenuID ( cfg, id );
 	}
 
-	return( retval );
+	return ( retval );
 }
 
 // --
 
-S32 myGUI_CreateMenus( struct Config *cfg UNUSED )
+S32
+myGUI_CreateMenus ( struct Config * cfg UNUSED )
 {
 	MainMenuStrip = NewObject( NULL, "menuclass",
 		MA_Type,						T_ROOT,
@@ -402,7 +385,7 @@ S32 myGUI_CreateMenus( struct Config *cfg UNUSED )
 			MA_Type,					T_MENU,
 			MA_Label,					"Project",
 
-			#if 0
+#if 0
 			MA_AddChild,				NewObject( NULL, "menuclass",
 				MA_Type,				T_ITEM,
 				MA_Separator,			TRUE,
@@ -412,7 +395,7 @@ S32 myGUI_CreateMenus( struct Config *cfg UNUSED )
 				MA_Type,				T_ITEM,
 				MA_Separator,			TRUE,
 			End,
-			#endif
+#endif
 
  			MA_AddChild,				NewObject( NULL, "menuclass",
  				MA_Type,				T_ITEM,
@@ -552,11 +535,12 @@ S32 myGUI_CreateMenus( struct Config *cfg UNUSED )
 
 // --
 
-void myGUI_DeleteMenus( struct Config *cfg UNUSED )
+void
+myGUI_DeleteMenus ( struct Config * cfg UNUSED )
 {
 	if ( MainMenuStrip )
 	{
-		DisposeObject( MainMenuStrip );
+		DisposeObject ( MainMenuStrip );
 		MainMenuStrip = NULL;
 	}
 }

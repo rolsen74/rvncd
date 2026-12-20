@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -10,9 +10,10 @@
 
 // --
 
-Object *Page_Screen( struct Config *cfg UNUSED )
+Object *
+Page_Screen ( struct Config * cfg UNUSED )
 {
-Object *o;
+	Object * o;
 
 	o = NewObject( LayoutClass, NULL,
 
@@ -76,55 +77,46 @@ Object *o;
 
 // --
 
-void GUIFunc_Screen_Delay( struct Config *cfg )
+void
+GUIFunc_Screen_Delay ( struct Config * cfg )
 {
-U32 val;
+	U32 val;
 
-	GetAttrs( GUIObjects[ GID_Screen_DelaySlider ],
-		SLIDER_Level, & val,
-		TAG_END
-	);
+	GetAttrs ( GUIObjects[GID_Screen_DelaySlider], SLIDER_Level, &val, TAG_END );
 
 	cfg->GfxRead_DelayFrequency = val;
 }
 
 // --
 
-void GUIFunc_Screen_TileSize( struct Config *cfg )
+void
+GUIFunc_Screen_TileSize ( struct Config * cfg )
 {
-U32 val;
+	U32 val;
 
-	GetAttrs( GUIObjects[ GID_Screen_TileSize ],
-		INTEGER_Number, & val,
-		TAG_END
-	);
+	GetAttrs ( GUIObjects[GID_Screen_TileSize], INTEGER_Number, &val, TAG_END );
 
 	cfg->cfg_Disk_Settings.TileSize = val;
 
 	// --
 	if ( ActiveGUI.Check_Settings )
 	{
-		#ifdef DEBUG
-		ActiveGUI.Check_Settings( cfg, __FILE__, __LINE__ );
-		#else
-		ActiveGUI.Check_Settings( cfg );
-		#endif
+#ifdef DEBUG
+		ActiveGUI.Check_Settings ( cfg, __FILE__, __LINE__ );
+#else
+		ActiveGUI.Check_Settings ( cfg );
+#endif
 	}
 }
 
 // --
 
-void Page_Refresh_Screen( struct Config *cfg )
+void
+Page_Refresh_Screen ( struct Config * cfg )
 {
-	mySetTags( cfg, GUIObjects[ GID_Screen_DelaySlider ],
-		SLIDER_Level, cfg->GfxRead_DelayFrequency,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Screen_DelaySlider], SLIDER_Level, cfg->GfxRead_DelayFrequency, TAG_END );
 
-	mySetTags( cfg, GUIObjects[ GID_Screen_TileSize ],
-		INTEGER_Number,	cfg->cfg_Disk_Settings.TileSize,
-		TAG_END
-	);
+	mySetTags ( cfg, GUIObjects[GID_Screen_TileSize], INTEGER_Number, cfg->cfg_Disk_Settings.TileSize, TAG_END );
 }
 
 // --

@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 #ifndef __VNC__RVNCD_H__
@@ -52,7 +52,7 @@
 // --
 // Reaction have those Windows
 
-//enum
+// enum
 //{
 //	WIN_Main,		// Should be first
 //	WIN_About,
@@ -63,17 +63,17 @@
 //	WIN_IPEdit,
 //	WIN_Quit,
 //	WIN_LAST
-//};
+// };
 
-#define WIN_Main			0	// Should be first
-#define WIN_About			1
-#define WIN_Session			2
-#define WIN_KeyLogger		3
-#define WIN_Encodings		4
-#define WIN_PixelFormat		5
-#define WIN_IPEdit			6
-#define WIN_Quit			7
-#define WIN_LAST			8
+#define WIN_Main		0 // Should be first
+#define WIN_About		1
+#define WIN_Session		2
+#define WIN_KeyLogger	3
+#define WIN_Encodings	4
+#define WIN_PixelFormat 5
+#define WIN_IPEdit		6
+#define WIN_Quit		7
+#define WIN_LAST		8
 
 struct WinNode
 {
@@ -82,33 +82,31 @@ struct WinNode
 	S16				Width;
 	S16				Height;
 	S16				Busy;
-	S32				Status;			// Save
-	struct Window *	WindowAdr;
-	void			(*BusyWin)	( struct Config *cfg, S32 val );
-	S32				(*OpenWin)	( struct Config *cfg );
-	void			(*CloseWin)	( struct Config *cfg );
-	void			(*HandleWin)( struct Config *cfg );
-	void			(*TimerTick)( struct Config *cfg );
+	S32				Status; // Save
+	struct Window * WindowAdr;
+	void ( *BusyWin ) ( struct Config * cfg, S32 val );
+	S32 ( *OpenWin ) ( struct Config * cfg );
+	void ( *CloseWin ) ( struct Config * cfg );
+	void ( *HandleWin ) ( struct Config * cfg );
+	void ( *TimerTick ) ( struct Config * cfg );
 };
 
 // --
 
-extern struct DiskObject *ProgramIcon;
-extern struct VNCMsgPort WinAppPort;
-extern struct VNCMsgPort WinMsgPort;
-//extern Class *ListBrowserClass;
-//extern Class *ClickTabClass;
-//extern Class *IntegerClass;
-//extern Class *WindowClass;
-//extern Class *LayoutClass;
-//extern Class *ButtonClass;
-//extern Class *SttingClass;
-//extern Class *BitMapClass;
-extern Class *PageClass;
+extern struct DiskObject * ProgramIcon;
+extern struct VNCMsgPort   WinAppPort;
+extern struct VNCMsgPort   WinMsgPort;
+// extern Class *ListBrowserClass;
+// extern Class *ClickTabClass;
+// extern Class *IntegerClass;
+// extern Class *WindowClass;
+// extern Class *LayoutClass;
+// extern Class *ButtonClass;
+// extern Class *SttingClass;
+// extern Class *BitMapClass;
+extern Class * PageClass;
 
 // --
-
-
 
 // --
 

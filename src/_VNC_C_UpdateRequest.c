@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -26,58 +26,59 @@ struct UpdateRequestMessage
 
 // --
 
-S32 VNC_UpdateRequest( struct Config *cfg )
+S32
+VNC_UpdateRequest ( struct Config * cfg )
 {
-struct UpdateRequestMessage *buf;
-struct UpdateNode *un;
-S32 error;
-S32 size;
-S32 rc;
+	struct UpdateRequestMessage * buf;
+	struct UpdateNode *			  un;
+	S32							  error;
+	S32							  size;
+	S32							  rc;
 
 	buf = cfg->NetRead_ReadBuffer;
 
 	error = TRUE;
 
-	size = sizeof( struct UpdateRequestMessage );
+	size = sizeof ( struct UpdateRequestMessage );
 
-	rc = Func_NetRead( cfg, buf, size, MSG_WAITALL );
+	rc = Func_NetRead ( cfg, buf, size, MSG_WAITALL );
 
 	if ( rc <= 0 )
 	{
 		goto bailout;
 	}
 
-	if (( buf->urm_Type != 3 ) || ( rc != size ))
+	if ( ( buf->urm_Type != 3 ) || ( rc != size ) )
 	{
-		Log_PrintF( cfg, LOGTYPE_Error, "Invalid data (%ld != %ld)", rc, size );
+		Log_PrintF ( cfg, LOGTYPE_Error, "Invalid data (%ld != %ld)", rc, size );
 		goto bailout;
 	}
 
 	// --
 
-	ObtainSemaphore( & cfg->Server_UpdateSema );
+	ObtainSemaphore ( &cfg->Server_UpdateSema );
 
-	un = List_RemHead( & cfg->Server_UpdateFree );
+	un = List_RemHead ( &cfg->Server_UpdateFree );
 
 	if ( ! un )
 	{
-		un = mem_AllocClr( sizeof( struct UpdateNode ) );
+		un = mem_AllocClr ( sizeof ( struct UpdateNode ) );
 
 		if ( ! un )
 		{
-			SHELLBUF_PRINTF( "Yikes Calloc failed\n" );
+			SHELLBUF_PRINTF ( "Yikes Calloc failed\n" );
 		}
 	}
 
 	if ( un )
 	{
-//		SHELLBUF_PRINTF( "New UpdateReq Msg : %s\n", buf->urm_Incremental ? "Only Changes" : "Full Update" );
+		//		SHELLBUF_PRINTF( "New UpdateReq Msg : %s\n", buf->urm_Incremental ? "Only Changes" : "Full Update" );
 		un->un_Type = UT_UpdateRequest;
-		memcpy( & un->un_Data.update, buf, sizeof( struct UpdateRequestMessage ));
-		List_AddTail( & cfg->Server_UpdateList, & un->un_Node );
+		memcpy ( &un->un_Data.update, buf, sizeof ( struct UpdateRequestMessage ) );
+		List_AddTail ( &cfg->Server_UpdateList, &un->un_Node );
 	}
 
-	ReleaseSemaphore( & cfg->Server_UpdateSema );
+	ReleaseSemaphore ( &cfg->Server_UpdateSema );
 
 	// --
 
@@ -85,40 +86,41 @@ S32 rc;
 
 bailout:
 
-	return( error );
+	return ( error );
 }
 
-S32 VNC_SetDesktopSize( struct Config *cfg )
+S32
+VNC_SetDesktopSize ( struct Config * cfg )
 {
-	U8 header[8];
-	U8 screen[16];
-	struct UpdateNode *un;
+	U8					header[8];
+	U8					screen[16];
+	struct UpdateNode * un;
 
-	if ( Func_NetRead( cfg, header, sizeof( header ), MSG_WAITALL ) != sizeof( header ))
+	if ( Func_NetRead ( cfg, header, sizeof ( header ), MSG_WAITALL ) != sizeof ( header ) )
 	{
-		return( TRUE );
+		return ( TRUE );
 	}
-	for( U32 count=0 ; count<header[6] ; count++ )
+	for ( U32 count = 0; count < header[6]; count++ )
 	{
-		if ( Func_NetRead( cfg, screen, sizeof( screen ), MSG_WAITALL ) != sizeof( screen ))
+		if ( Func_NetRead ( cfg, screen, sizeof ( screen ), MSG_WAITALL ) != sizeof ( screen ) )
 		{
-			return( TRUE );
+			return ( TRUE );
 		}
 	}
 
-	ObtainSemaphore( & cfg->Server_UpdateSema );
-	un = List_RemHead( & cfg->Server_UpdateFree );
+	ObtainSemaphore ( &cfg->Server_UpdateSema );
+	un = List_RemHead ( &cfg->Server_UpdateFree );
 	if ( ! un )
 	{
-		un = mem_AllocClr( sizeof( *un ));
+		un = mem_AllocClr ( sizeof ( *un ) );
 	}
 	if ( un )
 	{
 		un->un_Type = UT_DesktopResize;
-		List_AddTail( & cfg->Server_UpdateList, & un->un_Node );
+		List_AddTail ( &cfg->Server_UpdateList, &un->un_Node );
 	}
-	ReleaseSemaphore( & cfg->Server_UpdateSema );
-	return( un == NULL );
+	ReleaseSemaphore ( &cfg->Server_UpdateSema );
+	return ( un == NULL );
 }
 
 // --

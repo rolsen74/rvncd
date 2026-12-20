@@ -1,7 +1,7 @@
 
 /*
 ** SPDX-License-Identifier: GPL-3.0-or-later
-** Copyright (c) 2023-2025 Rene W. Olsen < renewolsen @ gmail . com >
+** Copyright (c) 2023-2026 Rene W. Olsen < renewolsen @ gmail . com >
 */
 
 // --
@@ -26,11 +26,12 @@ enum VNCPix
 
 // --
 
-enum VNCPix myConvert_CGFX_2_VNC_Mode( U32 cgfx_mode )
+enum VNCPix
+myConvert_CGFX_2_VNC_Mode ( U32 cgfx_mode )
 {
-enum VNCPix vnc_mode;
+	enum VNCPix vnc_mode;
 
-	switch( cgfx_mode )
+	switch ( cgfx_mode )
 	{
 		case PIXFMT_RGB16: // x
 		{
@@ -38,7 +39,8 @@ enum VNCPix vnc_mode;
 
 			if ( DoVerbose > 2 )
 			{
-				SHELLBUF_PRINTF2( "CGFX PIXFMT_RGB16 (%" PRId32 ") modeid -> VNCPix_R5G6B5 (%" PRId32 ")\n", cgfx_mode, vnc_mode );
+				SHELLBUF_PRINTF2 ( "CGFX PIXFMT_RGB16 (%" PRId32 ") modeid -> VNCPix_R5G6B5 (%" PRId32 ")\n", cgfx_mode,
+								   vnc_mode );
 			}
 			break;
 		}
@@ -49,7 +51,8 @@ enum VNCPix vnc_mode;
 
 			if ( DoVerbose > 2 )
 			{
-				SHELLBUF_PRINTF2( "CGFX PIXFMT_RGB16PC (%" PRId32 ") modeid -> VNCPix_R5G6B5PC (%" PRId32 ")\n", cgfx_mode, vnc_mode );
+				SHELLBUF_PRINTF2 ( "CGFX PIXFMT_RGB16PC (%" PRId32 ") modeid -> VNCPix_R5G6B5PC (%" PRId32 ")\n", cgfx_mode,
+								   vnc_mode );
 			}
 			break;
 		}
@@ -60,7 +63,8 @@ enum VNCPix vnc_mode;
 
 			if ( DoVerbose > 2 )
 			{
-				SHELLBUF_PRINTF2( "CGFX PIXFMT_ARGB32 (%" PRId32 ") modeid -> VNCPix_A8R8G8B8 (%" PRId32 ")\n", cgfx_mode, vnc_mode );
+				SHELLBUF_PRINTF2 ( "CGFX PIXFMT_ARGB32 (%" PRId32 ") modeid -> VNCPix_A8R8G8B8 (%" PRId32 ")\n", cgfx_mode,
+								   vnc_mode );
 			}
 			break;
 		}
@@ -71,7 +75,8 @@ enum VNCPix vnc_mode;
 
 			if ( DoVerbose > 2 )
 			{
-				SHELLBUF_PRINTF2( "CGFX PIXFMT_BGRA32 (%" PRId32 ") modeid -> VNCPix_B8G8R8A8 (%" PRId32 ")\n", cgfx_mode, vnc_mode );
+				SHELLBUF_PRINTF2 ( "CGFX PIXFMT_BGRA32 (%" PRId32 ") modeid -> VNCPix_B8G8R8A8 (%" PRId32 ")\n", cgfx_mode,
+								   vnc_mode );
 			}
 			break;
 		}
@@ -82,13 +87,13 @@ enum VNCPix vnc_mode;
 
 			if ( DoVerbose > 0 )
 			{
-				SHELLBUF_PRINTF2( "Unsupported CGFX Format ?? (%" PRId32 ") mode (%" PRId32 ")\n", cgfx_mode, vnc_mode );
+				SHELLBUF_PRINTF2 ( "Unsupported CGFX Format ?? (%" PRId32 ") mode (%" PRId32 ")\n", cgfx_mode, vnc_mode );
 			}
 			break;
 		}
 	}
 
-	return( vnc_mode );
+	return ( vnc_mode );
 }
 
 // --

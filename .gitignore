@@ -60,4 +60,6 @@ rsync__svn_to_git.sh
 bin/
 obj/
 egm/
-/rVNCd.lha
+rVNCd.lha
+rVNCd_aos3.lha
+rVNCd_aos4.lha
