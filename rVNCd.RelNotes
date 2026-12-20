@@ -475,11 +475,17 @@ rVNCd v1.35 ( 17-Sep-2024 )
   if there is users connected. Excluding the ForceQuit functions.
   
   Currect quit methods
+
   - Shell...: CTRL+C (Quit)
+
   - ARexx...: Quit, ForceQuit 
+
   - AppLib..: Quit, ForceQuit
+
   - GUI Menu: Quit (Amiga Q)
+
   - CxBroker: Remove (Quit)
+
   - Double Start: Will Signal First Program, and the ForceQuit it self.
 
 - Added: One new ARexx command, ForceQuit, this one do not open a requester
@@ -683,6 +689,7 @@ rVNCd v1.46 ( 29-Nov-2026 )  ## Beta version
   lossless encoding when jpeg.library is unavailable.
 
 - Added RFB 3.8 file sharing and two-way audio with rVNCc on AmigaOS 4.
+
 - Added UltraVNC file transfer on AmigaOS 4 using the existing ShareDir setting.
   Audio tries usb2audio.device first and falls back to AHI.
 
@@ -701,12 +708,15 @@ rVNCd v1.46 ( 29-Nov-2026 )  ## Beta version
 - Added separate AmigaOS 4 and AmigaOS 3 archives. Both include rVNCd,
   its Workbench icon, the ARexx example, and the documentation.
 
+
 rVNCd v1.47 ( 20-Dec-2026 )  ## Beta version
 
 - AmigaOS 3 release builds can link zlib for Zlib, ZRLE, compressed Tight,
   TightPNG, and Extended Clipboard. Supply ZLIB_SRC when building the
   archive. ZLIB=0 packages the classic build without compressed encodings.
+
 - Added vertical and horizontal wheel input on AmigaOS 3 using NewMouse
   events.
+
 - Documented the remaining differences between the AmigaOS 3 and AmigaOS 4
   feature sets.
