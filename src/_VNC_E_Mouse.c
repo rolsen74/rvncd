@@ -7,6 +7,16 @@
 // --
 
 #include "rVNCd.h"
+#ifdef _AOS3_
+#include <libraries/keymap.h>
+// NewMouse keycodes for SDKs older than the AmigaOS 3.2 NDK.
+#ifndef RAWKEY_WHEEL_UP
+#define RAWKEY_WHEEL_UP    0x7a
+#define RAWKEY_WHEEL_DOWN  0x7b
+#define RAWKEY_WHEEL_LEFT  0x7c
+#define RAWKEY_WHEEL_RIGHT 0x7d
+#endif
+#endif
 
 // --
 
@@ -309,27 +319,37 @@ S32 v2;
 			DoIO( (PTR) IOReq );
 		}
 
-		// -- Scroll Wheel
-
-		#ifdef _AOS4_
-		if ((mm->mm_Buttons & ~cfg->NetRead_OldMouseButtons) & (8 | 16 | 32 | 64))
+		// RFB wheel bits represent steps on their rising edges.
+		U8 wheel = (mm->mm_Buttons & ~cfg->NetRead_OldMouseButtons) & (8 | 16 | 32 | 64);
+		if (wheel)
 		{
 			memset( & Event, 0, sizeof( Event ));
+			Event.ie_Qualifier = cfg->NetRead_Qualifier;
+			IOReq->io_Command = IND_WRITEEVENT;
+			IOReq->io_Data = & Event;
+			IOReq->io_Length = sizeof( Event );
+			IOReq->io_Flags = 0;
 
-			Event.ie_Class			= IECLASS_MOUSEWHEEL;
-			Event.ie_Qualifier		= cfg->NetRead_Qualifier;
-			U8 wheel = mm->mm_Buttons & ~cfg->NetRead_OldMouseButtons;
+			#ifdef _AOS4_
+			Event.ie_Class = IECLASS_MOUSEWHEEL;
 			Event.ie_Y = (wheel & 16 ? 1 : 0) - (wheel & 8 ? 1 : 0);
 			Event.ie_X = (wheel & 64 ? 1 : 0) - (wheel & 32 ? 1 : 0);
-
-			IOReq->io_Command		= IND_WRITEEVENT;
-			IOReq->io_Data			= & Event;
-			IOReq->io_Length		= sizeof( Event );
-			IOReq->io_Flags			= 0;
-
 			DoIO( (PTR) IOReq );
+			#else
+			static const U8 codes[] = {
+				RAWKEY_WHEEL_UP, RAWKEY_WHEEL_DOWN, RAWKEY_WHEEL_LEFT, RAWKEY_WHEEL_RIGHT
+			};
+			Event.ie_Class = IECLASS_RAWKEY;
+			for (U8 direction = 0; direction < sizeof(codes); direction++)
+			{
+				if (wheel & (8 << direction))
+				{
+					Event.ie_Code = codes[direction];
+					DoIO( (PTR) IOReq );
+				}
+			}
+			#endif
 		}
-		#endif
 
 		cfg->NetRead_OldMouseButtons = ( mm->mm_Buttons & 127 );
 	}

@@ -27,6 +27,32 @@ The AmigaOS 4 archive enables standalone ARexx and registers rVNCd with
 the AmigaOS Application Library. ReAction responds to Hide, Unhide,
 Bring to Front, and Quit.
 
+
+### AmigaOS 3 compression build
+
+Supply an unpacked, unconfigured zlib source directory to build the classic
+archive with Zlib, ZRLE, compressed Tight, TightPNG, and Extended Clipboard.
+The build links the in-memory zlib code into the executable.
+
+```sh
+make -f makefile_archive SYS=AOS3 ZLIB_SRC=/path/to/zlib
+```
+
+A standalone classic build without `ZLIB_SRC` supports Tight Without Zlib
+and classic clipboard text. Pass `ZLIB=0` to package that build. On
+AmigaOS 4, compressed encodings and Extended Clipboard use the system's
+`z.library`.
+
+| Feature | AmigaOS 3 | AmigaOS 4 |
+| --- | --- | --- |
+| Compressed framebuffer and Extended Clipboard | Build with `ZLIB_SRC` | `z.library` |
+| Vertical and horizontal wheel | NewMouse-compatible applications | Native wheel events |
+| Tight JPEG | Unavailable | Optional `jpeg.library` |
+| VeNCrypt TLS | Unavailable | AmiSSL v6 |
+| rVNC sharing, UltraVNC file transfer and audio | Unavailable | Supported |
+| System bell forwarding | Unavailable | Intuition beep hook |
+| Desktop controls | MUI and configuration file | ReAction and Application Library |
+
 ### ReAction feature settings
 
 | Page | Controls |
@@ -94,7 +120,7 @@ directory if the headers are outside the compiler's include path.
   - Encode solid and raw subtiles without a compression library.
 
 - **ZRLE and Tight**
-  - Zlib-compressed rectangles and Tight PNG require `ZLIB=1` on AmigaOS 4.
+  - Zlib-compressed rectangles and Tight PNG require a zlib-enabled build.
   - Tight supports solid fill, copy, palette and gradient filters, and client-requested
     compression levels. It can also send Tight PNG or uncompressed Tight data when
     the viewer advertises the corresponding extension. AmigaOS 3 supports
@@ -150,7 +176,7 @@ Tile comparison and update logic has been optimized to reduce bandwidth usage.
 ## Mouse Support
 
 - Left, Middle, Right mouse buttons
-- Vertical and horizontal wheel support on AmigaOS 4
+- Vertical and horizontal wheel support. AmigaOS 3 uses NewMouse raw-key events.
 
 ---
 

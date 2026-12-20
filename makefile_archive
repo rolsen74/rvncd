@@ -2,6 +2,7 @@
 SYS ?= AOS4
 ARCHIVE ?= $(CURDIR)/$(if $(filter AOS3,$(SYS)),rVNCd_aos3,rVNCd).lha
 AREXX ?= $(if $(filter AOS4,$(SYS)),1,0)
+ZLIB ?= 1
 TLS ?= $(if $(filter AOS4,$(SYS)),1,0)
 
 .PHONY: all build_archive
@@ -13,9 +14,11 @@ build_archive:
 	stage=$$(mktemp -d .rvncd-archive.XXXXXX); \
 	trap 'rm -rf "$$stage"' 0; \
 	mkdir -p "$$stage/rVNCd"; \
-	$(MAKE) -f makefile BINDIR="$$stage/bin" OBJDIR="$$stage/obj" SYS=$(SYS) AREXX=$(AREXX) TLS=$(TLS) all; \
+	$(MAKE) -f makefile BINDIR="$$stage/bin" OBJDIR="$$stage/obj" SYS=$(SYS) AREXX=$(AREXX) ZLIB=$(ZLIB) TLS=$(TLS) all; \
 	if [ "$(SYS)" = AOS4 ]; then \
 		cp AutoInstall "$$stage/rVNCd/"; \
+	elif [ "$(ZLIB)" = 1 ]; then \
+		cp "$(ZLIB_SRC)/LICENSE" "$$stage/rVNCd/LICENSE.zlib"; \
 	fi; \
 	cp "$$stage"/bin/*.exe "$$stage/rVNCd/rVNCd"; \
 	cp rVNCd.info rVNCd_ARexx.rx rVNCd.Doc rVNCd.RelNotes rVNCd.Config_example \

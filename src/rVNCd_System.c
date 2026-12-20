@@ -12,16 +12,13 @@
 // --- Library Bases
 
 
-#ifdef HAVE_ZLIB
-struct ZLibBase *			ZBase				= NULL;
-#endif // HAVE_ZLIB
-
 // --
 // --- AmigaOS4 Interfaces
 
 #ifdef _AOS4_
 
 #ifdef HAVE_ZLIB
+struct ZLibBase *			ZBase				= NULL;
 struct ZIFace *				IZ					= NULL;
 #endif // HAVE_ZLIB
 
@@ -77,7 +74,7 @@ S32 retval;
 	#endif // HAVE_ZLIB
 
 	#ifdef HAVE_JPEG
-	if ( IZ )
+	if ( ZLib_Available() )
 		RFBJPEGInit();
 	#endif
 

@@ -28,7 +28,7 @@
 #
 
 VERSION		:= 1
-REVISION	:= 46
+REVISION	:= 47
 TARGET		:= rVNCd
 
 # Default
@@ -50,12 +50,12 @@ endif
 # Options
 AREXX		?= 0
 CX			?= $(if $(filter NONE,$(GUI)),0,1)
-ZLIB		?= $(if $(filter AOS4,$(SYS)),1,0)
+ZLIB		?= $(if $(filter AOS4,$(SYS)),1,$(if $(ZLIB_SRC),1,0))
 TLS			?= 0
 
 ifeq ($(SYS),AOS3)
-  ifneq ($(filter 1,$(AREXX) $(ZLIB)),)
-    $(error AREXX=1 and ZLIB=1 require AmigaOS 4)
+  ifeq ($(AREXX),1)
+    $(error Standalone AREXX=1 requires AmigaOS 4)
   endif
 endif
 ifeq ($(GUI):$(CX),NONE:1)
@@ -160,7 +160,6 @@ else ifeq ($(SYS),AOS4)
 
   SRCS		+= sys_aos4/rVNCd_Application.c
   SRCS		+= sys_aos4/rVNCd_ARexx.c
-  SRCS		+= sys_aos4/rVNCd_ZLib.c
 
   TARGET	:= $(TARGET)_aos4
 
@@ -377,9 +376,21 @@ endif
 endif
 
 ifeq ($(ZLIB),1)
-  $(info Enabling ZLib and optional jpeg.library support)
-  CFLAGS += -DHAVE_ZLIB -DHAVE_JPEG
-  SRCS += src/NewBuffer_JPEG.c
+  $(info Enabling zlib encodings and Extended Clipboard)
+  CFLAGS += -DHAVE_ZLIB
+  SRCS += src/rVNCd_ZLib.c
+  ifeq ($(SYS),AOS4)
+    CFLAGS += -DHAVE_JPEG
+    SRCS += src/NewBuffer_JPEG.c
+  else
+    ifeq ($(wildcard $(ZLIB_SRC)/zlib.h),)
+      $(error AmigaOS 3 ZLIB=1 requires ZLIB_SRC pointing to an unpacked zlib source directory)
+    endif
+    CFLAGS += -I$(ZLIB_SRC)
+    ZLIB_OBJECTS = $(addprefix $(OBJDIR)/zlib/,$(addsuffix .o,adler32 compress crc32 deflate inflate inffast inftrees trees zutil))
+    TARGET := $(TARGET)_zlib
+    OBJDIR := $(OBJDIR)_zlib
+  endif
 endif
 
 ###########################################################################
@@ -485,7 +496,7 @@ ifneq ($(TLS),1)
 endif
 SRCS		:= $(sort $(SRCS))
 
-OBJS		:= $(SRCS:%.c=$(OBJDIR)/%.o)
+OBJS		:= $(SRCS:%.c=$(OBJDIR)/%.o) $(ZLIB_OBJECTS)
 DEPS		:= $(SRCS:%.c=$(OBJDIR)/%.d)
 
 TARGET		:= $(BINDIR)/$(TARGET).exe
@@ -524,6 +535,14 @@ ifeq ($(SYS),AOS4)
 	@$(LS) $(TARGET)
 	@$(STRIP) $(TARGET)
 	@$(LS) $(TARGET)
+endif
+
+ifeq ($(SYS):$(ZLIB),AOS3:1)
+# Match VBCC stdio.h so zlib does not supply POSIX seek constants.
+$(OBJDIR)/zlib/%.o: $(ZLIB_SRC)/%.c $(wildcard $(ZLIB_SRC)/*.h) makefile $(BUILD_OPTIONS)
+	@echo "Compiling '$@'"
+	@$(MKDIR) $(dir $@)
+	@$(CC) -O2 -DAMIGA '-DSEEK_SET=\(-1\)' -DSEEK_CUR=0 -DSEEK_END=1 -c $< -o $@
 endif
 
 $(OBJDIR)/%.o: %.c makefile $(BUILD_OPTIONS)

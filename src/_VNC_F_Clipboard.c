@@ -309,7 +309,7 @@ S32 VNC_Clipboard( struct Config *cfg )
 	if ( extended )
 	{
 		#ifdef HAVE_ZLIB
-		accept = cfg->cfg_ExtendedClipboard && IZ;
+		accept = cfg->cfg_ExtendedClipboard && ZLib_Available();
 		#else
 		accept = FALSE;
 		#endif

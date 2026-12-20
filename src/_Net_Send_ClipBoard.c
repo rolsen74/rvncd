@@ -235,7 +235,7 @@ S32 Send_ClipboardCaps( struct Config *cfg, S32 enabled )
 	U32 flags = CLIP_Caps;
 	U32 size = 0;
 
-	enabled = enabled && IZ;
+	enabled = enabled && ZLib_Available();
 	Forbid();
 	if ( ! enabled || ! cfg->cfg_ExtendedClipboard )
 	{
@@ -273,7 +273,7 @@ static S32 ProvideClipboardText( struct Config *cfg, const U8 *text, U32 length 
 	}
 
 	U8 *plain = mem_Alloc( 4 + bytes );
-	uint32 size = CompressBound( 4 + bytes );
+	ZLibSize size = CompressBound( 4 + bytes );
 	U8 *compressed = mem_Alloc( size );
 	S32 error = FALSE;
 

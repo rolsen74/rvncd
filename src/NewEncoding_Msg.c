@@ -206,7 +206,7 @@ U32 cur;
 		if ( cfg->cfg_Active_Settings.Tight &&
 			(( enc[cnt] == RFB_Tight && ( cfg->cfg_ServerTightAvailable || cfg->cfg_TightNoZlib ))
 			#ifdef HAVE_ZLIB
-			|| ( (S32)enc[cnt] == RFB_TightPNG && IZ )
+			|| ( (S32)enc[cnt] == RFB_TightPNG && ZLib_Available() )
 			#endif
 			))
 		{

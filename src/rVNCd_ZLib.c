@@ -12,12 +12,9 @@
 
 // --
 
-S32 ZLib_Init( struct Config *cfg )
+S32 ZLib_Init( struct Config *cfg UNUSED )
 {
-S32 retval;
-
-	retval = FALSE;
-
+#ifdef _AOS4_
 	ZBase = (PTR) OpenLibrary( "z.library", 53 );
 	if ( ZBase )
 		IZ = (PTR) GetInterface( (PTR) ZBase, "main", 1, NULL );
@@ -27,17 +24,15 @@ S32 retval;
 		Log_PrintF( cfg, LOGTYPE_Warning, "Error opening z.library (v53), Disabling support" );
 	}
 
-	retval = TRUE;
-
-//bailout:
-
-	return( retval );
+#endif
+	return TRUE;
 }
 
 // --
 
 void ZLib_Free( struct Config *cfg UNUSED )
 {
+#ifdef _AOS4_
 	if ( IZ )
 	{
 		DropInterface( (PTR) IZ );
@@ -49,6 +44,7 @@ void ZLib_Free( struct Config *cfg UNUSED )
 		CloseLibrary( (PTR) ZBase );
 		ZBase = NULL;
 	}
+#endif
 }
 
 // --
@@ -79,7 +75,7 @@ void ZLib_Cleanup( struct Config *cfg )
 void ZLib_Setup( struct Config *cfg )
 {
 	cfg->cfg_TightCompressionLevel = Z_DEFAULT_COMPRESSION;
-	if ( ! IZ )
+	if ( ! ZLib_Available() )
 	{
 		return;
 	}

@@ -700,3 +700,13 @@ rVNCd v1.46 ( 29-Nov-2026 )  ## Beta version
 
 - Added separate AmigaOS 4 and AmigaOS 3 archives. Both include rVNCd,
   its Workbench icon, the ARexx example, and the documentation.
+
+rVNCd v1.47 ( 20-Dec-2026 )  ## Beta version
+
+- AmigaOS 3 release builds can link zlib for Zlib, ZRLE, compressed Tight,
+  TightPNG, and Extended Clipboard. Supply ZLIB_SRC when building the
+  archive. ZLIB=0 packages the classic build without compressed encodings.
+- Added vertical and horizontal wheel input on AmigaOS 3 using NewMouse
+  events.
+- Documented the remaining differences between the AmigaOS 3 and AmigaOS 4
+  feature sets.

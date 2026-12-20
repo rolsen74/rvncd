@@ -13,7 +13,24 @@
 
 // --
 
+#ifdef _AOS4_
 #include <proto/z.h>
+typedef uint32 ZLibSize;
+#define ZLib_Available() (IZ != NULL)
+#else
+#include <zlib.h>
+typedef uLongf ZLibSize;
+#define ZLib_Available() (1)
+#define DeflateInit deflateInit
+#define Deflate deflate
+#define DeflateEnd deflateEnd
+#define InflateInit inflateInit
+#define Inflate inflate
+#define InflateEnd inflateEnd
+#define Compress2 compress2
+#define CompressBound compressBound
+#define CRC32 crc32
+#endif
 
 // --
 

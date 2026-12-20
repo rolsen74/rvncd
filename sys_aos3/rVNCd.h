@@ -156,8 +156,7 @@ struct Config;
 #endif // HAVE_CXBROKER
 
 #ifdef HAVE_ZLIB
-//#include <proto/z.h>
-//#include "rVNCd_ZLib.h"
+#include "rVNCd_ZLib.h"
 #endif // HAVE_ZLIB
 
 // --

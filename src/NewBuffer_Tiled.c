@@ -304,7 +304,7 @@ static S32 EncodeTightPNG( U8 *out, U32 capacity, const U8 *src, U32 width, U32 
 	memcpy( chunk + 17, "\x02\x00\x00\x00", 4 ); // RGB, noninterlaced
 	chunk = FinishPNGChunk( chunk, "IHDR", 13 );
 
-	uint32 compressed = capacity - PNG_OVERHEAD;
+	ZLibSize compressed = capacity - PNG_OVERHEAD;
 	S32 status = Compress2( chunk + 8, &compressed, rows, length, level );
 	mem_Free( rows );
 	if ( status != Z_OK )
