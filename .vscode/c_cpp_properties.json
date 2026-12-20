@@ -1,0 +1,16 @@
+{
+	"configurations": [
+		{
+			"name": "amigaos4",
+			"includePath": [
+				"${workspaceFolder}/**",
+				"/SDK-AOS4/include/netinclude/",
+				"/SDK-AOS4/include/include_h/"
+			],
+			"defines": [],
+			"intelliSenseMode": "linux-gcc-x86",
+			"compilerPath": "/home/vm/gcc/aos4_cross/bin/ppc-amigaos-gcc"
+		}
+	],
+	"version": 4
+}

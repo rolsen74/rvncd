@@ -1,0 +1,27 @@
+{
+	"folders": [
+		{
+			"name": "rvncc",
+			"path": "../../rvncc"
+		},
+		{
+			"name": "rvncd",
+			"path": ".."
+		},
+		{
+			"name": "VNC",
+			"path": "../../../source/VNC"
+		}
+	],
+	"settings": {
+		"files.associations": {
+			"*.vma": "plaintext",
+			"*.vmi": "plaintext",
+			"*.asm": "plaintext",
+			"*.s": "plaintext",
+			"*.i": "plaintext",
+			"*.h": "c",
+			"*.c": "c"
+		}
+	}
+}
